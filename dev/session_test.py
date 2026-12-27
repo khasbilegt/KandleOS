@@ -1,0 +1,77 @@
+#!/usr/bin/env python3
+"""The real app under the real supervisor, at the Kindle's own paths, in throwaway containers.
+Amazon's commands are stubs; KOReader is the Linux build with the plugin and dev/scenarios/mvp.lua."""
+import shutil, subprocess, sys, uuid
+from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+sys.dont_write_bytecode = True
+import package, run
+
+SETUP = r'''
+U=/mnt/us/kandleos; V=/var/local/kandleos
+mkdir -p $U/a $U/data/patches /mnt/us/documents /root /var/local/system /etc/upstart /var/tmp
+cp -r /ko/lib/koreader $U/a/koreader
+cp -r /plugin $U/a/koreader/plugins/kandleos.koplugin
+cp /repo/system/session.sh /repo/system/picture.sh $U/a/; cp /repo/system/*.sh /repo/system/kandleos.conf $U/
+cp /work/settings.reader.lua $U/data/; cp /repo/dev/harness.lua $U/data/patches/2-kandle-harness.lua
+cp /fixtures/moby.* /mnt/us/documents/; ln -s /mnt/us/documents /root/books
+for c in start stop lipc-set-prop lipc-send-event lipc-get-prop eips reboot poweroff status initctl usleep; do
+    printf '#!/bin/sh\necho "%s $*" >> /out/calls\n' $c > /usr/sbin/$c; chmod 755 /usr/sbin/$c
+done
+printf '#!/bin/sh\necho active\n' > /usr/sbin/lipc-get-prop
+command -v pidof >/dev/null || { printf '#!/bin/sh\npgrep -f "^[^ ]*luajit.*$1" || exit 1\n' > /usr/sbin/pidof; chmod 755 /usr/sbin/pidof; }
+command -v killall >/dev/null || { printf '#!/bin/sh\nexit 0\n' > /usr/sbin/killall; chmod 755 /usr/sbin/killall; }
+wait_end() { i=0; until grep -q "$1" /out/calls 2>/dev/null || [ $i -gt 90 ]; do sleep 1; i=$((i + 1)); done; sleep 1; }
+finish() {
+    echo "fails=$(cat $V/fails 2>/dev/null)"; echo "left=$(ls /var/tmp | grep -v try | tr '\n' ' ')"
+    cp $U/data/crash.log /out/ 2>/dev/null; cp $U/data/try.log /out/ 2>/dev/null; true
+}
+'''
+CASES = {
+    "tapped in the library": "sh $U/try.sh; wait_end '^start lab126_gui'; finish",
+    "started by the hook": r'''mkdir -p $V; echo once > $V/mode; echo a > $V/slot
+sed -n '/^script$/,/^end script$/p' $U/kandleos.conf | sed '1d;$d' > /hook.sh
+KANDLE_TAP=1 sh -e /hook.sh; echo "hook=$? mode=$(cat $V/mode)"; finish''',
+}
+
+
+def one(item):
+    name, body = item
+    slug = name.split()[0]
+    out = run.DEV / "shots" / f"session-{slug}"
+    shutil.rmtree(out, ignore_errors=True)
+    out.mkdir(parents=True)
+    work = run.DEV / "runs" / f"session-{uuid.uuid4().hex[:6]}"
+    work.mkdir(parents=True)
+    (work / "settings.reader.lua").write_text(package.SETTINGS)
+    env = {"HOME": "/root", "SDL_VIDEO_DRIVER": "offscreen", "EMULATE_READER_W": "1236", "EMULATE_READER_H": "1648",
+           "EMULATE_READER_DPI": "300", "KANDLEOS_RUN_DIR": "/var/tmp", "KANDLE_SCENARIO": "/repo/dev/scenarios/mvp.lua"}
+    mounts = [(out, "/out", "rw"), (run.ROOT, "/repo", "ro"), (run.PLUGIN, "/plugin", "ro"),
+              (run.FIXTURES, "/fixtures", "ro"), (work, "/work", "ro")]
+    try:
+        result = run.docker(mounts, env, ["/bin/sh", "-c", SETUP + body], 150)
+    finally:
+        shutil.rmtree(work, ignore_errors=True)
+    calls = (out / "calls").read_text() if (out / "calls").exists() else ""
+    said = result.stdout + result.stderr
+    wrong = []
+    if not (out / "result.txt").exists() or (out / "result.txt").read_text().strip() != "ok":
+        wrong.append("scenario: " + ((out / "result.txt").read_text().strip() if (out / "result.txt").exists() else "no result"))
+    if "fails=0" not in said: wrong.append("the start was not counted as good")
+    if "boot/amazon.png" not in calls: wrong.append("did not hand back to Amazon's system")
+    if "blanket load screensaver" not in calls: wrong.append("Amazon's lockscreen not put back")
+    if "crashed" in calls or "kept restarting" in calls: wrong.append("the supervisor saw a crash")
+    if slug == "started" and "hook=0 mode=off" not in said: wrong.append("hook did not end cleanly")
+    print(("ok      " if not wrong else "not ok  ") + name)
+    if wrong: print("  " + "\n  ".join(wrong) + "\n" + said[-1500:] + calls[-1500:])
+    return not wrong
+
+
+if __name__ == "__main__":
+    run.fetch(None)
+    if not list(run.FIXTURES.glob("moby.*")):
+        sys.exit("no fixtures, run: dev/run.py fixtures")
+    with ThreadPoolExecutor() as pool:
+        sys.exit(0 if all(list(pool.map(one, CASES.items()))) else 1)

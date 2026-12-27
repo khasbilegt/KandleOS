@@ -1,0 +1,766 @@
+{
+ "v": 3,
+ "createdOnFiles": {
+  "v": 1,
+  "at": "2026-12-22T19:32:26Z"
+ },
+ "title": "KandleOS",
+ "launch": {
+  "view": "canvas"
+ },
+ "pages": [
+  {
+   "id": "printed",
+   "name": "Printed page"
+  },
+  {
+   "id": "ruled",
+   "name": "Ruled grid"
+  },
+  {
+   "id": "bento",
+   "name": "Bento"
+  }
+ ],
+ "boards": {
+  "Main.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 600,
+   "h": 800,
+   "title": "Home",
+   "is_interactive": true
+  },
+  "Library.dc.html": {
+   "x": 680,
+   "y": 0,
+   "w": 600,
+   "h": 800,
+   "title": "Library",
+   "is_interactive": true
+  },
+  "Settings.dc.html": {
+   "x": 1360,
+   "y": 0,
+   "w": 600,
+   "h": 800,
+   "title": "Settings",
+   "is_interactive": true
+  },
+  "Quick.dc.html": {
+   "x": 2040,
+   "y": 0,
+   "w": 600,
+   "h": 800,
+   "title": "Quick panel",
+   "is_interactive": true
+  },
+  "Night.dc.html": {
+   "x": 2720,
+   "y": 0,
+   "w": 600,
+   "h": 800,
+   "title": "Home, Night theme",
+   "is_interactive": true
+  },
+  "Reader.dc.html": {
+   "x": 0,
+   "y": 1240,
+   "w": 600,
+   "h": 800,
+   "title": "Reader",
+   "is_interactive": true
+  },
+  "Type.dc.html": {
+   "x": 680,
+   "y": 1240,
+   "w": 600,
+   "h": 800,
+   "title": "Type",
+   "is_interactive": true
+  },
+  "Contents.dc.html": {
+   "x": 1360,
+   "y": 1240,
+   "w": 600,
+   "h": 800,
+   "title": "Contents",
+   "is_interactive": true
+  },
+  "Search.dc.html": {
+   "x": 2040,
+   "y": 1240,
+   "w": 600,
+   "h": 800,
+   "title": "Search",
+   "is_interactive": true
+  },
+  "Bookmarks.dc.html": {
+   "x": 2720,
+   "y": 1240,
+   "w": 600,
+   "h": 800,
+   "title": "Bookmarks",
+   "is_interactive": true
+  },
+  "Marked.dc.html": {
+   "x": 3400,
+   "y": 1240,
+   "w": 600,
+   "h": 800,
+   "title": "Page bookmarked",
+   "is_interactive": true
+  },
+  "Define.dc.html": {
+   "x": 4080,
+   "y": 1240,
+   "w": 600,
+   "h": 800,
+   "title": "Define",
+   "is_interactive": true
+  },
+  "Modern.dc.html": {
+   "x": 4760,
+   "y": 1240,
+   "w": 600,
+   "h": 800,
+   "title": "Page, Modern theme"
+  },
+  "Select.dc.html": {
+   "x": 0,
+   "y": 2480,
+   "w": 600,
+   "h": 800,
+   "title": "Text selected",
+   "is_interactive": true
+  },
+  "Explain.dc.html": {
+   "x": 680,
+   "y": 2480,
+   "w": 600,
+   "h": 800,
+   "title": "Explain",
+   "is_interactive": true
+  },
+  "Translate.dc.html": {
+   "x": 1360,
+   "y": 2480,
+   "w": 600,
+   "h": 800,
+   "title": "Translate",
+   "is_interactive": true
+  },
+  "Ask.dc.html": {
+   "x": 2040,
+   "y": 2480,
+   "w": 600,
+   "h": 800,
+   "title": "Ask",
+   "is_interactive": true
+  },
+  "Waiting.dc.html": {
+   "x": 2720,
+   "y": 2480,
+   "w": 600,
+   "h": 800,
+   "title": "Waiting",
+   "is_interactive": true
+  },
+  "ExplainLong.dc.html": {
+   "x": 3400,
+   "y": 2480,
+   "w": 600,
+   "h": 800,
+   "title": "Explain Long",
+   "is_interactive": true
+  },
+  "Highlighted.dc.html": {
+   "x": 4080,
+   "y": 2480,
+   "w": 600,
+   "h": 800,
+   "title": "Highlighted",
+   "is_interactive": true
+  },
+  "HighlightedA.dc.html": {"x": 0, "y": 7484, "w": 600, "h": 800, "title": "Highlighted, A: two buttons", "is_interactive": true},
+  "HighlightedB.dc.html": {"x": 680, "y": 7484, "w": 600, "h": 800, "title": "Highlighted, B: compact pill", "is_interactive": true},
+  "HighlightedC.dc.html": {"x": 1360, "y": 7484, "w": 600, "h": 800, "title": "Highlighted, C: ruled line", "is_interactive": true},
+  "SelectA.dc.html": {"x": 0, "y": 8764, "w": 600, "h": 800, "title": "Text selected, A: two groups", "is_interactive": true},
+  "SelectB.dc.html": {"x": 680, "y": 8764, "w": 600, "h": 800, "title": "Text selected, B: compact pill", "is_interactive": true},
+  "SelectC.dc.html": {"x": 1360, "y": 8764, "w": 600, "h": 800, "title": "Text selected, C: ruled line", "is_interactive": true},
+  "Note.dc.html": {
+   "x": 4760,
+   "y": 2480,
+   "w": 600,
+   "h": 800,
+   "title": "Note",
+   "is_interactive": true
+  },
+  "NoWifi.dc.html": {
+   "x": 5440,
+   "y": 2480,
+   "w": 600,
+   "h": 800,
+   "title": "No Wifi",
+   "is_interactive": true
+  },
+  "NoKey.dc.html": {
+   "x": 6120,
+   "y": 2480,
+   "w": 600,
+   "h": 800,
+   "title": "No Key",
+   "is_interactive": true
+  },
+  "BadKey.dc.html": {
+   "x": 6800,
+   "y": 2480,
+   "w": 600,
+   "h": 800,
+   "title": "Bad Key",
+   "is_interactive": true
+  },
+  "Lock.dc.html": {
+   "x": 0,
+   "y": 3720,
+   "w": 600,
+   "h": 800,
+   "title": "Candle, 60% left"
+  },
+  "LockLow.dc.html": {
+   "x": 680,
+   "y": 3720,
+   "w": 600,
+   "h": 800,
+   "title": "Candle, 3% left"
+  },
+  "LockCover.dc.html": {
+   "x": 1360,
+   "y": 3720,
+   "w": 600,
+   "h": 800,
+   "title": "Lock Cover"
+  },
+  "LockQuote.dc.html": {
+   "x": 2040,
+   "y": 3720,
+   "w": 600,
+   "h": 800,
+   "title": "Lock Quote"
+  },
+  "LockPlain.dc.html": {
+   "x": 2720,
+   "y": 3720,
+   "w": 600,
+   "h": 800,
+   "title": "Lock Plain"
+  },
+  "LockPicker.dc.html": {
+   "x": 3400,
+   "y": 3720,
+   "w": 600,
+   "h": 800,
+   "title": "Lockscreen choices",
+   "is_interactive": true
+  },
+  "SendPhoto.dc.html": {
+   "x": 4080,
+   "y": 3720,
+   "w": 600,
+   "h": 800,
+   "title": "Send Photo",
+   "is_interactive": true
+  },
+  "Welcome.dc.html": {
+   "x": 0,
+   "y": 4960,
+   "w": 600,
+   "h": 800,
+   "title": "Welcome",
+   "is_interactive": true
+  },
+  "Setup2.dc.html": {
+   "x": 680,
+   "y": 4960,
+   "w": 600,
+   "h": 800,
+   "title": "Setup2",
+   "is_interactive": true
+  },
+  "Setup3.dc.html": {
+   "x": 1360,
+   "y": 4960,
+   "w": 600,
+   "h": 800,
+   "title": "Setup3",
+   "is_interactive": true
+  },
+  "Empty.dc.html": {
+   "x": 2040,
+   "y": 4960,
+   "w": 600,
+   "h": 800,
+   "title": "Empty",
+   "is_interactive": true
+  },
+  "AddBooks.dc.html": {
+   "x": 2720,
+   "y": 4960,
+   "w": 600,
+   "h": 800,
+   "title": "Add Books",
+   "is_interactive": true
+  },
+  "AddBooksSetup.dc.html": {
+   "x": 3400,
+   "y": 4960,
+   "w": 600,
+   "h": 800,
+   "title": "Add Books Setup",
+   "is_interactive": true
+  },
+  "AddBooksSettings.dc.html": {
+   "x": 4080,
+   "y": 4960,
+   "w": 600,
+   "h": 800,
+   "title": "Add Books Settings",
+   "is_interactive": true
+  },
+  "Phone.dc.html": {
+   "x": 4760,
+   "y": 4960,
+   "w": 390,
+   "h": 844,
+   "title": "Phone"
+  },
+  "PhoneKey.dc.html": {
+   "x": 5230,
+   "y": 4960,
+   "w": 600,
+   "h": 800,
+   "title": "Phone Key",
+   "is_interactive": true
+  },
+  "PhoneKeyPage.dc.html": {
+   "x": 5910,
+   "y": 4960,
+   "w": 600,
+   "h": 800,
+   "title": "Phone Key Page",
+   "is_interactive": true
+  },
+  "LibrarySearch.dc.html": {
+   "x": 0,
+   "y": 6244,
+   "w": 600,
+   "h": 800,
+   "title": "Library Search",
+   "is_interactive": true
+  },
+  "ShowBooks.dc.html": {
+   "x": 680,
+   "y": 6244,
+   "w": 600,
+   "h": 800,
+   "title": "Show Books",
+   "is_interactive": true
+  },
+  "SortBy.dc.html": {
+   "x": 1360,
+   "y": 6244,
+   "w": 600,
+   "h": 800,
+   "title": "Sort By",
+   "is_interactive": true
+  },
+  "AIService.dc.html": {
+   "x": 2040,
+   "y": 6244,
+   "w": 600,
+   "h": 800,
+   "title": "AIService",
+   "is_interactive": true
+  },
+  "AIKey.dc.html": {
+   "x": 2720,
+   "y": 6244,
+   "w": 600,
+   "h": 800,
+   "title": "AIKey",
+   "is_interactive": true
+  },
+  "TranslateInto.dc.html": {
+   "x": 3400,
+   "y": 6244,
+   "w": 600,
+   "h": 800,
+   "title": "Translate Into",
+   "is_interactive": true
+  },
+  "TranslatePick.dc.html": {
+   "x": 4080,
+   "y": 6244,
+   "w": 600,
+   "h": 800,
+   "title": "Translate Pick",
+   "is_interactive": true
+  },
+  "SleepAfter.dc.html": {
+   "x": 4760,
+   "y": 6244,
+   "w": 600,
+   "h": 800,
+   "title": "Sleep After",
+   "is_interactive": true
+  },
+  "Language.dc.html": {
+   "x": 5440,
+   "y": 6244,
+   "w": 600,
+   "h": 800,
+   "title": "Language",
+   "is_interactive": true
+  },
+  "Update.dc.html": {
+   "x": 6120,
+   "y": 6244,
+   "w": 600,
+   "h": 800,
+   "title": "Update",
+   "is_interactive": true
+  },
+  "Remove.dc.html": {
+   "x": 6800,
+   "y": 6244,
+   "w": 600,
+   "h": 800,
+   "title": "Remove",
+   "is_interactive": true
+  },
+  "FilterSheet.dc.html": {
+   "x": 7480,
+   "y": 6244,
+   "w": 600,
+   "h": 800,
+   "title": "Library filter",
+   "is_interactive": true
+  },
+  "RuledMain.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 600,
+   "h": 800,
+   "title": "Home",
+   "page": "ruled",
+   "is_interactive": true
+  },
+  "RuledLibrary.dc.html": {
+   "x": 680,
+   "y": 0,
+   "w": 600,
+   "h": 800,
+   "title": "Library",
+   "page": "ruled",
+   "is_interactive": true
+  },
+  "RuledLibraryEmpty.dc.html": {
+   "x": 1360,
+   "y": 0,
+   "w": 600,
+   "h": 800,
+   "title": "Library, no books",
+   "page": "ruled",
+   "is_interactive": true
+  },
+  "RuledSettings.dc.html": {
+   "x": 2040,
+   "y": 0,
+   "w": 600,
+   "h": 800,
+   "title": "Settings",
+   "page": "ruled",
+   "is_interactive": true
+  },
+  "RuledQuick.dc.html": {
+   "x": 2720,
+   "y": 0,
+   "w": 600,
+   "h": 800,
+   "title": "Quick panel",
+   "page": "ruled",
+   "is_interactive": true
+  },
+  "RuledReader.dc.html": {
+   "x": 0,
+   "y": 960,
+   "w": 600,
+   "h": 800,
+   "title": "Reader controls",
+   "page": "ruled",
+   "is_interactive": true
+  },
+  "RuledSelect.dc.html": {
+   "x": 680,
+   "y": 960,
+   "w": 600,
+   "h": 800,
+   "title": "Text selected",
+   "page": "ruled",
+   "is_interactive": true
+  },
+  "RuledExplain.dc.html": {
+   "x": 1360,
+   "y": 960,
+   "w": 600,
+   "h": 800,
+   "title": "Explain",
+   "page": "ruled",
+   "is_interactive": true
+  },
+  "RuledLock.dc.html": {
+   "x": 2040,
+   "y": 960,
+   "w": 600,
+   "h": 800,
+   "title": "Lockscreen",
+   "page": "ruled",
+   "is_interactive": true
+  },
+  "RuledPasscode.dc.html": {
+   "x": 2720,
+   "y": 960,
+   "w": 600,
+   "h": 800,
+   "title": "Passcode",
+   "page": "ruled",
+   "is_interactive": true
+  },
+  "BentoMain.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 600,
+   "h": 800,
+   "title": "Home",
+   "page": "bento",
+   "is_interactive": true
+  },
+  "BentoLibrary.dc.html": {
+   "x": 680,
+   "y": 0,
+   "w": 600,
+   "h": 800,
+   "title": "Library",
+   "page": "bento",
+   "is_interactive": true
+  },
+  "BentoLibraryEmpty.dc.html": {
+   "x": 1360,
+   "y": 0,
+   "w": 600,
+   "h": 800,
+   "title": "Library, no books",
+   "page": "bento",
+   "is_interactive": true
+  },
+  "BentoSettings.dc.html": {
+   "x": 2040,
+   "y": 0,
+   "w": 600,
+   "h": 800,
+   "title": "Settings",
+   "page": "bento",
+   "is_interactive": true
+  },
+  "BentoQuick.dc.html": {
+   "x": 2720,
+   "y": 0,
+   "w": 600,
+   "h": 800,
+   "title": "Quick panel",
+   "page": "bento",
+   "is_interactive": true
+  },
+  "BentoReader.dc.html": {
+   "x": 0,
+   "y": 960,
+   "w": 600,
+   "h": 800,
+   "title": "Reader controls",
+   "page": "bento",
+   "is_interactive": true
+  },
+  "BentoSelect.dc.html": {
+   "x": 680,
+   "y": 960,
+   "w": 600,
+   "h": 800,
+   "title": "Text selected",
+   "page": "bento",
+   "is_interactive": true
+  },
+  "BentoExplain.dc.html": {
+   "x": 1360,
+   "y": 960,
+   "w": 600,
+   "h": 800,
+   "title": "Explain",
+   "page": "bento",
+   "is_interactive": true
+  },
+  "BentoLock.dc.html": {
+   "x": 2040,
+   "y": 960,
+   "w": 600,
+   "h": 800,
+   "title": "Lockscreen",
+   "page": "bento"
+  },
+  "BentoPasscode.dc.html": {
+   "x": 2720,
+   "y": 960,
+   "w": 600,
+   "h": 800,
+   "title": "Passcode",
+   "page": "bento",
+   "is_interactive": true
+  },
+  "RuledSkeleton.dc.html": {
+   "x": 3400,
+   "y": 0,
+   "w": 600,
+   "h": 800,
+   "title": "The skeleton (reference)",
+   "page": "ruled"
+  }
+ },
+ "order": [
+  "Main.dc.html",
+  "Library.dc.html",
+  "Settings.dc.html",
+  "Quick.dc.html",
+  "Night.dc.html",
+  "Reader.dc.html",
+  "Type.dc.html",
+  "Contents.dc.html",
+  "Search.dc.html",
+  "Bookmarks.dc.html",
+  "Marked.dc.html",
+  "Define.dc.html",
+  "Modern.dc.html",
+  "Select.dc.html",
+  "Explain.dc.html",
+  "Translate.dc.html",
+  "Ask.dc.html",
+  "Waiting.dc.html",
+  "ExplainLong.dc.html",
+  "Highlighted.dc.html",
+  "HighlightedA.dc.html",
+  "HighlightedB.dc.html",
+  "HighlightedC.dc.html",
+  "SelectA.dc.html",
+  "SelectB.dc.html",
+  "SelectC.dc.html",
+  "Note.dc.html",
+  "NoWifi.dc.html",
+  "NoKey.dc.html",
+  "BadKey.dc.html",
+  "Lock.dc.html",
+  "LockLow.dc.html",
+  "LockCover.dc.html",
+  "LockQuote.dc.html",
+  "LockPlain.dc.html",
+  "LockPicker.dc.html",
+  "SendPhoto.dc.html",
+  "Welcome.dc.html",
+  "Setup2.dc.html",
+  "Setup3.dc.html",
+  "Empty.dc.html",
+  "AddBooks.dc.html",
+  "AddBooksSetup.dc.html",
+  "AddBooksSettings.dc.html",
+  "Phone.dc.html",
+  "PhoneKey.dc.html",
+  "PhoneKeyPage.dc.html",
+  "LibrarySearch.dc.html",
+  "ShowBooks.dc.html",
+  "SortBy.dc.html",
+  "AIService.dc.html",
+  "AIKey.dc.html",
+  "TranslateInto.dc.html",
+  "TranslatePick.dc.html",
+  "SleepAfter.dc.html",
+  "Language.dc.html",
+  "Update.dc.html",
+  "Remove.dc.html",
+  "FilterSheet.dc.html",
+  "RuledMain.dc.html",
+  "RuledLibrary.dc.html",
+  "RuledLibraryEmpty.dc.html",
+  "RuledSettings.dc.html",
+  "RuledQuick.dc.html",
+  "RuledReader.dc.html",
+  "RuledSelect.dc.html",
+  "RuledExplain.dc.html",
+  "RuledLock.dc.html",
+  "RuledPasscode.dc.html",
+  "RuledSkeleton.dc.html",
+  "BentoMain.dc.html",
+  "BentoLibrary.dc.html",
+  "BentoLibraryEmpty.dc.html",
+  "BentoSettings.dc.html",
+  "BentoQuick.dc.html",
+  "BentoReader.dc.html",
+  "BentoSelect.dc.html",
+  "BentoExplain.dc.html",
+  "BentoLock.dc.html",
+  "BentoPasscode.dc.html"
+ ],
+ "notes": {
+  "row1": {
+   "x": 0,
+   "y": -260,
+   "text": "Every day",
+   "kind": "title1",
+   "maxW": 3320
+  },
+  "row2": {
+   "x": 0,
+   "y": 980,
+   "text": "Reading",
+   "kind": "title1",
+   "maxW": 5360
+  },
+  "row3": {
+   "x": 0,
+   "y": 2220,
+   "text": "Ask about what you read",
+   "kind": "title1",
+   "maxW": 7400
+  },
+  "row4": {
+   "x": 0,
+   "y": 3460,
+   "text": "Lockscreen",
+   "kind": "title1",
+   "maxW": 4680
+  },
+  "row5": {
+   "x": 0,
+   "y": 4700,
+   "text": "First run and your phone",
+   "kind": "title1",
+   "maxW": 6510
+  },
+  "row7": {"x": 0, "y": 7224, "text": "Highlight actions, options", "kind": "title1", "maxW": 1960},
+  "row8": {"x": 0, "y": 8504, "text": "Selection bar, options", "kind": "title1", "maxW": 1960},
+  "row6": {
+   "x": 0,
+   "y": 5984,
+   "text": "Library and settings choices",
+   "kind": "title1",
+   "maxW": 8080
+  }
+ },
+ "designSystems": []
+}

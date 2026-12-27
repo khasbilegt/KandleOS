@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>KandleOS</title>
+<style>
+/* The page must work with no internet: the phone's own fonts stand in for the Kindle's. */
+:root { --ink: #000; --paper: #fff; --soft: #333; --track: #ccc; }
+@media (prefers-color-scheme: dark) { :root { --ink: #fff; --paper: #000; --soft: #ccc; --track: #333; } }
+html { background: var(--paper); -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+body { box-sizing: border-box; margin: 0 auto; max-width: 34rem; padding: 16px 24px 40px; color: var(--ink);
+       font: 17px/1.4 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+@media (min-width: 40rem) { body { padding-top: 56px; } }
+h1, h2 { font-family: Piazzolla, "Iowan Old Style", Palatino, Georgia, serif; font-style: italic; font-weight: 500; margin: 0; }
+h1 { font-size: 30px; line-height: 40px; }
+h2 { font-size: 22px; line-height: 28px; margin: 0 0 8px; }
+p { margin: 2px 0 0; }
+header { border-bottom: 1px solid var(--ink); padding-bottom: 12px; margin-bottom: 16px; }
+.code .send, .send .code { display: none; }
+.key { display: flex; align-items: center; justify-content: center; gap: 8px; box-sizing: border-box; width: 100%;
+       min-height: 56px; margin: 0; padding: 8px 16px; border: 1.5px solid var(--ink); border-radius: 6px;
+       background: var(--ink); color: var(--paper); font: 600 19px/23px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+       cursor: pointer; -webkit-appearance: none; appearance: none; }
+.small { font-size: 15px; line-height: 20px; color: var(--soft); margin-top: 8px; }
+input[type=text] { display: block; box-sizing: border-box; width: 100%; min-height: 56px; margin: 0 0 10px; padding: 8px 12px;
+       border: 1.5px solid var(--ink); border-radius: 6px; background: var(--paper); color: var(--ink); font: inherit; -webkit-appearance: none; appearance: none; }
+input[type=text]:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+input[name=code] { display: block; box-sizing: border-box; width: 100%; height: 72px; margin: 16px 0 10px; padding: 0 0 0 .4em;
+       border: 1.5px solid var(--ink); border-radius: 6px; background: var(--paper); color: var(--ink);
+       font: 600 40px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; letter-spacing: .4em; text-align: center;
+       -webkit-appearance: none; appearance: none; }
+.note:not(:empty) { font-weight: 600; margin: 12px 0 0; }
+button:focus-visible, input[name=code]:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+.key:disabled, input:disabled { opacity: .4; }
+footer { margin-top: 24px; }
+</style>
+<body class="{{view}}">
+<header>
+  <h1>KandleOS</h1>
+  <p class="send">Connected to your Kindle</p>
+</header>
+<main class="code">
+  <h2>Code</h2>
+  <p>Type the four digits shown on your Kindle.</p>
+  <p class="note" role="alert">{{note}}</p>
+  <form method="post" action="/code">
+    <input name="code" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" autocomplete="off" required aria-label="Code">
+    <button class="key">Continue</button>
+  </form>
+</main>
+<main class="send">
+  <h2>Claude key</h2>
+  <form id="form">
+    <!-- No name: without the script, nothing is sent. -->
+    <input type="text" id="key" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="Claude key">
+    <button class="key" id="save">Save</button>
+  </form>
+  <p class="small">Get one at platform.claude.com, under API keys. It stays on your Kindle.</p>
+  <p class="note" id="status" aria-live="polite"></p>
+  <noscript><p class="note">Turn on JavaScript to send the key.</p></noscript>
+</main>
+<footer class="small">Use this page only on Wi&#8209;Fi you trust.</footer>
+<script>
+(function () {
+  var views = document.body.className.split(" "), typed = views[1] === "typed";
+  if (views[0] !== "send") return;
+  var form = document.getElementById("form"), field = document.getElementById("key");
+  var button = document.getElementById("save"), status = document.getElementById("status");
+  var LOST = "The connection was lost, or your Kindle is no longer receiving.";
+
+  /* The page is plain HTTP, where there is no crypto.subtle: SHA-256 and HMAC are written out here. */
+  var K = [], H = [];
+  (function () {
+    function frac(x) { return ((x - Math.floor(x)) * 4294967296) | 0; }
+    for (var n = 2; K.length < 64; n++) {
+      var prime = true;
+      for (var d = 2; d * d <= n; d++) if (n % d === 0) prime = false;
+      if (!prime) continue;
+      if (H.length < 8) H.push(frac(Math.sqrt(n)));
+      K.push(frac(Math.pow(n, 1 / 3)));
+    }
+  })();
+
+  function rot(x, n) { return (x >>> n) | (x << (32 - n)); }
+
+  /* Arrays of bytes in and out. */
+  function sha256(bytes) {
+    var m = bytes.slice(), bits = bytes.length * 8, h = H.slice(), w = [], i, t;
+    m.push(128);
+    while (m.length % 64 !== 56) m.push(0);
+    m.push(0, 0, 0, 0, (bits >>> 24) & 255, (bits >>> 16) & 255, (bits >>> 8) & 255, bits & 255);
+    for (i = 0; i < m.length; i += 64) {
+      for (t = 0; t < 64; t++) {
+        if (t < 16) w[t] = (m[i + 4 * t] << 24) | (m[i + 4 * t + 1] << 16) | (m[i + 4 * t + 2] << 8) | m[i + 4 * t + 3];
+        else w[t] = ((rot(w[t - 2], 17) ^ rot(w[t - 2], 19) ^ (w[t - 2] >>> 10)) + w[t - 7]
+                     + (rot(w[t - 15], 7) ^ rot(w[t - 15], 18) ^ (w[t - 15] >>> 3)) + w[t - 16]) | 0;
+      }
+      var a = h[0], b = h[1], c = h[2], d = h[3], e = h[4], f = h[5], g = h[6], v = h[7];
+      for (t = 0; t < 64; t++) {
+        var one = (v + (rot(e, 6) ^ rot(e, 11) ^ rot(e, 25)) + ((e & f) ^ (~e & g)) + K[t] + w[t]) | 0;
+        var two = ((rot(a, 2) ^ rot(a, 13) ^ rot(a, 22)) + ((a & b) ^ (a & c) ^ (b & c))) | 0;
+        v = g; g = f; f = e; e = (d + one) | 0; d = c; c = b; b = a; a = (one + two) | 0;
+      }
+      h = [(h[0] + a) | 0, (h[1] + b) | 0, (h[2] + c) | 0, (h[3] + d) | 0,
+           (h[4] + e) | 0, (h[5] + f) | 0, (h[6] + g) | 0, (h[7] + v) | 0];
+    }
+    var out = [];
+    for (i = 0; i < 8; i++) out.push((h[i] >>> 24) & 255, (h[i] >>> 16) & 255, (h[i] >>> 8) & 255, h[i] & 255);
+    return out;
+  }
+
+  function hmac(key, message) {
+    var inner = [], outer = [];
+    if (key.length > 64) key = sha256(key);
+    for (var i = 0; i < 64; i++) {
+      inner.push((key[i] || 0) ^ 0x36);
+      outer.push((key[i] || 0) ^ 0x5c);
+    }
+    return sha256(outer.concat(sha256(inner.concat(message))));
+  }
+
+  function ascii(s) {
+    return s.split("").map(function (c) { return c.charCodeAt(0); });
+  }
+
+  /* Nonce, ciphertext, tag, in hex; kandle/receive_server.lua opens it. */
+  function seal(secret, text) {
+    var random = new Uint8Array(16);
+    crypto.getRandomValues(random);
+    var nonce = Array.prototype.slice.call(random), plain = ascii(text), sealed = [], stream;
+    var enc = hmac(secret, ascii("kandle-key enc v1")), mac = hmac(secret, ascii("kandle-key mac v1"));
+    for (var i = 0; i < plain.length; i++) {
+      if (i % 32 === 0) stream = hmac(enc, nonce.concat([0, 0, (i / 32) >> 8, (i / 32) & 255]));
+      sealed.push(plain[i] ^ stream[i % 32]);
+    }
+    var all = nonce.concat(sealed);
+    return all.concat(hmac(mac, all)).map(function (b) { return (b < 16 ? "0" : "") + b.toString(16); }).join("");
+  }
+
+  form.onsubmit = function (e) {
+    e.preventDefault();
+    var key = field.value.trim();
+    if (!/^[ -~]{1,512}$/.test(key)) {
+      status.textContent = key ? "That does not look like a key." : "Paste your key first.";
+      return;
+    }
+    /* The QR code's address ends in a secret that is never sent. A damaged or lost one is not a reason to
+       send the key as it is: only the page of the address typed by hand does that. */
+    var body = "key=" + key;
+    if (!typed) {
+      var secret = /^#([0-9a-f]{64})$/.exec(location.hash);
+      if (!secret) {
+        status.textContent = "Scan the code on your Kindle again.";
+        return;
+      }
+      body = "sealed=" + seal(secret[1].match(/../g).map(function (h) { return parseInt(h, 16); }), key);
+    }
+    button.disabled = field.disabled = true;
+    status.textContent = "Saving";
+    function end(ok, text) {
+      if (ok) field.value = "";
+      else button.disabled = field.disabled = false;
+      status.textContent = ok ? "Saved. You can close this page." : text;
+    }
+    var x = new XMLHttpRequest();
+    x.open("POST", location.pathname.replace(/\/$/, "") + "/key");
+    x.setRequestHeader("Content-Type", "text/plain;charset=UTF-8");
+    x.onload = function () { end(x.status === 200, x.responseText || LOST); };
+    x.onerror = x.onabort = function () { end(false, LOST); };
+    x.send(body);
+  };
+})();
+</script>

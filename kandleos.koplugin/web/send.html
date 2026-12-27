@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>KandleOS</title>
+<style>
+/* The page must work with no internet: the phone's own fonts stand in for the Kindle's. */
+:root { --ink: #000; --paper: #fff; --soft: #333; --track: #ccc; }
+@media (prefers-color-scheme: dark) { :root { --ink: #fff; --paper: #000; --soft: #ccc; --track: #333; } }
+html { background: var(--paper); -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+body { box-sizing: border-box; margin: 0 auto; max-width: 34rem; padding: 16px 24px 40px; color: var(--ink);
+       font: 17px/1.4 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+@media (min-width: 40rem) { body { padding-top: 56px; } }
+h1, h2 { font-family: Piazzolla, "Iowan Old Style", Palatino, Georgia, serif; font-style: italic; font-weight: 500; margin: 0; }
+h1 { font-size: 30px; line-height: 40px; }
+h2 { font-size: 22px; line-height: 28px; margin: 0 0 8px; }
+p { margin: 2px 0 0; }
+header { border-bottom: 1px solid var(--ink); padding-bottom: 12px; margin-bottom: 16px; }
+.code .send, .send .code { display: none; }
+.key { display: flex; align-items: center; justify-content: center; gap: 8px; box-sizing: border-box; width: 100%;
+       min-height: 56px; margin: 0; padding: 8px 16px; border: 1.5px solid var(--ink); border-radius: 6px;
+       background: var(--ink); color: var(--paper); font: 600 19px/23px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+       cursor: pointer; -webkit-appearance: none; appearance: none; }
+.key svg { width: 22px; height: 22px; flex: none; }
+#files { position: absolute; width: 1px; height: 1px; opacity: 0; }
+#files:focus-visible + .key, button:focus-visible, input[name=code]:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+.dragging .key { background: var(--paper); color: var(--ink); border-style: dashed; border-width: 3px; }
+.small { font-size: 15px; line-height: 20px; color: var(--soft); margin-top: 8px; }
+.drop { display: none; }
+@media (hover: hover) and (pointer: fine) { .drop { display: inline; } }
+input[name=code] { display: block; box-sizing: border-box; width: 100%; height: 72px; margin: 16px 0 10px; padding: 0 0 0 .4em;
+       border: 1.5px solid var(--ink); border-radius: 6px; background: var(--paper); color: var(--ink);
+       font: 600 40px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; letter-spacing: .4em; text-align: center;
+       -webkit-appearance: none; appearance: none; }
+ul { list-style: none; margin: 16px 0 0; padding: 0; }
+ul:not(:empty) { border-top: 1px solid var(--ink); }
+li { padding: 11px 0; border-bottom: 1px solid var(--ink); }
+li div { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+li b { min-width: 0; font: 400 17px/24px Piazzolla, "Iowan Old Style", Palatino, Georgia, serif;
+       overflow-wrap: anywhere; word-break: break-word; }
+li span { white-space: nowrap; }
+li i { display: none; height: 3px; margin-top: 8px; background: var(--track); }
+li i u { display: block; height: 100%; width: 0; background: var(--ink); }
+li.sending i { display: block; }
+li small { display: block; font-size: 15px; line-height: 20px; color: var(--soft); }
+li small:empty { display: none; }
+.note:not(:empty) { font-weight: 600; margin: 12px 0 0; }
+footer { margin-top: 24px; }
+</style>
+<body class="{{view}}">
+<header>
+  <h1>KandleOS</h1>
+  <p class="send">Connected to your Kindle</p>
+</header>
+<main class="code">
+  <h2>Code</h2>
+  <p>Type the four digits shown on your Kindle.</p>
+  <p class="note" role="alert">{{note}}</p>
+  <form method="post" action="/code">
+    <input name="code" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" autocomplete="off" required aria-label="Code">
+    <button class="key">Continue</button>
+  </form>
+</main>
+<main class="send">
+  <h2>Send books</h2>
+  <input id="files" type="file" multiple>
+  <label class="key" for="files"><svg viewBox="0 0 28 28" aria-hidden="true"><path d="M14 6v16M6 14h16" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg>Choose books</label>
+  <p class="small">EPUB, PDF, MOBI, AZW, AZW3, FB2, CBZ, CBR, DJVU, DOCX, RTF and TXT.<span class="drop"> You can also drop them here.</span></p>
+  <ul id="list" aria-live="polite"></ul>
+  <noscript><p class="note">Turn on JavaScript to send books.</p></noscript>
+</main>
+<footer class="small">This page is not encrypted. Use it only on Wi&#8209;Fi you trust.</footer>
+<script>
+(function () {
+  if (document.body.className !== "send") return;
+  var base = location.pathname.replace(/\/$/, ""), queue = [], busy = false;
+  var list = document.getElementById("list"), input = document.getElementById("files");
+  var LOST = "The connection was lost, or your Kindle is no longer receiving.";
+
+  function make(tag, parent) { return parent.appendChild(document.createElement(tag)); }
+
+  function add(files) {
+    for (var i = 0; i < files.length; i++) {
+      var li = make("li", list), row = make("div", li), name = make("b", row), status = make("span", row);
+      var bar = make("u", make("i", li)), why = make("small", li);
+      name.textContent = files[i].name;
+      status.textContent = "Waiting";
+      queue.push({ file: files[i], li: li, name: name, bar: bar, status: status, why: why });
+    }
+    next();
+  }
+
+  function request(url, body, done, progress) {
+    var x = new XMLHttpRequest();
+    x.open("POST", url);
+    if (body) x.setRequestHeader("Content-Type", "application/octet-stream");
+    if (progress) x.upload.onprogress = progress;
+    x.onload = function () { done(x.status === 200, x.responseText || LOST); };
+    x.onerror = x.onabort = function () { done(false, LOST); };
+    x.send(body);
+  }
+
+  function next() {
+    if (busy || !queue.length) return;
+    busy = true;
+    var item = queue.shift(), name = encodeURIComponent(item.file.name);
+    function end(ok, text) {
+      item.li.className = "";
+      if (ok) item.name.textContent = text;
+      else item.why.textContent = text;
+      item.status.textContent = ok ? "On your Kindle" : "Not sent";
+      busy = false;
+      next();
+    }
+    request(base + "/check?name=" + name + "&size=" + item.file.size, null, function (ok, text) {
+      if (!ok) return end(false, text);
+      item.li.className = "sending";
+      item.status.textContent = "Sending";
+      request(base + "/upload?name=" + name, item.file, end, function (e) {
+        if (!e.lengthComputable) return;
+        var percent = Math.min(99, Math.floor(e.loaded * 100 / e.total));
+        item.bar.style.width = percent + "%";
+        item.status.textContent = percent + "%";
+      });
+    });
+  }
+
+  function dragging(on) { document.body.classList.toggle("dragging", on); }
+
+  input.onchange = function () { add(input.files); input.value = ""; };
+  document.addEventListener("dragover", function (e) { e.preventDefault(); dragging(true); });
+  // Leaving one element for another inside the page is not leaving the page.
+  document.addEventListener("dragleave", function (e) { if (!e.relatedTarget) dragging(false); });
+  document.addEventListener("drop", function (e) {
+    e.preventDefault();
+    dragging(false);
+    add(e.dataTransfer.files);
+  });
+  window.addEventListener("beforeunload", function (e) {
+    if (busy) { e.preventDefault(); e.returnValue = ""; }
+  });
+})();
+</script>

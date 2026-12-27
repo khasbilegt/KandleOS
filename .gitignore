@@ -1,0 +1,10 @@
+.dev/
+.claude/
+__pycache__/
+*.pyc
+.DS_Store
+# keys and packages never belong here
+*.pem
+*.kandle
+# lockscreen pictures that were tried and not used
+design/explore/candle-variations/

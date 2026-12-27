@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>KandleOS</title>
+<style>
+/* The page must work with no internet: the phone's own fonts stand in for the Kindle's. */
+:root { --ink: #000; --paper: #fff; --soft: #333; --track: #ccc; }
+@media (prefers-color-scheme: dark) { :root { --ink: #fff; --paper: #000; --soft: #ccc; --track: #333; } }
+html { background: var(--paper); -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+body { box-sizing: border-box; margin: 0 auto; max-width: 34rem; padding: 16px 24px 40px; color: var(--ink);
+       font: 17px/1.4 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+@media (min-width: 40rem) { body { padding-top: 56px; } }
+h1, h2 { font-family: Piazzolla, "Iowan Old Style", Palatino, Georgia, serif; font-style: italic; font-weight: 500; margin: 0; }
+h1 { font-size: 30px; line-height: 40px; }
+h2 { font-size: 22px; line-height: 28px; margin: 0 0 8px; }
+p { margin: 2px 0 0; }
+header { border-bottom: 1px solid var(--ink); padding-bottom: 12px; margin-bottom: 16px; }
+.code .send, .send .code { display: none; }
+.key { display: flex; align-items: center; justify-content: center; gap: 8px; box-sizing: border-box; width: 100%;
+       min-height: 56px; margin: 0; padding: 8px 16px; border: 1.5px solid var(--ink); border-radius: 6px;
+       background: var(--ink); color: var(--paper); font: 600 19px/23px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+       cursor: pointer; -webkit-appearance: none; appearance: none; }
+.key svg { width: 22px; height: 22px; flex: none; }
+#files { position: absolute; width: 1px; height: 1px; opacity: 0; }
+#files:focus-visible + .key, button:focus-visible, input[name=code]:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+.small { font-size: 15px; line-height: 20px; color: var(--soft); margin-top: 8px; }
+input[type=text] { display: block; box-sizing: border-box; width: 100%; min-height: 56px; margin: 0 0 10px; padding: 8px 12px;
+       border: 1.5px solid var(--ink); border-radius: 6px; background: var(--paper); color: var(--ink); font: inherit; -webkit-appearance: none; appearance: none; }
+input[type=text]:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+h2.second { margin-top: 32px; border-top: 1px solid var(--ink); padding-top: 16px; }
+input[name=code] { display: block; box-sizing: border-box; width: 100%; height: 72px; margin: 16px 0 10px; padding: 0 0 0 .4em;
+       border: 1.5px solid var(--ink); border-radius: 6px; background: var(--paper); color: var(--ink);
+       font: 600 40px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; letter-spacing: .4em; text-align: center;
+       -webkit-appearance: none; appearance: none; }
+.note:not(:empty) { font-weight: 600; margin: 12px 0 0; }
+footer { margin-top: 24px; }
+</style>
+<body class="{{view}}">
+<header>
+  <h1>KandleOS</h1>
+  <p class="send">Connected to your Kindle</p>
+</header>
+<main class="code">
+  <h2>Code</h2>
+  <p>Type the four digits shown on your Kindle.</p>
+  <p class="note" role="alert">{{note}}</p>
+  <form method="post" action="/code">
+    <input name="code" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" autocomplete="off" required aria-label="Code">
+    <button class="key">Continue</button>
+  </form>
+</main>
+<main class="send">
+  <h2>Lockscreen photo</h2>
+  <input id="files" type="file" accept="image/jpeg,image/png">
+  <label class="key" for="files">Choose a photo</label>
+  <p class="small">One JPEG or PNG, up to 20 MB. The Kindle shows it in shades of grey.</p>
+  <p class="note" id="status" aria-live="polite"></p>
+  <h2 class="second">If found line</h2>
+  <form id="found">
+    <input type="text" id="words" maxlength="120" value="{{words}}" aria-label="If found words">
+    <button class="key">Save</button>
+  </form>
+  <p class="small">For example, how to reach you. It shows at the foot of the lockscreen. Leave it empty for none.</p>
+  <p class="note" id="saved" aria-live="polite"></p>
+  <noscript><p class="note">Turn on JavaScript to send a photo.</p></noscript>
+</main>
+<footer class="small">This page is not encrypted. Use it only on Wi&#8209;Fi you trust.</footer>
+<script>
+(function () {
+  if (document.body.className !== "send") return;
+  var base = location.pathname.replace(/\/$/, "");
+  var input = document.getElementById("files"), status = document.getElementById("status");
+  var form = document.getElementById("found"), words = document.getElementById("words"), saved = document.getElementById("saved");
+  var LOST = "The connection was lost, or your Kindle is no longer receiving.";
+
+  function request(url, body, type, done, progress) {
+    var x = new XMLHttpRequest();
+    x.open("POST", url);
+    if (body !== null) x.setRequestHeader("Content-Type", type);
+    if (progress) x.upload.onprogress = progress;
+    x.onload = function () { done(x.status === 200, x.status === 200 ? x.responseText : x.responseText || LOST); };
+    x.onerror = x.onabort = function () { done(false, LOST); };
+    x.send(body);
+  }
+
+  input.onchange = function () {
+    var file = input.files[0];
+    input.value = "";
+    if (!file) return;
+    var name = encodeURIComponent(file.name);
+    input.disabled = true;
+    function end(ok, text) {
+      input.disabled = false;
+      status.textContent = ok ? "Your photo is on your Kindle." : text;
+    }
+    status.textContent = "Sending";
+    request(base + "/check?name=" + name + "&size=" + file.size, null, "", function (ok, text) {
+      if (!ok) return end(false, text);
+      request(base + "/upload?name=" + name, file, "application/octet-stream", end, function (e) {
+        if (!e.lengthComputable) return;
+        var percent = Math.floor(e.loaded * 100 / e.total);
+        status.textContent = percent < 100 ? "Sending " + percent + "%" : "Your Kindle is preparing it";
+      });
+    });
+  };
+
+  form.onsubmit = function (e) {
+    e.preventDefault();
+    saved.textContent = "Saving";
+    request(base + "/words", words.value, "text/plain;charset=UTF-8", function (ok, text) {
+      if (ok) words.value = text;
+      saved.textContent = ok ? "Saved." : text;
+    });
+  };
+})();
+</script>

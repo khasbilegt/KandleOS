@@ -121,6 +121,7 @@ function compat.install()
     wrap("apps/filemanager/filemanager", "onClose", preceded(close_ours))
     wrap("apps/reader/readerui", "onClose", preceded(function(reader)
         log.try("close sheets", close_ours)
+        if reader.highlight then require("kandle/selection_drag").stop(reader.highlight) end
         require("kandle/snapshot").save(reader)
     end))
     wrap("apps/reader/readerui", "init", function(original)
