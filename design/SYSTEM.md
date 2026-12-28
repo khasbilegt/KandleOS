@@ -14,6 +14,7 @@ writes the boards to `project/` with the canvas they lie on, and checks them as 
 | `reading.py`, `ai.py` | the reader, selection, highlights and notes; Explain, Translate, Ask |
 | `phone.py`, `settings.py`, `lockscreen.py` | the screens with a code for the phone; Settings and updates; lockscreen, start-up, sheets of pictures and icons |
 | `build.py` | the list of boards, their names and places |
+| `banner.py` | the banner of the README |
 
 ## Canvas and space
 - 600x800 units (1 unit = a 600th of the width; Paperwhite 11 renders 1236x1648).

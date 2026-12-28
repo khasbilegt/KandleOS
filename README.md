@@ -1,8 +1,6 @@
 <p align="center">
-<img src="docs/images/splash.png" width="360" alt="The KandleOS start-up screen: a burning candle, the name, and the words Opening your library">
+<img src="docs/images/banner.png" alt="KandleOS: a short candle burning in a black disc of light, and the name beside it">
 </p>
-
-# KandleOS
 
 KandleOS is the reading system for the AI era: opinionated, made for jailbroken Kindles, with AI inside the book. Select a passage and ask what it means. Send books from your phone by pointing its camera at the Kindle. Everything else stays out of the way of the page.
 
