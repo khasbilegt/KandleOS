@@ -38,8 +38,11 @@ function startup.app() return system.supervised() and os.getenv("KANDLEOS_APP") 
 
 local function hooked() return lfs.attributes(place.hook, "mode") == "file" end
 
+--- A file the person puts there to stay on Amazon's system; the hook obeys it whatever the mode is.
+local function safe() return place.top .. "/SAFE" end
+
 function startup.current()
-    return hooked() and (read(place.state .. "/mode") or ""):match("^on%s*$") and "kandleos" or "amazon"
+    return hooked() and not lfs.attributes(safe(), "mode") and (read(place.state .. "/mode") or ""):match("^on%s*$") and "kandleos" or "amazon"
 end
 
 function startup.can(choice)
@@ -61,6 +64,8 @@ function startup.set(choice)
         -- First the way back into KandleOS, then the start without it.
         return tile() and write(place.state .. "/mode", "off\n")
     end
+    -- Chosen here, after the file was put there: it would silently undo the choice.
+    if lfs.attributes(safe(), "mode") == "file" and not os.remove(safe()) then return false end
     -- This screen works, so what failed before no longer counts.
     return write(place.state .. "/fails", "0\n") and write(place.state .. "/mode", "on\n")
 end

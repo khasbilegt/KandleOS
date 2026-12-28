@@ -49,6 +49,15 @@ return {
         h.assert(mode() == "off\n" and make.read(top .. "/documents/KandleOS.sh") == "tile\n", "no way back")
         h.shot("3-amazon")
 
+        -- A SAFE file holds the Kindle on Amazon's system: shown so, and choosing KandleOS takes it away.
+        h.tap("start_kandleos"); h.idle()
+        make.write(top .. "/SAFE", "")
+        h.assert(startup.current() == "amazon" and mode() == "on\n", "SAFE is not seen")
+        h.tap("back"); h.idle(); h.tap("start_up"); h.idle()
+        h.tap("start_kandleos"); h.idle()
+        h.assert(startup.current() == "kandleos" and not lfs.attributes(top .. "/SAFE"), "SAFE still holds it")
+        h.tap("start_amazon"); h.idle()
+
         -- No tile to give and none there: it stays as it was, and says so.
         h.tap("start_kandleos"); h.idle()
         os.remove(top .. "/documents/KandleOS.sh"); os.remove(top .. "/KandleOS.sh")

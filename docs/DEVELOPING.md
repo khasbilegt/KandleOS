@@ -77,6 +77,7 @@ Scenarios in `dev/scenarios` (run them all before handing over):
 | pp_stock | nothing of KOReader's can be reached: injected gestures and events, the UIManager stack, links and footnotes, pictures, the password sheet, a damaged book, the keyboard, Night; `--env KANDLE_CASE=` book, links, windows, typing, night |
 | pp_keyboard | our keyboard: every character, two layouts (English, Mongolian), a saved Russian choice, Shift, the black key's words, what a key press refreshes, stock keyboard should ours fail; `--env KANDLE_CASE=later`, paint or press |
 | pp_day | a long reader's day by taps: Home, book, panel, controls, search, highlight, note, bookmark, sleep, Library, broken files, Settings, themes, other books, leaving; no stock window at any step |
+| switch | Settings > Start-up and a restart at once, both ways; run by `dev/session_test.py` |
 | lock_mvp | the lockscreen: no book, last read, open landscape book, long title, finished, stock fallback |
 | system | the supervisor's side: beat, first tap, requests, Exit/Restart, failed starts; run each `--env KANDLE_CASE=` stock, exit, restart, page, tap, build, load |
 | design | Home with the design's words, to compare |

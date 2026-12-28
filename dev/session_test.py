@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """The real app under the real supervisor, at the Kindle's own paths, in throwaway containers.
-Amazon's commands are stubs; KOReader is the Linux build with the plugin and dev/scenarios/mvp.lua."""
-import shutil, subprocess, sys, uuid
+Amazon's commands are stubs; KOReader is the Linux build with the plugin and dev/scenarios/mvp.lua,
+or switch.lua: Settings > Start-up and a restart at once, both ways."""
+import re, shutil, subprocess, sys, uuid
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
@@ -34,6 +35,14 @@ CASES = {
     "started by the hook": r'''mkdir -p $V; echo once > $V/mode; echo a > $V/slot
 sed -n '/^script$/,/^end script$/p' $U/kandleos.conf | sed '1d;$d' > /hook.sh
 KANDLE_TAP=1 sh -e /hook.sh; echo "hook=$? mode=$(cat $V/mode)"; finish''',
+    # App mode, KandleOS chosen, restart: the hook opens it. Amazon's system chosen, restart: the hook leaves it be.
+    "switched and restarted, both ways": r'''cp $U/tap.sh $U/KandleOS.sh; cp $U/kandleos.conf /etc/upstart/
+sed -n '/^script$/,/^end script$/p' $U/kandleos.conf | sed '1d;$d' > /hook.sh
+P=/fake-proc; mkdir -p $P/sys/kernel/random; ln -s /proc/uptime $P/uptime; export KANDLE_PROC=$P KANDLE_TAP=1 KANDLE_HOLD=1
+boot() { echo "== boot $1" >> /out/calls; echo "boot-$1" > $P/sys/kernel/random/boot_id; sh -e /hook.sh; echo "hook $1=$? mode=$(cat $V/mode)"; }
+free() { i=0; while [ -n "$(ls -d /var/tmp/kandleos-try-*.lock 2>/dev/null)" ] && [ $i -lt 60 ]; do sleep 1; i=$((i + 1)); done; }
+echo boot-1 > $P/sys/kernel/random/boot_id; sh $U/try.sh; free; echo "left 1 mode=$(cat $V/mode) slot=$(cat $V/slot)"
+boot 2; ls /mnt/us/documents; boot 3; echo "== tapped" >> /out/calls; sh /mnt/us/documents/KandleOS.sh; free; finish''',
 }
 
 
@@ -47,7 +56,7 @@ def one(item):
     work.mkdir(parents=True)
     (work / "settings.reader.lua").write_text(package.SETTINGS)
     env = {"HOME": "/root", "SDL_VIDEO_DRIVER": "offscreen", "EMULATE_READER_W": "1236", "EMULATE_READER_H": "1648",
-           "EMULATE_READER_DPI": "300", "KANDLEOS_RUN_DIR": "/var/tmp", "KANDLE_SCENARIO": "/repo/dev/scenarios/mvp.lua"}
+           "EMULATE_READER_DPI": "300", "KANDLEOS_RUN_DIR": "/var/tmp", "KANDLE_SCENARIO": f"/repo/dev/scenarios/{'switch' if slug == 'switched' else 'mvp'}.lua"}
     mounts = [(out, "/out", "rw"), (run.ROOT, "/repo", "ro"), (run.PLUGIN, "/plugin", "ro"),
               (run.FIXTURES, "/fixtures", "ro"), (work, "/work", "ro")]
     try:
@@ -60,11 +69,31 @@ def one(item):
     if not (out / "result.txt").exists() or (out / "result.txt").read_text().strip() != "ok":
         wrong.append("scenario: " + ((out / "result.txt").read_text().strip() if (out / "result.txt").exists() else "no result"))
     if "fails=0" not in said: wrong.append("the start was not counted as good")
+    if slug == "switched":
+        return report(name, wrong + switched(out, said, calls), said, calls)
     back = ("disableEnablePillow enable", "appmgrd start app://") if slug == "tapped" else ("boot/amazon.png", "blanket load screensaver")
     if not all(b in calls for b in back): wrong.append("did not hand back to Amazon's system")
     if slug == "tapped" and ("lab126_gui" in calls or "reboot" in calls): wrong.append("Amazon's interface was stopped")
     if "crashed" in calls or "kept restarting" in calls: wrong.append("the supervisor saw a crash")
     if slug == "started" and "hook=0 mode=off" not in said: wrong.append("hook did not end cleanly")
+    return report(name, wrong, said, calls)
+
+
+def switched(out, said, calls):
+    wrong = []
+    results = (out / "results").read_text() if (out / "results").exists() else ""
+    if results != "".join(f"{n} code 0 ok\n" for n in (1, 2, 3)): wrong.append("runs: " + results)
+    for text in ("left 1 mode=on slot=a", "hook 2=0 mode=off", "hook 3=0 mode=off", "KandleOS.sh"):
+        if text not in said: wrong.append("lacks: " + text)
+    first, second, third, tapped = re.split(r"== .*\n", calls) if calls.count("== ") == 3 else [""] * 4
+    for part, boots in ((first, 1), (second, 1), (third, 0), (tapped, 0)):
+        if len(re.findall("^reboot", part, re.M)) != boots: wrong.append("restarts are not 1, 1, 0, 0")
+    if third.strip(): wrong.append("the hook did something in Amazon's start: " + third)
+    if "appmgrd start app://" in first or "appmgrd start app://" not in tapped: wrong.append("the library, when it should not or not when it should")
+    return wrong
+
+
+def report(name, wrong, said, calls):
     print(("ok      " if not wrong else "not ok  ") + name)
     if wrong: print("  " + "\n  ".join(wrong) + "\n" + said[-1500:] + calls[-1500:])
     return not wrong

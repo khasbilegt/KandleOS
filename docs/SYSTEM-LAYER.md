@@ -31,7 +31,7 @@ Sources: `J/` = Amazon's start-up jobs from the PW5 5.19.2 update (read, not com
 
 Nothing is written to the system partition, and the Kindle's next start is whatever it was before. Refused while Amazon's passcode is on (nothing would put it back after a power loss) or another KOReader runs. A release from before 1.0.0 cannot be opened this way.
 
-**Settings > Start-up** (`kandle/startup.lua`) writes `mode` (`on`, `off`), which the hook reads. It never installs the hook: the first time, that is the tap on "KandleOS boot 3". Before it writes `off` it makes sure that "KandleOS" is in `documents/`, the way back in.
+**Settings > Start-up** (`kandle/startup.lua`) writes `mode` (`on`, `off`), which the hook reads. It never installs the hook: the first time, that is the tap on "KandleOS boot 3". Before it writes `off` it makes sure that "KandleOS" is in `documents/`, the way back in. Choosing KandleOS removes a `SAFE` file, which would undo the choice, and clears the failure count. The choice counts from the next start, so a restart right after it is enough, from either mode (`dev/session_test.py` does both with the real app).
 
 ## Files
 

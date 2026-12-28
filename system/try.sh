@@ -30,7 +30,7 @@ if [ "$1" != run ]; then
     mkdir $L 2>/dev/null || busy
     whole() { [ -f $U/$1/session.sh ] && [ -f $U/$1/koreader/reader.lua ]; }
     save() { echo "$2" > $V/$1.tmp && sync && mv -f $V/$1.tmp $V/$1 && sync; }
-    slot=$(cat $V/slot 2>/dev/null)
+    mkdir -p $V; was=$(cat $V/slot 2>/dev/null); slot=$was
     case "$slot" in a|b) ;; *) slot=a ;; esac
     # By hand nothing counts failures, and a release on trial may never get as far as undoing itself. So it
     # has one start: if that did not end its trial, or files of it are gone, go back to the one before.
@@ -38,9 +38,10 @@ if [ "$1" != run ]; then
     case "$old" in a|b) [ $old = $slot ] && old= ;; *) old= ;; esac
     if [ -z "$old" ]; then    # nothing on trial: choose as install.sh does
         build() { sed -n 2p $U/$1/release 2>/dev/null; }
-        was=$slot; whole $slot || slot=a
+        whole $slot || slot=a
         [ $slot = b ] && [ -f $U/a/usb ] && whole a && [ "$(build a)" -gt "$(build b)" ] 2>/dev/null && slot=a
-        [ $slot = $was ] || ! whole $slot || save slot $slot || { rmdir $L; no "cannot save state in /var/local."; }
+        # Also when none was saved: the start-up hook opens nothing without it.
+        [ "$slot" = "$was" ] || ! whole $slot || save slot $slot || { rmdir $L; no "cannot save state in /var/local."; }
     else
         this=$(cat $U/$slot/release 2>/dev/null); this=${this:-$slot}
         if { ! whole $slot || [ "$(cat $V/tried-hand 2>/dev/null)" = "$this" ]; } && whole $old &&
@@ -52,7 +53,7 @@ if [ "$1" != run ]; then
     whole $slot || { rmdir $L; no "the KandleOS files are incomplete."; }
     # An older release that this one gave way to.
     [ -n "$this" ] || grep -q 'restore \[app\]' $U/$slot/session.sh || { rmdir $L; no "this KandleOS is too old to be opened as an app."; }
-    mkdir -p $V && cp $U/$slot/session.sh $T/kandleos-session.sh && cp $U/try.sh $T/kandleos-try.sh &&
+    cp $U/$slot/session.sh $T/kandleos-session.sh && cp $U/try.sh $T/kandleos-try.sh &&
         { [ -z "$this" ] || save tried-hand "$this"; } ||
         { rmdir $L; no "could not copy the scripts."; }
     echo "Starting KandleOS. To come back, close it in its Settings."

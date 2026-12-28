@@ -413,6 +413,13 @@ sh $U/install.sh on >/dev/null || die install; : > $R/calls; plan "action stock"
 sh $U/try.sh >/dev/null || die failed; free; launches 1; called "$HOME_"; untouched; state mode on
 # and the next start is the hook's
 reboot_ 2; hook; launches 2''',
+    "app mode without a saved slot, then the hook": r'''
+rm $V/slot; : > $V/mode; plan "action reboot" "action stock"; sh $U/try.sh >/dev/null || die failed; free; reboots 1
+echo on > $V/mode; reboot_ 2; hook; launches 2; state slot a''',
+    "switched to the hook after two failures": r'''
+echo 2 > $V/fails; hook; launches 0; called "did not start twice"
+plan "action reboot" "action stock"; sh $U/try.sh >/dev/null || die failed; free; reboots 1; state fails 0
+reboot_ 2; hook; launches 2''',
     "power off from app mode": r'''
 plan "action off"; sh $U/try.sh >/dev/null || die failed; free; called '^poweroff'; quiet '^reboot'; quiet "$HOME_"''',
     "wakes a sleeping powerd": r'''
