@@ -11,9 +11,9 @@ Open it from Amazon's library when you want it (app mode), or let the Kindle sta
 ## Ask the page
 
 <p>
+<img src="docs/images/ai-key.png" width="32%" alt="Adding the key: a code for the phone's camera, or an address and four digits">
 <img src="docs/images/explain.png" width="32%" alt="Explain: what a selected passage means, on the page itself">
 <img src="docs/images/ask.png" width="32%" alt="Ask: a question about the book, answered from the pages already read">
-<img src="docs/images/ai-key.png" width="32%" alt="Adding the key: a code for the phone's camera, or an address and four digits">
 </p>
 
 - **Explain** says what a word or a passage means, in this book and at this point of it.
