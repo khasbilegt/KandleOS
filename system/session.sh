@@ -38,12 +38,22 @@ awake() {
 }
 save() { echo "$2" > $V/$1.tmp && sync && mv -f $V/$1.tmp $V/$1 && sync; }
 
+# An empty page with a clean flash. Waited for, but not for long: a drawing may hang.
+wipe() {
+    rm -f $T.wiped
+    ( $R/var/tmp/fbink -q -f -k >/dev/null 2>&1 || eips -c >/dev/null 2>&1; true > $T.wiped ) &
+    i=0; while [ ! -e $T.wiped ] && [ $i -lt 10 ]; do usleep 100000; i=$((i + 1)); done
+    rm -f $T.wiped
+}
+
 give_back() {
+    # Amazon's interface draws its bars first and its library after them: not over our last page.
+    [ -z "$APP" ] || [ -n "$down" ] || wipe
     killall -CONT volumd awesome 2>/dev/null
     if [ -n "$APP" ]; then
         for job in $(cat $T.jobs 2>/dev/null); do start $job; done; rm -f $T.jobs
         lipc-set-prop com.lab126.pillow disableEnablePillow enable
-        # Not on the way down: only the library, drawn afresh, covers our last page.
+        # Not on the way down.
         [ -n "$down" ] || lipc-set-prop com.lab126.appmgrd start app://com.lab126.booklet.home
     else
         lipc-set-prop com.lab126.blanket load screensaver

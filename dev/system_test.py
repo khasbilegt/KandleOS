@@ -370,6 +370,14 @@ done
 until_ "grep -q '^eips 1 1 Starting KandleOS' $R/calls"; is "opening pictures" "$(grep -c '^eips 1 1 Starting KandleOS' $R/calls)" 1
 [ "$(grep -n '^eips 1 1 Starting KandleOS' $R/calls | cut -d: -f1)" -gt "$(grep -n '^stop scanner' $R/calls | cut -d: -f1)" ] || die "drawn before Amazon's parts were quiet"
 for s in "user 0" "reader started" "action stock" "done"; do grep -q "$s" $U/data/try.log || die "log lacks $s: $(cat $U/data/try.log)"; done''',
+    "app mode: our last page is wiped before Amazon's interface wakes": r'''
+wiped() { [ "$(grep -n "$1" $R/calls | head -n 1 | cut -d: -f1)" -lt "$(grep -n '^killall -CONT' $R/calls | head -n 1 | cut -d: -f1)" ] || die "not wiped first"; }
+plan "action stock"; sh $U/try.sh >/dev/null || die failed; free; wiped '^eips -c'
+# the engine's own tool comes first; one that hangs holds nothing up
+printf '#!/bin/sh\necho "fbink $*" >> $KANDLE_ROOT/calls\n' > $U/a/koreader/fbink; : > $R/calls
+sh $U/try.sh >/dev/null || die failed; free; wiped '^fbink -q -f -k'; quiet '^eips -c'
+printf '#!/bin/sh\nsleep 30\n' > $U/a/koreader/fbink; : > $R/calls; t=$(date +%s)
+sh $U/try.sh >/dev/null || die failed; free; called "$HOME_"; [ $(($(date +%s) - t)) -lt 15 ] || die "waited for a drawing"''',
     "app mode: crashes lead to the library": r'''
 plan "exit 1"; sh $U/try.sh >/dev/null || die failed; free; launches 3; called "crashed three times"; called "$HOME_"; untouched; gone''',
     "app mode: shutdown while running": r'''
