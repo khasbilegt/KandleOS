@@ -2,7 +2,7 @@
 
 How KandleOS starts and runs the Kindle (Paperwhite 11 and 12, already jailbroken). **On a device, the start by hand (stage 1), the USB test of the hook (stage 2: the start was held for a minute, the storage was visible on the computer meanwhile, Amazon's home screen followed) and one start by the hook (stage 3: Library, reading, sleep and wake, then the hand-over to Amazon's home screen in about 2 minutes) have run, all on 2026-12-23.** By hand: KandleOS worked, but after Exit Amazon's sleep wallpaper showed instead of its home screen ([Handing back](#handing-back)). Since 2026-12-24 the hook starts KandleOS at every start (stage 4), and updates come over Wi-Fi. The scripts in [`system/`](../system) are tested against a fake Kindle with stub commands (`python3 dev/system_test.py`, needs Docker; it uses dash, not the Kindle's busybox sh).
 
-There are two ways to run it, from one package and with the same data: **full mode** (the hook starts KandleOS in place of Amazon's interface) and **app mode** (tapped in Amazon's library, beside its interface). App mode as described here is new in 1.0.0 and has not run on a device yet.
+There are two ways to run it, from one package and with the same data: **full mode** (the hook starts KandleOS in place of Amazon's interface) and **app mode** (tapped in Amazon's library, beside its interface). Both run on a Paperwhite 11 with firmware 5.19.2 (app mode since 2026-12-28).
 
 Sources: `J/` = Amazon's start-up jobs from the PW5 5.19.2 update (read, not committed; PW6 and other firmware unchecked); `KO/` = KOReader source.
 
@@ -18,7 +18,7 @@ Sources: `J/` = Amazon's start-up jobs from the PW5 5.19.2 update (read, not com
 
 ## App mode
 
-[`system/tap.sh`](../system/tap.sh) ("KandleOS" in Amazon's library) runs [`system/try.sh`](../system/try.sh), which chooses the release, copies the supervisor to `/var/tmp` and leaves the tapped script, since the library kills what it started. After 2 seconds (the library draws once more) it runs `session.sh SLOT app`.
+[`system/tap.sh`](../system/tap.sh) ("KandleOS" in Amazon's library) runs [`system/try.sh`](../system/try.sh), which chooses the release, copies the supervisor to `/var/tmp` and leaves the tapped script, since the library kills what it started. After 2 seconds (the library draws once more) it runs `session.sh SLOT app`. That quiets Amazon's interface first and draws the opening picture half a second later: drawn before, the search bar of Amazon's home screen came back over it (seen on the device, 2026-12-28).
 
 | | Full mode | App mode |
 |---|---|---|

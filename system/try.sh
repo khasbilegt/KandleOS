@@ -71,7 +71,6 @@ fi
 trap 'rmdir $L 2>/dev/null' EXIT
 trap 'exit 0' TERM INT
 sleep ${KANDLE_SETTLE:-2}    # the library draws once more when the tapped script has ended
-sh $U/$2/picture.sh opening "Starting KandleOS." -f &
 /bin/sh $T/kandleos-session.sh $2 app || /bin/sh $T/kandleos-session.sh restore app
 step done
 rmdir $L

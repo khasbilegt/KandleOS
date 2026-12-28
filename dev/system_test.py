@@ -361,11 +361,14 @@ plan "action stock"; : > $V/mode
 sh $U/try.sh > $R/out || die "$(cat $R/out)"
 free; launches 1; [ ! -e $HOOK ] || die "system written"; untouched
 is order "$(grep -E '^(stop|start|reader|killall|lipc-set-prop)' $R/calls | grep -v wireless | sed 's/com.lab126.//' | tr '\n' ,)" \
-    "lipc-set-prop pillow disableEnablePillow disable,stop statusbar,stop scanner,killall -STOP volumd awesome,reader action stock,killall -CONT volumd awesome,start statusbar,start scanner,lipc-set-prop pillow disableEnablePillow enable,lipc-set-prop appmgrd start app://com.lab126.booklet.home,"
+    "lipc-set-prop pillow disableEnablePillow disable,killall -STOP awesome,stop statusbar,stop scanner,killall -STOP volumd awesome,reader action stock,killall -CONT volumd awesome,start statusbar,start scanner,lipc-set-prop pillow disableEnablePillow enable,lipc-set-prop appmgrd start app://com.lab126.booklet.home,"
 for v in KANDLEOS_SUPERVISED=1 KANDLEOS_APP=1 STOP_FRAMEWORK=no AWESOME_STOPPED=yes; do
     grep -qx "$v" $R/reader.env || die "reader environment lacks $v"
 done
 [ ! -e $R/var/tmp/kandleos.jobs ] || die "list of jobs left"
+# the opening picture (here its words) once, and only when Amazon's parts are quiet
+until_ "grep -q '^eips 1 1 Starting KandleOS' $R/calls"; is "opening pictures" "$(grep -c '^eips 1 1 Starting KandleOS' $R/calls)" 1
+[ "$(grep -n '^eips 1 1 Starting KandleOS' $R/calls | cut -d: -f1)" -gt "$(grep -n '^stop scanner' $R/calls | cut -d: -f1)" ] || die "drawn before Amazon's parts were quiet"
 for s in "user 0" "reader started" "action stock" "done"; do grep -q "$s" $U/data/try.log || die "log lacks $s: $(cat $U/data/try.log)"; done''',
     "app mode: crashes lead to the library": r'''
 plan "exit 1"; sh $U/try.sh >/dev/null || die failed; free; launches 3; called "crashed three times"; called "$HOME_"; untouched; gone''',

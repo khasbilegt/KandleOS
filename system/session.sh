@@ -163,7 +163,9 @@ if [ -z "$HAND" ]; then    # what Amazon's framework_setup does at boot, so the 
     lipc-send-event -r 5 com.lab126.hal bootSplashCleanup
 fi
 if [ -n "$APP" ]; then
+    # As KOReader's start script does: with the window manager paused too, Amazon's bars are not drawn again.
     lipc-set-prop com.lab126.pillow disableEnablePillow disable
+    killall -STOP awesome
     : > $T.jobs
     for job in $JOBS; do
         status $job 2>/dev/null | grep -q running && echo $job >> $T.jobs && stop $job
@@ -173,6 +175,9 @@ else
     stop statusbar; stop kb
 fi
 awake "Amazon's parts stopped"
+# Only now, and after what Amazon's interface was still drawing: before, its search bar came back over the picture.
+# (In full mode the hook has drawn it.)
+[ -z "$APP" ] || { usleep 500000; sh $U/$SLOT/picture.sh opening "Starting KandleOS." -f; } &
 
 if [ -f $FLAG ]; then : > $V/passcode && sync && rm -f $FLAG; fi
 if [ -e $R/usr/bin/otaupd ] || [ -e $R/usr/bin/otav3 ]; then    # updates not blocked: Wi-Fi off
