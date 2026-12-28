@@ -13,7 +13,7 @@ ROOT = Path(__file__).resolve().parent.parent
 LIB = r'''
 R=$(mktemp -d /tmp/root.XXXXXX)
 export KANDLE_ROOT=$R KANDLE_PATH=$R/bin:/usr/sbin:/usr/bin:/sbin:/bin KANDLE_PROC=$R/proc
-export KANDLE_TICK=0.1 KANDLE_HANG=30 KANDLE_BEATS=3 KANDLE_KILL_WAIT=2 KANDLE_HOLD=1 KANDLE_WAKE=0 KANDLE_READ=0
+export KANDLE_TICK=0.1 KANDLE_HANG=30 KANDLE_BEATS=3 KANDLE_KILL_WAIT=2 KANDLE_HOLD=1 KANDLE_WAKE=0 KANDLE_READ=0 KANDLE_PAUSE=0
 export KANDLE_TAP=1 KANDLE_STORAGE_WAIT=1 KANDLE_SETTLE=0
 V=$R/var/local/kandleos; U=$R/mnt/us/kandleos; FLAG=$R/var/local/system/userpasswdenabled
 HOOK=$R/etc/upstart/kandleos.conf
@@ -421,7 +421,16 @@ echo 2 > $V/fails; hook; launches 0; called "did not start twice"
 plan "action reboot" "action stock"; sh $U/try.sh >/dev/null || die failed; free; reboots 1; state fails 0
 reboot_ 2; hook; launches 2''',
     "power off from app mode": r'''
-plan "action off"; sh $U/try.sh >/dev/null || die failed; free; called '^poweroff'; quiet '^reboot'; quiet "$HOME_"''',
+# Amazon's interface is woken only after the stop has begun
+order() { grep -E "^$1|enable\$|^killall -CONT|^start |appmgrd start" $R/calls | sed 's/com.lab126.//' | tr '\n' ,; }
+stub poweroff <<'E'
+( sleep 0.3; kill $(pgrep -f "^/bin/sh $KANDLE_ROOT/var/tmp/kandleos-session.sh a") ) &
+E
+export KANDLE_PAUSE=2; plan "action off"; sh $U/try.sh >/dev/null || die failed; until_ "grep -q '^poweroff' $R/calls"; free; quiet '^reboot'
+is "order" "$(order poweroff)" "killall -CONT volumd,poweroff ,killall -CONT volumd awesome,start statusbar,start scanner,lipc-set-prop pillow disableEnablePillow enable,"
+# a restart that never comes: back to the library
+: > $R/calls; export KANDLE_PAUSE=0; plan "action reboot"; sh $U/try.sh >/dev/null || die failed; until_ "grep -q '^reboot' $R/calls"; free
+is "order" "$(order reboot)" "killall -CONT volumd,reboot ,killall -CONT awesome,killall -CONT volumd awesome,start statusbar,start scanner,lipc-set-prop pillow disableEnablePillow enable,lipc-set-prop appmgrd start app://com.lab126.booklet.home,"''',
     "wakes a sleeping powerd": r'''
 echo screenSaver > $R/powerd; hook; launches 1; is "wake presses" "$(grep -c 'powerButton 1' $R/calls)" 1
 # the boot signal itself puts it to sleep

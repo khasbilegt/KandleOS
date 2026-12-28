@@ -15,6 +15,7 @@ HANG=${KANDLE_HANG:-90}                # checks without a new beat: hung (about 
 BEATS=${KANDLE_BEATS:-6}               # beats, and one tap, make a start good
 KILL_WAIT=${KANDLE_KILL_WAIT:-10}
 HOLD=${KANDLE_HOLD:-120}
+PAUSE=${KANDLE_PAUSE:-10}
 WAKE=${KANDLE_WAKE:-2}
 READ=${KANDLE_READ:-4}
 # What KOReader's own start script stops beside Amazon's interface: the status bar draws over us, the rest is memory.
@@ -222,9 +223,17 @@ while :; do
         reboot|off)
             # Hold the job until shutdown stops it. The stop releases it: whether Amazon's interface
             # then shows during shutdown is untested.
-            down=1; give_back    # no wake: the power button must not be pressed now
-            if [ $action = off ]; then poweroff; else reboot; fi
-            sleep $HOLD; exit 0 ;;
+            down=1; go=reboot; [ $action = off ] && go=poweroff
+            if [ -n "$APP" ]; then
+                # Amazon's interface stays quiet while it is stopped: woken first, it draws its bars over our last
+                # page. The stop ends us too, and then all is given back. In case the stop waits for the paused
+                # window manager, that goes on after a while; and if nothing stopped, the library comes back.
+                killall -CONT volumd; $go
+                sleep $PAUSE; killall -CONT awesome
+                sleep $HOLD; down=; exit 0
+            fi
+            give_back    # no wake: the power button must not be pressed now
+            $go; sleep $HOLD; exit 0 ;;
     esac
     if [ $rc -eq 85 ] && [ $beats -gt 0 ]; then    # KOReader asks to be restarted
         restarts=$((restarts + 1))

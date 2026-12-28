@@ -27,6 +27,7 @@ Sources: `J/` = Amazon's start-up jobs from the PW5 5.19.2 update (read, not com
 | stopped, and started again at the end | `statusbar`, `kb` (they start with the interface) | those of `statusbar`, `stored`, `webreader`, `kfxreader`, `kfxview`, `todo`, `tmd`, `rcm`, `archive`, `scanner` that were running (`/var/tmp/kandleos.jobs`) |
 | the reader's environment | `STOP_FRAMEWORK=yes` | `STOP_FRAMEWORK=no`, `KANDLEOS_APP=1` |
 | leaving | Amazon's interface starts, about 2 minutes | `appmgrd start app://com.lab126.booklet.home`: the library at once |
+| restart, turn off | give back, then `reboot` or `poweroff` | the other way round: woken first, Amazon's interface draws its bars over our last page (seen on the device, 2026-12-28). `awesome` goes on after 10 seconds in case the stop waits for it; if nothing has stopped 2 minutes later, the library opens |
 | an update | restart of the Kindle | the new release is opened the way a tap opens it |
 
 Nothing is written to the system partition, and the Kindle's next start is whatever it was before. Refused while Amazon's passcode is on (nothing would put it back after a power loss) or another KOReader runs. A release from before 1.0.0 cannot be opened this way.

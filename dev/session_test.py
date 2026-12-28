@@ -38,7 +38,13 @@ KANDLE_TAP=1 sh -e /hook.sh; echo "hook=$? mode=$(cat $V/mode)"; finish''',
     # App mode, KandleOS chosen, restart: the hook opens it. Amazon's system chosen, restart: the hook leaves it be.
     "switched and restarted, both ways": r'''cp $U/tap.sh $U/KandleOS.sh; cp $U/kandleos.conf /etc/upstart/
 sed -n '/^script$/,/^end script$/p' $U/kandleos.conf | sed '1d;$d' > /hook.sh
-P=/fake-proc; mkdir -p $P/sys/kernel/random; ln -s /proc/uptime $P/uptime; export KANDLE_PROC=$P KANDLE_TAP=1 KANDLE_HOLD=1
+P=/fake-proc; mkdir -p $P/sys/kernel/random; ln -s /proc/uptime $P/uptime; export KANDLE_PROC=$P KANDLE_TAP=1
+# As a real restart does: everything that runs is told to stop.
+cat > /usr/sbin/reboot <<'E'
+#!/bin/sh
+echo reboot >> /out/calls
+( sleep 1; pkill -f '^/bin/sh /var/tmp/kandleos-session.sh'; pkill -f '^sleep 1[02]' ) &
+E
 boot() { echo "== boot $1" >> /out/calls; echo "boot-$1" > $P/sys/kernel/random/boot_id; sh -e /hook.sh; echo "hook $1=$? mode=$(cat $V/mode)"; }
 free() { i=0; while [ -n "$(ls -d /var/tmp/kandleos-try-*.lock 2>/dev/null)" ] && [ $i -lt 60 ]; do sleep 1; i=$((i + 1)); done; }
 echo boot-1 > $P/sys/kernel/random/boot_id; sh $U/try.sh; free; echo "left 1 mode=$(cat $V/mode) slot=$(cat $V/slot)"
@@ -89,6 +95,7 @@ def switched(out, said, calls):
     for part, boots in ((first, 1), (second, 1), (third, 0), (tapped, 0)):
         if len(re.findall("^reboot", part, re.M)) != boots: wrong.append("restarts are not 1, 1, 0, 0")
     if third.strip(): wrong.append("the hook did something in Amazon's start: " + third)
+    if not 0 < first.find("\nreboot") < first.find("disableEnablePillow enable"): wrong.append("Amazon's interface was woken before the restart")
     if "appmgrd start app://" in first or "appmgrd start app://" not in tapped: wrong.append("the library, when it should not or not when it should")
     return wrong
 
