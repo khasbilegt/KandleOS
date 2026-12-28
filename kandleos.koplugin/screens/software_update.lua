@@ -57,7 +57,8 @@ function SoftwareUpdate:home(canvas, main_key)
         local size = (newer.update or newer.full).size
         canvas:add(m, 96, pieces.title(said(_("KandleOS %1 is ready"), newer.version),
             said(_("%1 MB"), math.max(1, math.floor(size / 1e6 + 0.5)))).widget)
-        canvas:add(m, y, sentence(said(_("You have %1."), installed.version)))
+        -- With its build: the newer one may have the same version.
+        canvas:add(m, y, sentence(said(_("You have %1."), ("%s (%d)"):format(installed.version, installed.build))))
         y = y + 44
         local lines = 0
         for _i, note in ipairs(newer.notes) do
@@ -71,7 +72,7 @@ function SoftwareUpdate:home(canvas, main_key)
         main_key("download", _("Download and install"), y, function() self:begin("get") end, true)
     else
         canvas:add(m, 96, pieces.title("KandleOS " .. (installed.build == 0 and _("development") or installed.version),
-            "").widget)
+            installed.build == 0 and "" or said(_("Build %1"), ("%d"):format(installed.build))).widget)
         canvas:add(m, y, sentence(installed.build == 0 and _("You have a development version of KandleOS.")
             or releases.looked() and _("This is the newest version.") or _("KandleOS has not looked for a newer one yet.")))
         y = 192

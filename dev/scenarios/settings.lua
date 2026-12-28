@@ -48,7 +48,7 @@ return {
         local label, last, installed = wifi.label, update.last, update.installed
         wifi.label = function() return "Гэрийн маш урт нэртэй сүлжээ, хоёрдугаар давхар, зочдын өрөө" end
         update.last = function() return "returned" end
-        update.installed = function() return { version = "0.2.0", build = 1 } end
+        update.installed = function() return { version = "1.0.0", build = 1798466343 } end
         package.loaded["screens/settings"] = nil
         dofile(require("kandle/env").root .. "/screens/settings.lua")
         router.clear(); router.tab("settings"); h.idle()

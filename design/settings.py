@@ -125,11 +125,11 @@ def update_rows(y):
     return rule(M, y, CW) + rows(y + 12, [('Look for updates', 'Every day', None), ('What&#8217;s new', '', 'WhatsNew'), ('Send from a computer', '', None)], 52)
 
 def up_to_date():
-    return update_page(title_line('KandleOS 1.0.0', '', 96) + says('This is the newest version.', 140) + wide('Look now', 192) + update_rows(276))
+    return update_page(title_line('KandleOS 1.0.0', 'Build 1798466343', 96) + says('This is the newest version.', 140) + wide('Look now', 192) + update_rows(276))
 
 def update_ready():
     b, y = notes((('Books can be sorted into collections.', 1), ('The clock corrects itself over Wi-Fi.', 1), ('Pages in large PDF files turn faster.', 1)), 184)
-    return update_page(title_line('KandleOS 1.1.0 is ready', '5 MB', 96) + says('You have 1.0.0.', 140) + b
+    return update_page(title_line('KandleOS 1.1.0 is ready', '5 MB', 96) + says('You have 1.0.0 (1798466343).', 140) + b
                        + wide('Download and install', y + 24, 'UpdateLoading', True) + update_rows(y + 108))
 
 def update_loading():

@@ -19,14 +19,14 @@ local ROW = 50
 local VALUE_W = 260 -- units
 local LEAVE = { "stock", "reboot", "off" } -- the first that works is the way out should the choice fail
 
---- The version of the running release, nil for a development copy (as Software update says); without the
---- update module, the plugin's own.
+--- The version of the running release with its build, nil for a development copy (as Software update says);
+--- without the update module, the plugin's own.
 local function version()
     local found, update = pcall(require, "kandle/update")
     if found then
         local ok, release = pcall(update.installed)
         if ok and release then
-            if release.build ~= 0 then return release.version end
+            if release.build ~= 0 then return ("%s (%d)"):format(release.version, release.build) end
             return nil, true
         end
     end
