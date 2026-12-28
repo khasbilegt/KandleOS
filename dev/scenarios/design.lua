@@ -1,5 +1,5 @@
 -- books: all
--- Home with the design's own words, to lay over design/png/Main.png (--theme night for Night.png).
+-- Home with the design's own words, to lay over design/png/Home.png.
 local PASSAGE = "For as this restless desert surrounds the sheltered cliff, so in every traveler there lies one hidden "
     .. "sietch, full of water and quiet voices, but encircled by all the weather of a life half understood."
 return {

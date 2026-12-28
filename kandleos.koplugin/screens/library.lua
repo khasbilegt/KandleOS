@@ -1,4 +1,4 @@
---- Library (design TabLibrary.png, TabSearch.png, Empty.png, FilterSheet.dc.html): six books a page, which ones
+--- Library (designs Library, LibrarySearch, LibraryEmpty, Filter): six books a page, which ones
 --- and in what order (screens/library_filter.lua), and search by title or author in its own top row.
 local UIManager = require("ui/uimanager")
 local Geom = require("ui/geometry")

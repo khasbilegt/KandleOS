@@ -1,4 +1,4 @@
---- The note of a highlight, to read (designs AiNote, AiNoteLong), route "reader_note_view": a sheet away
+--- The note of a highlight, to read (designs NoteRead, NoteLong), route "reader_note_view": a sheet away
 --- from the highlight with the marked words in one line, the note, and Edit, Remove and Close. A long note
 --- turns pages.
 --- params: reader, boxes (the highlight on the screen), quote, text, edit(), remove(), closed()

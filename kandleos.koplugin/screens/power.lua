@@ -1,4 +1,4 @@
---- The two sheets of leaving. router.open("leave") is the choice (design AiPower), a key for each way that
+--- The two sheets of leaving. router.open("leave") is the choice (design Power), a key for each way that
 --- works; router.open("power", { action = "stock"|"reboot"|"off" }) asks first, and is what a choice opens.
 --- There, as in the Remove drawing: the action is the bordered key, Cancel the black one.
 local Sheet = require("kandle/ui/sheet")

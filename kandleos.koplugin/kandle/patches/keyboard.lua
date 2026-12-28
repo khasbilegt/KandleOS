@@ -1,4 +1,4 @@
---- The on-screen keyboard in the printed-page design (design/lib/kandle.py, `keyboard`). The class, its
+--- The on-screen keyboard in the printed-page design (design/kandle.py, `keyboard`). The class, its
 --- input and its callers are KOReader's; the layouts, sizes and keys are ours. Any error while the keys
 --- are built leaves KOReader's keyboard, until the next start.
 return function(tools)

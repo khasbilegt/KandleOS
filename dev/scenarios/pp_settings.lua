@@ -1,7 +1,7 @@
 -- books: dune mongol
 -- portable: yes
--- Screens to compare with design/png Settings, SleepAfter and Remove, in Paper and Night. The drawings of
--- Settings, Theme and the choice of leaving are design/png/ai, and pp_ai_settings.lua's.
+-- Screens to compare with design/png Settings, SleepAfter and Power, in Paper and Night. Theme and the
+-- AI's pages are pp_ai_settings.lua's.
 return {
     setup = function(h) h.seed("dune", { percent = 0.4, ago = 60 }) end,
     run = function(h)

@@ -12,7 +12,7 @@ return {
         local units = require("kandle/units")
         local candle_svg = dofile(require("kandle/env").root .. "/art/candle.lua")
 
-        -- The lockscreen's page (design Lock): the field at 24,24, centred words in the 154 units from 608.
+        -- The lockscreen's page (design Lockscreen): the field at 24,24, centred words in the 154 units from 608.
         local function field(state)
             local w, h_ = units.u(552), units.u(576)
             local path = os.tmpname()
@@ -65,7 +65,7 @@ return {
             bb:paintBorder(0, 0, w, tall, 4, Blitbuffer.COLOR_BLACK)
             bb:writePNG(h.out .. "/" .. name .. ".png")
         end
-        -- As library_cover() in design/v1/screens.py, and COVERS in design/lib/kandle.py.
+        -- As library_cover() in design/pictures.py, and COVERS in design/kandle.py.
         cover("tile", "library_cover", 400, 600, { { "KandleOS", 806, 112, 500, true } })
         cover("dune", "dune", 600, 150, { { "Dune", 104, 26, 700 }, { "Frank Herbert", 215, 13, 400, true, true } })
         cover("three_body", "three_body", 600, 150, { { "The Three-Body", 171, 16, 700 }, { "Problem", 189, 16, 700 },

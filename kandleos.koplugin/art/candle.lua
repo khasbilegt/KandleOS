@@ -1,4 +1,4 @@
--- The candle as SVG, 552x576: candle_disc(), unlit() and out() of design/v1 in Lua. candle(left, state) with
+-- The candle as SVG, 552x576: candle_disc(), unlit() and out() of design/ in Lua. candle(left, state) with
 -- left = share of the book still to read, 0..1. Its light is a black disc that goes down with the wax and sets
 -- behind the table. state, for the start-up pictures: "unlit", or "out" with a thread of smoke.
 -- Plain paths only: NanoSVG draws it.

@@ -1,4 +1,4 @@
---- Home (design TabHome.png): the current book, where you stopped, the next two.
+--- Home (design Home): the current book, where you stopped, the next two.
 --- The start screen, and what shows after a book closes.
 local Screen = require("kandle/ui/screen")
 local Text = require("kandle/ui/text")

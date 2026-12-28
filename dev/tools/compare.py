@@ -1,6 +1,6 @@
 """Lays a screenshot beside its design and as a red/cyan overlay. Needs Pillow (.dev/venv).
 
-Usage: .dev/venv/bin/python -B dev/tools/compare.py shot.png design/png/Main.png out.png
+Usage: .dev/venv/bin/python -B dev/tools/compare.py shot.png design/png/Home.png out.png
 out.png: design, screenshot, overlay (design red, screenshot cyan; black where both have ink).
 """
 import sys

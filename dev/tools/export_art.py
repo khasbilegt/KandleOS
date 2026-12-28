@@ -1,4 +1,4 @@
-"""Writes the design's icons and pictures (design/v1) as the SVG files the plugin draws, and the page's one icon.
+"""Writes the design's icons and pictures (design/art.py, design/pictures.py) as the SVG files the plugin draws, and the page's one icon.
 Usage: python3 -B dev/tools/export_art.py
 With --shots DIR, what dev/scenarios/boot_pictures.lua drew there: the start-up pictures, and the tile in system/tap.sh."""
 import base64, re, shutil, sys
@@ -6,7 +6,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 PLUGIN = ROOT / "kandleos.koplugin"
-sys.path.insert(0, str(ROOT / "design/v1"))
+sys.path.insert(0, str(ROOT / "design"))
 import art, pictures  # noqa: E402
 
 HEAD = '<svg xmlns="http://www.w3.org/2000/svg" width="{0}" height="{1}" viewBox="0 0 {0} {1}">'

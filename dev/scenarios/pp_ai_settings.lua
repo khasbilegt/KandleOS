@@ -1,7 +1,7 @@
 -- books: dune
 -- portable: yes
 -- Settings, Theme, Restart or turn off, AI, Web search, the key page and the languages, to compare with
--- design/png/ai (13-ai-saved: AiSettings; 13b-web-on: AiWebSearch).
+-- design/png (13-ai-saved: Ai; 13b-web-on: WebSearch).
 -- The key arrives over HTTP on loopback, typed as from the address page; dev/receive_test.py has the sealed one.
 return {
     run = function(h)

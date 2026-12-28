@@ -1,8 +1,8 @@
 -- books: dune kubernetes mongol longtitle fieldnotes
--- The reading page in the design (design/png/Select.png, Reader.png): type, margins, foot, bookmark mark,
+-- The reading page in the design (design/png/SelectDone.png, Reader.png): type, margins, foot, bookmark mark,
 -- the line shown while a book is prepared, the last page. Times of opening and turning go to the log.
 -- KANDLE_CASE=time: only the times.
--- The design's sample page (design/lib/kandle.py).
+-- The design's sample page (design/kandle.py).
 local SAMPLE = [[<html lang="en"><head><title>Dune</title></head><body><p>No map of it stays true for long. The wind walks the ridges at night and sets them down somewhere else, and by morning even the tall ones have moved. Only the rocks stay.</p><p>Consider how patient the sand is; how it keeps its true shape out of sight, and shows the eye only a soft and golden country where nothing seems to wait. Consider also how still it lies at noon, when the heat stands over the rocks like a held breath, and the smallest of its creatures rests in the shadow of a stone. Consider, once more, that nothing here is wasted; every drop is counted, carried a long way, and given back before the day is done.</p><p>Consider all this; and then think of the cool rooms cut deep into the cliff; consider them both, the heat and the shade; and do you not find something there that you know already? For as this restless desert surrounds the sheltered cliff, so in every traveler there lies one hidden sietch, full of water and quiet voices, but encircled by all the weather of a life half understood. Keep the way to it! The wind will not leave you a second set of footprints.</p></body></html>]]
 
 return {

@@ -1,4 +1,4 @@
---- The reading page of the design (design/lib/kandle.py: page_text, page_foot): its settings per theme,
+--- The reading page of the design (design/kandle.py: page_text, page_foot): its settings per theme,
 --- which of them the reader has changed for a book, and what we draw over the page: the foot and the
 --- bookmark mark. No KOReader module is required at the top, so that the specs can load it.
 local foot = {}

@@ -1,11 +1,11 @@
 """The long sample book: Dune's title and author, over text written for KandleOS. Not a word of it is the novel's: the
 tests need a book of this length, and the drawings and screenshots need a page to show. The page they show is
-PAGE of chapter 58, the one in design/lib/kandle.py. That page, the first lines and a few chapter names borrow their
+PAGE of chapter 58, the one in design/kandle.py. That page, the first lines and a few chapter names borrow their
 shape, not their words, from Moby-Dick (public domain), which this book replaced in the tests."""
 import random, sys
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "design/lib"))
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "design"))
 from kandle import PAGE  # noqa: E402
 
 CHAPTERS = 135

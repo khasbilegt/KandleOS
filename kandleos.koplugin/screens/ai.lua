@@ -1,4 +1,4 @@
---- Settings > AI (designs AiSettings, AiOff), route "ai": on or off, the service, the key, the two languages,
+--- Settings > AI (designs Ai, AiOff), route "ai": on or off, the service, the key, the two languages,
 --- web search, and what is sent. Off, only a saved key keeps its row, so that it can be removed.
 local Screen = require("kandle/ui/screen")
 local Text = require("kandle/ui/text")

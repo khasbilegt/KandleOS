@@ -1,4 +1,4 @@
---- The Library's filter (design FilterSheet.dc.html): Show, Sort and Type in a sheet at the bottom.
+--- The Library's filter (design Filter): Show, Sort and Type in a sheet at the bottom.
 --- A tap saves the choice at once; the Library behind is redrawn when the sheet closes.
 local UIManager = require("ui/uimanager")
 local Geom = require("ui/geometry")

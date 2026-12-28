@@ -1,4 +1,4 @@
---- What's new (design OneNews), route "whats_new": what each version changed, the newest first. From this
+--- What's new (design WhatsNew), route "whats_new": what each version changed, the newest first. From this
 --- release's own CHANGELOG.md and, for newer ones, what GitHub last said; so it needs no Wi-Fi.
 local Screen = require("kandle/ui/screen")
 local Text = require("kandle/ui/text")

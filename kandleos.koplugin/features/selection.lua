@@ -32,8 +32,8 @@ local AROUND = 8 -- white beside a pill
 -- The looks, the first that fits is taken; each with its ground is 64 high, two lines of type.
 -- row: the icon beside the label; else above it, for words too long for any row.
 local LOOKS = {
-    { row = true, h = 48, pad = 18, gap = 8, icon = 22, size = 17, around = 8 },           -- as drawn in HighlightedB
-    { row = true, h = 48, pad = 5, gap = 6, icon = 20, size = 17, around = 8, fill = true }, -- SelectD: as wide as the text
+    { row = true, h = 48, pad = 18, gap = 8, icon = 22, size = 17, around = 8 },           -- as drawn in Highlighted
+    { row = true, h = 48, pad = 5, gap = 6, icon = 20, size = 17, around = 8, fill = true }, -- SelectDone: as wide as the text
     { h = 60, pad = 14, icon = 22, size = 15, around = 2 },
 }
 

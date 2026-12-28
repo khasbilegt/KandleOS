@@ -1,4 +1,4 @@
---- The handles at the two ends of selected text, and dragging them (canvas: Text selection, A). A handle is
+--- The handles at the two ends of selected text, and dragging them (designs SelectFirst, SelectEnd, SelectDone). A handle is
 --- a bar as high as the line with a dot outside it. While one is dragged the words round it are shown large,
 --- so that the finger does not hide them.
 ---

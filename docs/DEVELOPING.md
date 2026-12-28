@@ -29,7 +29,7 @@ Needs Python 3.12 or newer, Docker with an arm64 Debian image, and an `openssl` 
     dev/update_test.py                     # Software update: package, screen, install, switch, fall back
     dev/package.py                         # .dev/dist/kandleos-<version>.zip for the Kindle
     dev/release.py keygen | pack | push    # signed updates over Wi-Fi, see "Sending an update"
-    .dev/venv/bin/python -B dev/tools/compare.py SHOT design/png/Main.png OUT.png
+    .dev/venv/bin/python -B dev/tools/compare.py SHOT design/png/Home.png OUT.png
 
 Screenshots, `koreader.log` and `result.txt` land in `.dev/shots/<scenario>/`. Each run has its own
 home and its own container, so runs can be parallel; give parallel runs of one scenario their own `--out`.
@@ -41,7 +41,8 @@ containers the service's real name leads to the container itself. Docker never p
 
 The venv is only for `compare.py` (Pillow) and `dev/tools/make_fonts.py` (fontTools):
 `python3 -m venv .dev/venv && .dev/venv/bin/pip install fonttools pillow`.
-`dev/tools/export_art.py` rewrites `icons/` and `art/` from `design/lib`.
+`dev/tools/export_art.py` rewrites `icons/` and `art/` from `design/art.py` and `design/pictures.py`. `python3 -B design/build.py`
+draws the boards ([design/SYSTEM.md](../design/SYSTEM.md)).
 
 Scenarios in `dev/scenarios` (run them all before handing over):
 
@@ -55,7 +56,7 @@ Scenarios in `dev/scenarios` (run them all before handing over):
 | pp_ai_settings | the Theme page, Restart or turn off, Settings > AI, on and off, the two languages, Web search, the key screen and Remove key, in every theme and over a landscape book |
 | pp_ai | Explain, Translate and Ask over a book against a stand-in for `kandle/ai`: every state, the sheet's place, what would be sent, cancel, notes, refreshes, the waiting lines, the pages and sources an answer used; `--env KANDLE_CASE=` place, talk, fail, wide, lookup, sources (or none, with `--timeout 900`); also `--theme night`, `large`, `modern` |
 | pp_settings | Settings, Sleep after and the confirm sheets to compare with the drawings; the book page under each theme |
-| pp_tabs | the four screens of the bottom tabs, to lay over `design/png/nav/bars` (TabHome, TabLibrary, TabSearch, BarPanel), and what a book is about on Home, also for details an earlier version read |
+| pp_tabs | the four screens of the bottom tabs, to lay over `design/png` (Home, Library, LibrarySearch, Panel), and what a book is about on Home, also for details an earlier version read |
 | pp_quick | the quick panel with a Kindle's ranges, time zone, Night, Settings, the swipe from the top, also over a book; the status bar each minute and when Wi-Fi or the charger comes or goes |
 | pp_clock | time zone: nothing known, the list, every rule against tzdata, Amazon's two files and a file the C library refuses, Settings, the quick panel's prompt, also over a book |
 | pp_wifi | Wi-Fi against stand-ins for lipc: on and off, the list, joining every kind of network, each failure, forgetting, slow and failing calls, the ways in; `--timeout 480` |
@@ -196,6 +197,15 @@ Home and in the Library: a second pull goes on to the panel. These controls are 
 supervised. Errors while painting still go to `router.fail`. The corner taps of KOReader's gestures plugin are
 passed through (`patches/closed.lua`), so the whole top and bottom edge opens the controls, corners included. In a scenario, tap the middle of the top or bottom edge to open the controls (id `reader_leave` is
 the way out, `reader_contents`, `reader_search`, `reader_bookmarks`, `reader_type` the keys).
+
+## Architecture
+
+- One plugin holds all of KandleOS. KOReader is not forked: every override checks that the method it replaces exists, and
+  leaves the stock screen if it does not.
+- Each release has its own copy of KOReader, in `/mnt/us/kandleos/a/` or `b/`. An existing `/mnt/us/koreader` is not touched.
+- KOReader is pinned to a nightly build (`dev/package.py`), or the first stable release that contains it: stable v2026.07.1 does
+  not check HTTPS host names, and lets Amazon's status bar draw over it on newer firmware.
+- Only one of FileManager and ReaderUI is alive at a time, so Home is built anew on each return and state lives in modules.
 
 ## Layout
 

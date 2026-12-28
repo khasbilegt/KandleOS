@@ -1,4 +1,4 @@
---- Lockscreen (design LockPicker), route "lock_style": the five styles as their drawn miniatures and the
+--- Lockscreen (design LockStyles), route "lock_style": the five styles as their drawn miniatures and the
 --- three switches. A choice applies at once; only what changed is redrawn. Also route "send_photo" (design
 --- SendPhoto): the receiver for one picture and the "if found" words, while the screen is up, as Add books.
 local UIManager = require("ui/uimanager")

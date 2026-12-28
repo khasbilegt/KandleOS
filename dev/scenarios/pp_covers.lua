@@ -1,6 +1,6 @@
 -- books: about nocover
 -- portable: yes
--- Covers in their own proportions (design/png/nav/covers): in the Library, in a search, on Home and on the
+-- Covers in their own proportions (design CoverShapes): in the Library, in a search, on Home and on the
 -- lockscreen each is whole, as wide as its room, and stands on its line. Only a very tall one is narrower.
 local SHAPES = { -- the newest first: the order in the Library
     { "wide", 600, 400 }, { "tall", 300, 600 }, { "square", 420, 420 }, { "sheet", 420, 594 }, { "ebook", 394, 630 },

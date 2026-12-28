@@ -1,4 +1,4 @@
---- Start-up (design OneStart): what the Kindle starts with, KandleOS or Amazon's system with KandleOS as an app.
+--- Start-up (design StartUp): what the Kindle starts with, KandleOS or Amazon's system with KandleOS as an app.
 local Screen = require("kandle/ui/screen")
 local Tap = require("kandle/ui/tap")
 local Box = require("kandle/ui/box")

@@ -1,4 +1,4 @@
---- A language for the AI (design AiTranslateInto), route "ai_language":
+--- A language for the AI (design TranslateInto), route "ai_language":
 --- router.open("ai_language", { which = "translate"|"answer", back = label, done = function(changed) })
 --- A tap on a language picks it and goes back. `done` is called once, after the screen has gone.
 local Screen = require("kandle/ui/screen")

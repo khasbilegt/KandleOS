@@ -1,8 +1,8 @@
 -- books: dune fieldnotes
--- Correcting a selection (canvas: Text selection, A): the first drag takes whole words, the handles move an end
+-- Correcting a selection (designs SelectFirst, SelectEnd, SelectDone): the first drag takes whole words, the handles move an end
 -- letter by letter in an EPUB and word by word in a PDF. Fingers are fed to KOReader's own gesture detector, so
 -- its thresholds count. Run it also with --size 1264x1680 and --theme night. Compare 1-first, 2-drag and 4-both
--- with design/png/select/SelDrag1, SelDrag2 and SelDrag3.
+-- with their pictures in design/png.
 return {
     setup = function(h)
         G_reader_settings:saveSetting("cre_partial_rerendering", false)

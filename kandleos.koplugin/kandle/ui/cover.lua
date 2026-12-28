@@ -129,7 +129,7 @@ function Art:paintTo(target, x, y)
     target:blitFrom(self.bb, x, y, 0, 0, self.bb:getWidth(), self.bb:getHeight())
 end
 
---- Where the covers would be, when there are none (design Empty.png). Home and Library.
+--- Where the covers would be, when there are none (design LibraryEmpty). Home and Library.
 function Cover.emptyShelf(canvas, title)
     local candle = icons.art("empty", 264, 184)
     if candle then canvas:add(168, 144, Art:new{ bb = candle }) end

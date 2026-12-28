@@ -1,5 +1,5 @@
 --- A book as it lies on a table: its cover, the edge of its pages at the right and at the foot, and the line it
---- stands on, thick as far as the book is read (design TabLibrary). A dot at the start of the line: not begun;
+--- stands on, thick as far as the book is read (design Library). A dot at the start of the line: not begun;
 --- at its end: finished.
 --- Every book has the same room; its cover fills the width in its own proportions and stands at the room's foot.
 --- Book:new{ book, w = 144, titled = true, read = 0..1 }   -- read = nil: no line (a book that does not open)

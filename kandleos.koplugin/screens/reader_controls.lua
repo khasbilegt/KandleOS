@@ -1,4 +1,4 @@
---- The controls over a book (design/png/Reader.png, its top since made lower): back to Home, the title and the page's bookmark on top;
+--- The controls over a book (design Reader): back to Home, the title and the page's bookmark on top;
 --- where you are, the scrubber and four keys below. Opened by features/reader_controls.lua.
 --- params.on_error(): a key failed; the sheet is already closed.
 local UIManager = require("ui/uimanager")

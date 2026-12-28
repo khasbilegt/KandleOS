@@ -1,4 +1,4 @@
---- A book's contents (design/png/Contents.png): chapters with their pages, nested ones set in, the
+--- A book's contents (design Contents): chapters with their pages, nested ones set in, the
 --- current one marked. A tap goes there. Opened by the Contents key of the reader controls.
 local Event = require("ui/event")
 local Screen = require("kandle/ui/screen")

@@ -1,4 +1,4 @@
---- Settings > AI > Web search (design AiWebSearch), route "ai_web": on or off, and what that means.
+--- Settings > AI > Web search (design WebSearch), route "ai_web": on or off, and what that means.
 local Screen = require("kandle/ui/screen")
 local Text = require("kandle/ui/text")
 local choice_bar = require("kandle/ui/choice_bar")

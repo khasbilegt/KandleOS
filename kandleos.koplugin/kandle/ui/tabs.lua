@@ -1,4 +1,4 @@
---- The bar at the foot: Home and Library, an icon beside each word (design TabHome). Adds itself to a canvas.
+--- The bar at the foot: Home and Library, an icon beside each word (design Home). Adds itself to a canvas.
 --- tabs(canvas, "library", on_active)  -- on_active: what a tap on the tab one is on does, if anything
 local Tap = require("kandle/ui/tap")
 local Text = require("kandle/ui/text")

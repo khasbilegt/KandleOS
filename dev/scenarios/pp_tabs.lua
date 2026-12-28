@@ -1,6 +1,6 @@
 -- books: dune about nocover mongol crime
 -- portable: yes
--- The four screens of the bottom tabs, to lay over design/png/nav/bars (TabHome, TabLibrary, TabSearch, BarPanel):
+-- The four screens of the bottom tabs, to lay over design/png (Home, Library, LibrarySearch, Panel):
 -- the bar's signs, the tabs, the search in the Library's own row, the panel; and on Home what a book is about,
 -- also for a book whose details an earlier version read.
 local PASSAGE = "For as this restless desert surrounds the sheltered cliff, so in every traveler there lies one hidden "

@@ -1,4 +1,4 @@
---- The status bar (design TabHome): date, time, Wi-Fi and battery. Adds itself to a canvas.
+--- The status bar (design Home): date, time, Wi-Fi and battery. Adds itself to a canvas.
 ---   status_bar(canvas, window)                      -- on a screen: a tap opens the quick panel
 ---   status_bar(canvas, window, { line = false, on_tap = fn, now = time, tz = path, no_date = true })
 --- The bar reads the clock as it is painted, so it is never older than the page around it. Its window sends

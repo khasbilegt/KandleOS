@@ -1,4 +1,4 @@
---- Settings (design AiMain): a row for each thing that opens, and one for the ways to leave. Opened from the
+--- Settings (design Settings): a row for each thing that opens, and one for the ways to leave. Opened from the
 --- quick panel; Back goes to where that was pulled down.
 --- A row is shown only for what works; leaving is chosen and then asked on sheets (screens/power.lua).
 local Screen = require("kandle/ui/screen")

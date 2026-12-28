@@ -1,4 +1,4 @@
---- Type for the open book (design/png/Type.png): a panel under the page with size, font, line spacing and
+--- Type for the open book (design Type): a panel under the page with size, font, line spacing and
 --- margins. They go through KOReader's own settings, which keeps them for the book. A book with fixed
 --- pages (PDF, comics) gets one line saying so.
 ---

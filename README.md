@@ -1,14 +1,19 @@
+<p align="center">
+<img src="docs/images/splash.png" width="360" alt="The KandleOS start-up screen: a burning candle, the name, and the words Opening your library">
+</p>
+
 # KandleOS
 
-An opinionated reading system for jailbroken Kindles, with AI inside the book. Select a passage and ask for an explanation. Send books from your phone by pointing its camera at the Kindle. Everything else stays out of the way of the page.
+KandleOS is the reading system for the AI era: opinionated, made for jailbroken Kindles, with AI inside the book. Select a passage and ask what it means. Send books from your phone by pointing its camera at the Kindle. Everything else stays out of the way of the page.
 
 Open it from Amazon's library when you want it (app mode), or let the Kindle start with it (full mode). Amazon's system stays on the Kindle, untouched, as the way back.
 
 ## Ask the page
 
 <p>
-<img src="docs/images/explain.png" width="49%" alt="Explain: what a selected passage means, under the passage itself">
-<img src="docs/images/ask.png" width="49%" alt="Ask: a question about the book, answered from the pages already read">
+<img src="docs/images/explain.png" width="32%" alt="Explain: what a selected passage means, on the page itself">
+<img src="docs/images/ask.png" width="32%" alt="Ask: a question about the book, answered from the pages already read">
+<img src="docs/images/ai-key.png" width="32%" alt="Adding the key: a code for the phone's camera, or an address and four digits">
 </p>
 
 - **Explain** says what a word or a passage means, in this book and at this point of it.
@@ -16,9 +21,8 @@ Open it from Amazon's library when you want it (app mode), or let the Kindle sta
 - **Translate** puts the passage into your language, or a language you choose.
 - **No spoilers from the book**: nothing past the page you are on is sent, and the service is told not to say what comes later.
 - **An answer can be kept** as a note on the passage.
-- It works with your own Claude API key, stored encrypted on the Kindle. One switch turns all of it off, and then nothing of it is shown.
-
-Planned: **More like this**, suggestions for what to read next, from the books you have finished and the passages you marked.
+- **Your own key**: it works with your Claude API key. Point the phone's camera at the code, paste the key once, and it is stored encrypted on the Kindle.
+- **One switch** turns all of it off, and then nothing of it is shown.
 
 ## Send books from your phone
 
@@ -45,6 +49,19 @@ Tap **+** in the Library and point the phone's camera at the code. A page opens;
 
 <sub>The books are samples: their covers are drawn and their pages written for KandleOS, and the answers are examples. None of it is the text of the real books.</sub>
 
+## Coming soon
+
+None of this is in the current version, and there are no dates yet.
+
+- **Books from anywhere**: send books and other documents over a private connection (VPN), not only from the Wi-Fi the Kindle is on.
+- **One place for notes and highlights**: from every book, to read, organize and sync.
+- **Matter, Readwise and other services**: saved articles come to the Kindle, highlights go where you keep them.
+- **Reading statistics**: how long, how fast and how much you read.
+- **More like this**: what to read next, suggested by the AI from your reading history.
+- **A newspaper on demand**: name the topics, and the AI puts together an issue to read like any other book.
+
+The AI in these will keep to the rules it has now: only when you ask, with your own key, and the Kindle says what is sent.
+
 ## Before you install it
 
 Version 1.0.0. In daily use on one Paperwhite 11 (firmware 5.19.2); nothing else has been tried.
@@ -62,8 +79,8 @@ KandleOS is a plugin for [KOReader](https://github.com/koreader/koreader) (`kand
 | `kandleos.koplugin/` | the app: screens, reader, lockscreen, AI, receiver, updater |
 | `system/` | boot hook, supervisor, install and uninstall |
 | `dev/` | emulator, scenarios, tests, packaging |
-| `design/` | the drawings, and the scripts that make them |
-| `docs/` | [concept](docs/CONCEPT.md), [plan](docs/PLAN.md), [system layer](docs/SYSTEM-LAYER.md), [developing](docs/DEVELOPING.md) |
+| `design/` | [the design system](design/SYSTEM.md), a drawing of every main screen, and the scripts that make them |
+| `docs/` | [concept](docs/CONCEPT.md), [system layer](docs/SYSTEM-LAYER.md), [developing](docs/DEVELOPING.md) |
 
 ## Installing
 

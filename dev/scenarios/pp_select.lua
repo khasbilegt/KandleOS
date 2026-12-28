@@ -3,7 +3,7 @@
 -- highlight, Note (new, edit, cancel), the note's sheet over a highlight that has one, a word held. What the
 -- AI's keys open is pp_ai's. All of it by default; --env KANDLE_CASE=note runs only the note's sheet, =flow all
 -- but that; run it
--- also with --size 1264x1680. Compare 30-note-short and 31-note-long with design/png/ai/AiNote and AiNoteLong.
+-- also with --size 1264x1680. Compare 30-note-short and 31-note-long with design/png/NoteRead and NoteLong.
 local ffi = require("ffi")
 pcall(ffi.cdef, "int setenv(const char *, const char *, int);")
 

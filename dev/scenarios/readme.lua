@@ -1,6 +1,6 @@
 -- books: dune threebody guide kubernetes hamming mongol
 -- portable: yes
--- The pictures of README.md: Explain, Ask, Add books, Home, Library, the lockscreen. The answers are samples, no
+-- The pictures of README.md: Explain, Ask, the key for them, Add books, Home, Library, the lockscreen. The answers are samples, no
 -- service is asked. `dev/tools/readme_images.py` puts them into docs/images.
 local PASSAGE = "For as this restless desert surrounds the sheltered cliff, so in every traveler there lies one hidden "
     .. "sietch, full of water and quiet voices, but encircled by all the weather of a life half understood."
@@ -55,6 +55,9 @@ return {
             { name = "The Kubernetes Book.epub", status = "receiving", percent = 64 } } }
         h.wait(2.5); h.idle()
         h.shot("add-books")
+        router.back(); h.idle(40)
+        router.open("ai_key", { back = "AI" }); h.wait(2.5); h.idle(40)
+        h.shot("ai-key")
         router.back(); h.idle(40)
 
         library.open(h.book("dune")); h.idle(40)

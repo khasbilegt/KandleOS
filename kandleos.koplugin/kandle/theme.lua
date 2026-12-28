@@ -45,7 +45,7 @@ function theme.toggleNight()
     theme.set(theme.by_id[day] and day ~= "night" and day or "paper")
 end
 
---- Light text on black looks thinner: Night sets regular weights as medium (design/lib/set2.py).
+--- Light text on black looks thinner: Night sets regular weights as medium.
 function theme.weight(weight)
     return weight == 400 and theme.current().regular or weight
 end

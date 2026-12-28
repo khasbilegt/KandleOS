@@ -1,6 +1,6 @@
 # KandleOS
 
-An operating system for jailbroken Kindles. In full mode the Kindle starts with it: sleep, wake, Wi-Fi, updates and the lockscreen are all KandleOS, and Amazon's interface never appears unless you ask for it. In app mode it is opened from Amazon's library when you want it, and closing it leads back there.
+An operating system for jailbroken Kindles, made for the AI era. In full mode the Kindle starts with it: sleep, wake, Wi-Fi, updates and the lockscreen are all KandleOS, and Amazon's interface never appears unless you ask for it. In app mode it is opened from Amazon's library when you want it, and closing it leads back there.
 
 It is built the way Omarchy is built on Arch: Amazon's kernel and hardware drivers stay underneath, KOReader's engine renders the books, and everything you see and touch is ours.
 
@@ -50,11 +50,18 @@ The default lockscreen is a candle whose height is what is left of the book. It 
 
 ### Not built yet
 - First-run setup, USB file transfer, low-battery warning, passcode, setting the clock
-- Reading statistics, OPDS and calibre: KOReader has them, KandleOS has no way to them
+- OPDS and calibre: KOReader has them, KandleOS has no way to them
 
-### Version 2
-- **More like this**: what to read next, from the books you finished and the passages you marked. The same rules as the rest of the AI: only when asked, only with your key, and it says what it sends
-- Notes tab gathering highlights and saved answers across books; export
+### Coming soon
+- **Books from anywhere**: books and other documents over a private connection (VPN), not only on the same Wi-Fi
+- **Notes and highlights** of every book in one place, saved answers among them: read, organize, sync, export
+- **Matter, Readwise and other services**: saved articles in, highlights out
+- **Reading statistics**: KOReader keeps them already, KandleOS has no screen for them yet
+- **More like this**: what to read next, from the reading history: the books you finished and the passages you marked
+- **A newspaper on demand**: an issue on the topics you name, made when you ask for it
+- The AI in these keeps to the rules below: only when asked, only with your key, and the Kindle says what is sent
+
+### Later
 - Recap ("where was I?")
 - Shareable theme files, progress sync, Mac installer app
 

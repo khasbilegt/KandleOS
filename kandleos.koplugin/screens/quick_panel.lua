@@ -1,4 +1,4 @@
---- The quick panel (design BarPanel): the status bar, light and warmth, and a row of buttons: Wi-Fi (a long press
+--- The quick panel (design Panel): the status bar, light and warmth, and a row of buttons: Wi-Fi (a long press
 --- opens its networks), Night, Sleep, Settings. A tap below it or on the bar, or a swipe up, closes it.
 --- router.open("quick_panel"); a tap on the status bar or a swipe down from the top edge runs the quick_panel hook.
 local Device = require("device")

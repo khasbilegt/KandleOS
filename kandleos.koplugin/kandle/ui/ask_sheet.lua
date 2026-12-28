@@ -1,4 +1,4 @@
---- A question as a sheet at the bottom (design/png/Remove.png): a 3 rule, a short heading, a few
+--- A question as a sheet at the bottom: a 3 rule, a short heading, a few
 --- lines and 56 high keys, Sheet.KEY_GAP under them. These are plain widgets, to sit inside KOReader's own dialogs.
 local BottomContainer = require("ui/widget/container/bottomcontainer")
 local Geom = require("ui/geometry")
