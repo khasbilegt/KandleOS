@@ -1,5 +1,6 @@
---- Software update: Wi-Fi on, then kandle/update waits for the computer to send the new version. The
---- receiver runs only while this screen is up and the Kindle is awake.
+--- Software update, two routes of one screen. "software_update": the version there is, a newer one on GitHub,
+--- its changes, and the keys to look and to download. "update_computer": Wi-Fi on, then kandle/update waits for
+--- the computer to send one. What runs, runs only while this screen is up and the Kindle is awake.
 local UIManager = require("ui/uimanager")
 local Geom = require("ui/geometry")
 local time = require("ui/time")
@@ -7,11 +8,14 @@ local Screen = require("kandle/ui/screen")
 local Text = require("kandle/ui/text")
 local key = require("kandle/ui/key")
 local rule = require("kandle/ui/rule")
+local leader_row = require("kandle/ui/leader_row")
+local pieces = require("kandle/ui/release_notes")
 local screen_head = require("kandle/ui/screen_head")
 local router = require("kandle/router")
 local log = require("kandle/log")
 local theme = require("kandle/theme")
 local units = require("kandle/units")
+local releases = require("kandle/releases")
 local update = require("kandle/update")
 local wifi = require("kandle/update_wifi")
 local radio = require("kandle/wifi")
@@ -20,7 +24,9 @@ local _ = require("kandle/gettext")
 local IDLE = time.s(10 * 60) -- no touch and nothing coming: turn back
 local OFFLINE = 20           -- seconds of waiting for Wi-Fi before saying that there is none
 local LOST = 5               -- seconds without Wi-Fi before the receiver is given up
-local BUSY = { receiving = true, checking = true, copying = true }
+local BUSY = { receiving = true, downloading = true, checking = true, copying = true }
+local ROW = 52
+local NOTES_LINES = 9        -- of a newer version's changes; all of them are in What's new
 
 local function said(text, value) return (text:gsub("%%1", function() return tostring(value) end)) end
 
@@ -33,6 +39,7 @@ local function centred(text, size, lh)
     return Text:new{ text = text, size = size, weight = 600, lh = lh, width = theme.size.content, align = "center" }
 end
 
+--- `computer`: the route "update_computer". `task`: what is done once Wi-Fi is there: "serve", "look" or "get".
 local SoftwareUpdate = Screen:extend{ view = "wifi" }
 
 --- A part of the page that can change by itself: `what` is compared, y and h is what gets updated.
@@ -40,17 +47,65 @@ function SoftwareUpdate:part(name, what, y, h)
     self.parts[name] = { what = what, y = y, h = h }
 end
 
+--- What there is, the newer version with its changes, and what else can be done here.
+function SoftwareUpdate:home(canvas, main_key)
+    local m, w = theme.size.margin, theme.size.content
+    local installed, newer = update.installed(), releases.newer()
+    self.newer = newer
+    local y = 140
+    if newer then
+        local size = (newer.update or newer.full).size
+        canvas:add(m, 96, pieces.title(said(_("KandleOS %1 is ready"), newer.version),
+            said(_("%1 MB"), math.max(1, math.floor(size / 1e6 + 0.5)))).widget)
+        canvas:add(m, y, sentence(said(_("You have %1."), installed.version)))
+        y = y + 44
+        local lines = 0
+        for _i, note in ipairs(newer.notes) do
+            local piece = pieces.note(note, 3)
+            lines = lines + piece.h / 28
+            if lines > NOTES_LINES then break end
+            canvas:add(m, y, piece.widget)
+            y = y + piece.h + piece.gap
+        end
+        y = y + 18
+        main_key("download", _("Download and install"), y, function() self:begin("get") end, true)
+    else
+        canvas:add(m, 96, pieces.title("KandleOS " .. (installed.build == 0 and _("development") or installed.version),
+            "").widget)
+        canvas:add(m, y, sentence(installed.build == 0 and _("You have a development version of KandleOS.")
+            or releases.looked() and _("This is the newest version.") or _("KandleOS has not looked for a newer one yet.")))
+        y = 192
+        main_key("look", _("Look now"), y, function() self:begin("look") end)
+    end
+    y = y + 56 + 28
+    canvas:add(m, y, rule(w))
+    y = y + 12
+    local function row(id, title, value, on_tap)
+        canvas:add(m, y, leader_row{ id = id, title = title, value = value, h = ROW, on_tap = on_tap })
+        y = y + ROW
+    end
+    row("daily", _("Look for updates"), releases.daily() and _("Every day") or _("Only when I ask"), function()
+        releases.setDaily(not releases.daily())
+        self:rebuild()
+    end)
+    row("whats_new", _("What’s new"), nil, function() router.open("whats_new") end)
+    row("update_computer", _("Send from a computer"), nil, function() router.open("update_computer") end)
+end
+
 function SoftwareUpdate:build(canvas)
     local m, w = theme.size.margin, theme.size.content
     self.parts = {}
-    screen_head(canvas, _("Software update"), { back = _("Settings") })
-    local installed = update.installed().version
-    canvas:add(m, 100, sentence(installed == "development" and _("You have a development version of KandleOS.")
-        or said(_("You have KandleOS %1."), installed), 2))
-
+    screen_head(canvas, _("Software update"), { back = self.computer and _("Back") or _("Settings") })
     local function main_key(id, label, y, on_tap, primary)
         canvas:add(m, y, key{ id = id, label = label, w = w, h = 56, size = 19, primary = primary, on_tap = on_tap })
     end
+
+    local installed = update.installed().version
+    if self.view == "home" then
+        return self:home(canvas, main_key)
+    end
+    canvas:add(m, 100, sentence(installed == "development" and _("You have a development version of KandleOS.")
+        or said(_("You have KandleOS %1."), installed), 2))
 
     local view, now = self.view, self.now
     if view == "wifi" then
@@ -60,6 +115,8 @@ function SoftwareUpdate:build(canvas)
         if router.registered("wifi") then
             main_key("choose_network", _("Choose a network"), 228, function() self:networks() end, true)
         end
+    elseif view == "looking" then
+        canvas:add(m, 156, sentence(_("Looking for a newer version.")))
     elseif view == "waiting" then
         canvas:add(m, 156, sentence(_("Send the update from your computer and keep this screen open."), 2))
         canvas:add(m, 236, rule(w))
@@ -77,7 +134,8 @@ function SoftwareUpdate:build(canvas)
                                              on_tap = function() self:networks() end })
         end
     elseif view == "progress" then
-        local word = now.phase == "receiving" and _("Receiving") or now.phase == "checking" and _("Checking")
+        local word = now.phase == "receiving" and _("Receiving")
+            or now.phase == "downloading" and _("Downloading") or now.phase == "checking" and _("Checking")
             or _("Copying")
         -- In tens: a line that changes seldom.
         local percent = math.floor((now.percent or 0) / 10) * 10
@@ -90,8 +148,8 @@ function SoftwareUpdate:build(canvas)
         main_key("restart_now", _("Restart now"), 228, function() self:restart() end, true)
         main_key("later", _("Later"), 300, function() router.back(self) end)
         -- A newer one may have been packed since: it takes this one's place.
-        main_key("send_another", _("Send another"), 372, function() self:again() end)
-        canvas:add(m, 448, Text:new{
+        if self.computer then main_key("send_another", _("Send another"), 372, function() self:again() end) end
+        canvas:add(m, self.computer and 448 or 376, Text:new{
             text = _("If the new version does not start, the one you have now comes back."),
             family = "serif", italic = true, size = 15, lh = 20, width = w, lines = 2, color = theme.color("soft"),
         })
@@ -116,9 +174,9 @@ function SoftwareUpdate:show(view)
     end
 end
 
---- The receiver is gone: Wi-Fi as it was, and the Kindle may sleep.
+--- Nothing runs any more: Wi-Fi as it was, and the Kindle may sleep.
 function SoftwareUpdate:quiet()
-    self.server = nil
+    self.server, self.fetching = nil, nil
     self.awake:hold(false)
     if self.link then
         self.link:release(self.suspending)
@@ -127,7 +185,7 @@ function SoftwareUpdate:quiet()
 end
 
 function SoftwareUpdate:changed(state)
-    if self.closed or not self.server then return end
+    if self.closed or not (self.server or self.fetching) then return end
     self.now, self.active = state, time.now()
     if BUSY[state.phase] then
         self:show("progress")
@@ -169,6 +227,53 @@ function SoftwareUpdate:serve()
     end)
 end
 
+--- Wi-Fi is there: what it was turned on for.
+function SoftwareUpdate:go()
+    if self.task == "serve" then return self:serve() end
+    self.fetching = true
+    self.awake:hold(true)
+    if self.task == "look" then
+        self:show("looking")
+        releases.look(function(ok, reason)
+            if self.closed or self.view ~= "looking" then return end
+            self.reason, self.final = reason, false
+            self:quiet()
+            self:show(ok and "home" or "failed")
+        end)
+        return
+    end
+    -- The one shown may be days old: asked again first. Another one, or none any more, is shown before anything
+    -- is downloaded; without an answer, the one that is known will do.
+    self.now = { phase = "downloading", percent = 0 }
+    self:show("progress")
+    local shown = self.newer
+    releases.look(function()
+        if self.closed or not self.fetching then return end
+        local newer = releases.newer()
+        if newer and newer.build == shown.build then return self:download(newer) end
+        self:quiet()
+        self:show("home")
+    end)
+end
+
+function SoftwareUpdate:download(newer)
+    local ok, going, reason = log.try("update", update.get, newer, { on_change = function(state)
+        local fine, err = log.try("software update", self.changed, self, state)
+        if not fine then router.fail(self, err) end
+    end })
+    if (not ok or not going) and self.fetching then
+        self.reason, self.final = ok and reason or nil, false
+        self:quiet()
+        self:show("failed")
+    end
+end
+
+--- "look" or "get", from a key.
+function SoftwareUpdate:begin(task)
+    self.task = task
+    self:again()
+end
+
 --- Over to the Wi-Fi screen. The receiver stops meanwhile: its address is the old network's.
 function SoftwareUpdate:networks()
     UIManager:unschedule(self.tick)
@@ -190,14 +295,17 @@ function SoftwareUpdate:onUncover()
 end
 
 function SoftwareUpdate:halt()
-    self.server = nil
+    self.server, self.fetching = nil, nil
     log.try("update stop", update.stop)
+    log.try("update stop", releases.cancel)
     self.awake:hold(false)
 end
 
 --- Once a second: left alone too long, and whether Wi-Fi is there.
 function SoftwareUpdate:watch()
-    local phase = self.server and self.now.phase
+    if self.view == "home" then return UIManager:scheduleIn(1, self.tick) end
+    local running = self.server or self.fetching
+    local phase = running and self.now.phase
     local working = phase == "checking" or phase == "copying" or self.view == "ready"
     if not working and time.now() - self.active >= IDLE then return router.back(self) end
     self.awake:beat()
@@ -205,8 +313,8 @@ function SoftwareUpdate:watch()
     if self.link and not working then
         if self.link:connected() then
             self.lost = 0
-            if not self.server and self.view ~= "failed" then self:serve() end
-        elseif self.server then
+            if not running and self.view ~= "failed" and self.view ~= "home" then self:go() end
+        elseif running then
             self.lost = self.lost + 1
             if self.lost >= LOST then
                 self:halt()
@@ -214,7 +322,7 @@ function SoftwareUpdate:watch()
             end
         end
         -- Counted when connected too: without an IPv4 address there is still nothing to receive on.
-        if not self.server and self.view == "wifi" then
+        if not running and self.view == "wifi" then
             self.waited = self.waited + 1
             if self.waited >= OFFLINE then self:show("offline") end
         end
@@ -229,6 +337,7 @@ end
 
 --- Whether there is any point in turning Wi-Fi on. Sets what the failed page says if not.
 function SoftwareUpdate:able()
+    if self.task == "look" then return true end
     local can, reason, why = update.can()
     -- Only a release on trial passes by itself.
     if not can then self.reason, self.final = reason, why ~= "trial" end
@@ -245,8 +354,8 @@ function SoftwareUpdate:again()
     self:show("wifi")
     -- Not inside the tap: starting may take a moment.
     UIManager:nextTick(function()
-        if self.closed or self.server or not self.link or not self.link:connected() then return end
-        local ok, err = log.try("software update", self.serve, self)
+        if self.closed or self.server or self.fetching or not self.link or not self.link:connected() then return end
+        local ok, err = log.try("software update", self.go, self)
         if not ok then router.fail(self, err) end
     end)
 end
@@ -269,8 +378,8 @@ function SoftwareUpdate:shut()
 end
 
 function SoftwareUpdate:onSuspend()
-    -- Ready: nothing runs, and the keys still work after waking.
-    if self.view == "ready" then return end
+    -- Nothing runs, and the keys still work after waking.
+    if self.view == "ready" or self.view == "home" then return end
     self.suspending = true
     self:shut()
     self.slept = true
@@ -294,8 +403,11 @@ function SoftwareUpdate:init()
         if not ok then router.fail(self, err) end
     end
     self.version = update.pending()
+    self.task = self.computer and "serve" or nil
     if self.version then
         self.view = "ready"
+    elseif not self.computer then
+        self.view = "home"
     elseif self:able() then
         self:connect()
     else
@@ -307,3 +419,4 @@ function SoftwareUpdate:init()
 end
 
 router.register("software_update", function() return SoftwareUpdate:new{} end)
+router.register("update_computer", function() return SoftwareUpdate:new{ computer = true } end)

@@ -1,4 +1,4 @@
--- books: moby
+-- books: dune
 -- portable: yes
 -- A book turned to landscape earlier: opening the controls turns it upright, so the way out is on screen.
 -- And KOReader's "back" multiswipe, which can end KOReader, does nothing: multiswipes are off.
@@ -8,7 +8,7 @@ return {
         local UIManager = require("ui/uimanager")
         local Event = require("ui/event")
         local W, H = Screen:getWidth(), Screen:getHeight()
-        require("kandle/library").open(h.book("moby"))
+        require("kandle/library").open(h.book("dune"))
         h.wait(2); h.idle()
 
         local function top() return UIManager._window_stack[#UIManager._window_stack].widget end
@@ -46,7 +46,7 @@ return {
         h.tap(W / 2, math.floor(H * 0.05)); h.idle()
         h.tap("reader_leave"); h.wait(2); h.idle()
         h.assert(not h.reader() and Screen:getWidth() == W and h.find("tab_library"), "not out: " .. h.stack())
-        require("kandle/library").open(h.book("moby"))
+        require("kandle/library").open(h.book("dune"))
         h.wait(2); h.idle()
         h.assert(Screen:getWidth() == W, "landscape came back")
 

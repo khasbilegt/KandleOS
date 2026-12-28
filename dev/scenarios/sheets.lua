@@ -1,4 +1,4 @@
--- books: moby
+-- books: dune
 -- Sheets: a tap fires only what it lands on, regions, scrubber, opening a screen from a sheet, refreshes.
 return {
     run = function(h)

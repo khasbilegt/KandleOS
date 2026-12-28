@@ -1,9 +1,9 @@
--- books: moby fieldnotes pride
+-- books: dune fieldnotes pride
 -- portable: yes
 -- Home -> book -> Home: the snapshot written on suspend and on close shows on Home.
 return {
     setup = function(h)
-        h.seed("moby", { percent = 0.40, ago = 60 })
+        h.seed("dune", { percent = 0.40, ago = 60 })
         local FileManager = require("apps/filemanager/filemanager")
         local paint = FileManager.paintTo
         FileManager.paintTo = function(...)

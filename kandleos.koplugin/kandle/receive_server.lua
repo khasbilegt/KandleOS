@@ -22,7 +22,7 @@ local MAX_PHOTO = 20 * 1024 * 1024
 local DECODE_SECONDS = 90
 local MAX_WORDS, MAX_WORDS_BODY = 240, 1000 -- bytes
 local MAX_KEY, MAX_KEY_BODY = 512, 1200 -- bytes; sealed, a key is sent as hex
-local NONCE, TAG = 16, 32
+local seal = require("kandle/seal")
 local HEAD_SECONDS, IDLE_SECONDS, LINGER_SECONDS = 15, 60, 10
 
 local REASONS = {
@@ -138,31 +138,11 @@ function server.freeName(name, taken)
 end
 
 --- The key that web/key.html sealed with the secret from the QR code's fragment, or nil if a byte of it
---- was changed. `hex` is nonce, ciphertext and tag: an HMAC-SHA256 keystream in counter mode, then an
---- HMAC of nonce and ciphertext, with a key of its own for each.
+--- was changed. `hex` is what kandle/seal makes.
 function server.unseal(secret, hex)
     local size = #hex / 2
-    if size % 1 ~= 0 or size <= NONCE + TAG or size > NONCE + MAX_KEY + TAG or hex:find("%X") then return end
-    local sha = require("ffi/sha2")
-    local function hmac(key, message) return sha.hex2bin(sha.hmac(sha.sha256, key, message)) end
-    local data = sha.hex2bin(hex)
-    local nonce, sealed, tag = data:sub(1, NONCE), data:sub(NONCE + 1, -TAG - 1), data:sub(-TAG)
-    local expected = hmac(hmac(secret, "kandle-key mac v1"), nonce .. sealed)
-    -- Every byte is looked at, so that the time taken says nothing about the tag.
-    local differs = 0
-    for i = 1, TAG do differs = bit.bor(differs, bit.bxor(tag:byte(i), expected:byte(i))) end
-    if differs ~= 0 then return end
-    local enc = hmac(secret, "kandle-key enc v1")
-    local out, stream = {}, nil
-    for i = 1, #sealed do
-        local at = (i - 1) % 32
-        if at == 0 then
-            local n = (i - 1) / 32
-            stream = hmac(enc, nonce .. string.char(0, 0, math.floor(n / 256), n % 256))
-        end
-        out[i] = string.char(bit.bxor(sealed:byte(i), stream:byte(at + 1)))
-    end
-    return table.concat(out)
+    if size % 1 ~= 0 or size > seal.NONCE + MAX_KEY + seal.TAG or hex:find("%X") then return end
+    return seal.open(secret, "kandle-key", require("ffi/sha2").hex2bin(hex))
 end
 
 --- method, path, query, headers (names in lower case); nil if it is not HTTP.

@@ -131,10 +131,10 @@ def cell(kind, read, w, name_lines=2):
     name = (f'<span style="display:block;margin-top:3px;height:{22 * name_lines}px;font-family:{SERIF};font-size:17px;line-height:22px;'
             f'{clamp(name_lines) if name_lines > 1 else ELLIPSIS}">{title}</span>')
     return control(book(kind, read, w) + name, f'display:block;width:{w}px;height:{cell_h(w, name_lines)}px;color:{INK};',
-                   'Reader.dc.html' if kind == 'moby' else None, f'{title}, {words_of(read)}')
+                   'Reader.dc.html' if kind == 'dune' else None, f'{title}, {words_of(read)}')
 
 # ---------------------------------------------------------------- screens
-SHELF = (('moby', .4), ('frank', .75), ('fuji', 0), ('rabbit', 1), ('secret', .12), ('euclid', 0), ('pride', 0), ('tamir', .3),
+SHELF = (('dune', .4), ('three', .75), ('fuji', 0), ('rabbit', 1), ('secret', .12), ('euclid', 0), ('guide', 0), ('frank', 0), ('tamir', .3),
          ('anna', 1), ('walden', 0), ('time', .55), ('crime', 0), ('tall', 0), ('emma', 1), ('dracula', 0))
 
 def library(cols, rows, w, name_lines, y, gap, pages):
@@ -144,15 +144,15 @@ def library(cols, rows, w, name_lines, y, gap, pages):
     return shell('KandleOS Library, own shapes', status() + search_row() + box(M, y, CW, h, grid(cells, cols, w, (CW - cols * w) / (cols - 1), gap))
                  + box(M, 680, CW, 48, pager(1, pages)) + tabs_b('Library'))
 
-HERO = {'moby': ('Moby-Dick', 'Herman Melville'), 'frank': ('Frankenstein', 'Mary Shelley'), 'rabbit': ('Peter Rabbit', 'Beatrix Potter'),
+HERO = {'dune': ('Dune', 'Frank Herbert'), 'frank': ('Frankenstein', 'Mary Shelley'), 'rabbit': ('Peter Rabbit', 'Beatrix Potter'),
         'fuji': ('Views of Mount Fuji', 'Hokusai')}
 
-def home(kind, following=(('secret', .75), ('pride', 0))):
+def home(kind, following=(('three', .75), ('guide', 0))):
     """The body of Home with the current book and the next two in their own shapes."""
     title, author = HERO[kind]
     keep = nav2.marked_cover, nav2.BOOKS, dict(SAMPLE), dict(nav2.SYNOPSIS)
     nav2.marked_cover = lambda k, r, w, _mark, titled=True: hero(kind, r) if w == 196 else book(k, r, w, titled)
-    nav2.BOOKS = (('moby', .4),) + tuple(following)
+    nav2.BOOKS = (('dune', .4),) + tuple(following)
     SAMPLE.update(title=title, author=author)
     nav2.SYNOPSIS.update(fuji='Forty-six prints of one mountain, from the sea, the fields and the streets of Edo.',
                          rabbit='Peter goes into Mr. McGregor&#8217;s garden, though his mother told him not to.')
@@ -167,7 +167,7 @@ def home(kind, following=(('secret', .75), ('pride', 0))):
 
 def hero(kind, read): return book(kind, read, 196, False)
 
-SHAPES = (('fuji', 'Album, wide'), ('rabbit', 'Square'), ('euclid', 'PDF page, A4'), ('moby', 'Print, 2:3'), ('frank', 'Ebook, 1:1.6'), ('tall', 'Very tall'))
+SHAPES = (('fuji', 'Album, wide'), ('rabbit', 'Square'), ('euclid', 'PDF page, A4'), ('dune', 'Print, 2:3'), ('frank', 'Ebook, 1:1.6'), ('tall', 'Very tall'))
 
 def rule_board():
     b = box(M, 20, CW, 44, text('One room, every shape', 30, SERIF, 500, italic=True, lh=44))
@@ -199,7 +199,7 @@ SCREENS = [('CoverRule', 'The rule', rule_board), ('CoverBefore', 'Now and new',
            ('CoverLarge', 'Library, large: 6 books', lambda: library(3, 2, 144, 2, 106, 12, 3)),
            ('CoverMedium', 'Library, medium: 8 books', lambda: library(4, 2, 111, 2, 116, 36, 2)),
            ('CoverSmall', 'Library, small: 15 books', lambda: library(5, 3, 86, 1, 110, 16, 2)),
-           ('CoverHome', 'Home, print', lambda: home('moby')), ('CoverHomeTall', 'Home, ebook', lambda: home('frank', (('fuji', 0), ('rabbit', .3)))),
+           ('CoverHome', 'Home, print', lambda: home('dune')), ('CoverHomeTall', 'Home, ebook', lambda: home('frank', (('fuji', 0), ('rabbit', .3)))),
            ('CoverHomeSquare', 'Home, square', lambda: home('rabbit', (('secret', .75), ('fuji', 0))))]
 
 if __name__ == '__main__':

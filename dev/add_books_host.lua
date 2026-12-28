@@ -59,7 +59,7 @@ return {
 
         h.assert(#library.books() == 2, "books in the Library: " .. #library.books())
         h.shot("3-library")
-        for _, file in ipairs({ "moby.epub", "fieldnotes.pdf" }) do
+        for _, file in ipairs({ "dune.epub", "fieldnotes.pdf" }) do
             local at
             for i, book in ipairs(library.books()) do
                 if book.file == file then at = i end

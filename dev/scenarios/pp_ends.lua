@@ -1,4 +1,4 @@
--- books: moby fieldnotes
+-- books: dune fieldnotes
 -- Correcting a selection (canvas: Text selection, A): the first drag takes whole words, the handles move an end
 -- letter by letter in an EPUB and word by word in a PDF. Fingers are fed to KOReader's own gesture detector, so
 -- its thresholds count. Run it also with --size 1264x1680 and --theme night. Compare 1-first, 2-drag and 4-both
@@ -6,7 +6,7 @@
 return {
     setup = function(h)
         G_reader_settings:saveSetting("cre_partial_rerendering", false)
-        h.seed("moby", { percent = 0.4, ago = 60 })
+        h.seed("dune", { percent = 0.4, ago = 60 })
     end,
     run = function(h)
         local UIManager = require("ui/uimanager")
@@ -22,9 +22,9 @@ return {
         local own = detector.PAN_THRESHOLD
 
         h.wait(4); h.idle(40)
-        require("kandle/library").open(h.books_dir .. "/moby.epub"); h.idle(40)
+        require("kandle/library").open(h.books_dir .. "/dune.epub"); h.idle(40)
         local reader = h.assert(h.reader(), "did not open: " .. h.stack())
-        local found = reader.document:findAllText("insular Tahiti", true, 1, 5, false, 0x00FF)
+        local found = reader.document:findAllText("hidden sietch", true, 1, 5, false, 0x00FF)
         reader:handleEvent(Event:new("GotoXPointer", found[1].start)); h.idle()
 
         --- First and last box of whole words on the page, less so many letters at the front and at the back.
@@ -96,15 +96,15 @@ return {
         end
 
         -- The first drag, from inside one word to inside another: both whole.
-        local a, b = box("appalling"), box("Tahiti")
+        local a, b = box("restless"), box("sietch")
         select(a.x + a.w * 0.7, a.y + a.h / 2, b.x + b.w * 0.3, b.y + b.h / 2)
-        h.assert(words():match("^appalling") and words():match("Tahiti,?$"), "not whole words: " .. words())
+        h.assert(words():match("^restless") and words():match("sietch,?$"), "not whole words: " .. words())
         h.shot("1-first")
         h.assert(router.current().handles, "no handles")
 
         -- An end forwards, held still: the bar is away, the words are large and clear of the line.
-        local x, y = to("stop", "all the horrors", 0.2, true)
-        h.assert(words():match("all the horrors$"), "the end did not follow: " .. words())
+        local x, y = to("stop", "all the weather", 0.2, true)
+        h.assert(words():match("all the weather$"), "the end did not follow: " .. words())
         local bar = router.current()
         h.assert(bar.handles.dragging and bar.handles.ground, "not dragging")
         local edge = bar.handles.ends.edge("stop")
@@ -119,19 +119,19 @@ return {
         end
         feed(x, y); h.wait(0.3)
         h.assert(detector.PAN_THRESHOLD < own, "still 5 mm")
-        -- Four letters back with the same finger: rors.
-        local _, last = box("all the horrors", 0, 4)
+        -- Four letters back with the same finger: ther.
+        local _, last = box("all the weather", 0, 4)
         finger({ { last.x + last.w, y } }, 0.3)
-        h.assert(words():match("all the hor$"), "not letter by letter: " .. words())
+        h.assert(words():match("all the wea$"), "not letter by letter: " .. words())
         h.assert(detector.PAN_THRESHOLD == own, "the threshold stayed")
         h.assert(screen() == "selection_bar" and h.find("select_note") and not router.current().handles.dragging, "no bar after: " .. h.stack())
         h.shot("3-letters")
 
-        to("stop", "half known life."); to("start", "For as this")
-        is("For as this appalling ocean surrounds the verdant land, so in the soul of man there lies one insular Tahiti, full of peace and "
-            .. "joy, but encompassed by all the horrors of the half known life.", "both ends")
+        to("stop", "life half understood."); to("start", "For as this")
+        is("For as this restless desert surrounds the sheltered cliff, so in every traveler there lies one hidden sietch, full of water and "
+            .. "quiet voices, but encircled by all the weather of a life half understood.", "both ends")
         h.shot("4-both")
-        h.assert(grey((box("verdant"))) and not grey((box("thee"))), "the page does not show what is selected")
+        h.assert(grey((box("sheltered"))) and not grey((box("footprints"))), "the page does not show what is selected")
 
         -- One letter: less than KOReader takes for a move.
         local hx, hy = handle("start")
@@ -143,26 +143,26 @@ return {
         to("start", "For as this")
 
         -- Fast, so that KOReader calls it a swipe; and one that goes there and back.
-        to("stop", "insular", 0.02)
-        h.assert(words():match("one insular$"), "a swipe: " .. words())
+        to("stop", "hidden", 0.02)
+        h.assert(words():match("one hidden$"), "a swipe: " .. words())
         local sx, sy = handle("stop")
         finger({ { sx, sy }, { sx + 300, sy }, { sx, sy }, { sx + 300, sy }, { sx, sy } }, 0.02)
-        h.assert(words():match("one insular$") and screen() == "selection_bar", "there and back: " .. words())
+        h.assert(words():match("one hidden$") and screen() == "selection_bar", "there and back: " .. words())
         -- Held first, then moved.
         local ox, oy = handle("stop")
         finger({ { ox, oy } }, 0.8, true)
-        local t = box("Tahiti")
+        local t = box("sietch")
         finger({ { t.x + t.w / 2, oy }, { t.x + t.w, oy } }, 0.2)
-        h.assert(words():match("insular Tahiti$"), "held, then moved: " .. words())
+        h.assert(words():match("hidden sietch$"), "held, then moved: " .. words())
 
         -- A lift the screen never told: the next touch brings the bar back.
-        to("stop", "insular", 0.2, true)
+        to("stop", "hidden", 0.2, true)
         h.assert(router.current().handles.dragging, "not dragging")
         gesture("touch", W / 2, H - 20); h.idle()
         h.assert(not router.current().handles.dragging and h.find("select_note") and detector.PAN_THRESHOLD == own, "a lost lift")
         feed(10, 10, -1); h.wait(0.3)
         h.assert(screen() == "selection_bar", "closed after a lost lift")
-        to("stop", "insular Tahiti")
+        to("stop", "hidden sietch")
 
         -- A tap on a handle does nothing, not even close; nor a finger that only rests there.
         local before = words()
@@ -176,10 +176,10 @@ return {
         to("stop", "Consider all")
         is("F", "the end before the start")
         h.shot("6-crossed")
-        to("stop", "insular Tahiti")
-        to("start", "canst never")
-        is("i", "the start behind the end")
-        to("start", "insular")
+        to("stop", "hidden sietch")
+        to("start", "second set")
+        is("h", "the start behind the end")
+        to("start", "hidden")
         -- Off the text: below the last line, at the edges.
         hx, hy = handle("stop")
         finger({ { hx, hy }, { W * 0.6, H * 0.9 }, { W - 2, H - 2 } })
@@ -212,25 +212,25 @@ return {
         away()
 
         -- What is done next is done with the corrected words.
-        a, b = box("appalling"), box("verdant")
+        a, b = box("restless"), box("sheltered")
         select(a.x + 5, a.y + a.h / 2, b.x + 5, b.y + b.h / 2)
-        to("start", "ocean"); to("stop", "verdant", nil, nil, 0, 3)
+        to("start", "desert"); to("stop", "sheltered", nil, nil, 0, 3)
         h.tap("select_highlight"); h.idle()
         local list = reader.annotation.annotations
-        h.assert(#list == 1 and list[1].text == "ocean surrounds the verd", "highlighted: " .. tostring(list[1] and list[1].text))
+        h.assert(#list == 1 and list[1].text == "desert surrounds the shelte", "highlighted: " .. tostring(list[1] and list[1].text))
         h.shot("11-highlighted")
         reader.highlight:deleteHighlight(1); h.idle()
         h.hold(b.x + b.w / 2, b.y + b.h / 2); h.idle(40)
-        is("verdant", "a held word")
-        to("stop", "verdant land")
+        is("sheltered", "a held word")
+        to("stop", "sheltered cliff")
         h.tap("select_note"); h.idle()
         h.type("Green"); h.type("\n"); h.idle()
-        h.assert(list[1].text == "verdant land" and list[1].note == "Green", "noted: " .. tostring(list[1].text))
+        h.assert(list[1].text == "sheltered cliff" and list[1].note == "Green", "noted: " .. tostring(list[1].text))
         reader.highlight:deleteHighlight(1); h.idle()
 
         -- Asleep in the middle of a drag: nothing stays behind.
         select(a.x + 5, a.y + a.h / 2, b.x + 5, b.y + b.h / 2)
-        to("stop", "insular", 0.2, true)
+        to("stop", "hidden", 0.2, true)
         router.current():close(); h.idle()
         h.assert(detector.PAN_THRESHOLD == own and screen() == nil, "closed in a drag: " .. h.stack())
         feed(10, 10, -1); h.wait(0.3)

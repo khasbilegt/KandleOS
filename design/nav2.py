@@ -5,7 +5,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from nav import *
 from marks import marked_cover
 
-BOOKS = (('moby', .4), ('secret', .75), ('pride', 0), ('crime', 0), ('walden', .12), ('anna', 1))   # how much is read
+BOOKS = (('dune', .4), ('three', .75), ('guide', 0), ('secret', .12), ('crime', 0), ('anna', 1))   # how much is read
 
 def words_of(read):
     return 'New' if read <= 0 else 'Finished' if read >= 1 else f'{round(100 * (1 - read))}% left'
@@ -75,7 +75,7 @@ def shelf_cell(kind, read, href, w, mark=None):
 
 def big_grid(y, w=156, gap=22, mark=None):
     h = 2 * (round(w * 1.5) + 50) + gap
-    return box(M, y, CW, h, grid([shelf_cell(k, r, 'Reader.dc.html' if k == 'moby' else None, w, mark) for k, r in BOOKS], 3, w, (CW - 3 * w) / 2, gap))
+    return box(M, y, CW, h, grid([shelf_cell(k, r, 'Reader.dc.html' if k == 'dune' else None, w, mark) for k, r in BOOKS], 3, w, (CW - 3 * w) / 2, gap))
 
 def quote(lines, w):
     return text('&#8220;' + PICKED + '&#8221;', 20, SERIF, italic=True, lh=30,
@@ -109,6 +109,8 @@ def hint_b():
                                              'NavPanelB.dc.html', 'Open the panel'))
 
 SYNOPSIS = {
+    'three': 'A secret signal sent into space is answered, and decades later scientists begin to doubt their own results.',
+    'guide': 'Earth is demolished for a bypass, and Arthur Dent sees the galaxy with a friend, a towel and a very useful book.',
     'secret': 'Чингис хааны удам угсаа, амьдрал тэмцэл, Их Монгол Улс байгуулагдсан түүхийг өгүүлсэн XIII зууны сурвалж бичиг.',
     'pride': 'Elizabeth Bennet meets the proud Mr Darcy at a country ball, and both have to think again about their first impressions.',
 }
@@ -150,7 +152,7 @@ def home_b_body(top=36, cw=208, two=False, mark=None):
                     f'<div style="width:40px;height:1px;background:{INK};margin:8px 0 6px"></div>',
                     text(t['chapter'], 17, lh=24), row(([mark.sign(.4)] if hasattr(mark, 'sign') else [] if mark else [pie(.4)]) + [text(t['left_text'], 17, lh=24)], 8, 'align-items:center'), text(t['hours'][0].upper() + t['hours'][1:], 17, lh=24)], 6)
     side = column([words, key('Continue reading', kw, 56, 'Reader.dc.html', True, size=19)], 0, f'height:{ch}px;justify-content:space-between')
-    b = box(M, top, CW, ch, row([marked_cover('moby', .4, cw, mark, False) if mark else cover('moby', cw, titled=False), f'<div style="width:{kw}px">{side}</div>'], 24))
+    b = box(M, top, CW, ch, row([marked_cover('dune', .4, cw, mark, False) if mark else cover('dune', cw, titled=False), f'<div style="width:{kw}px">{side}</div>'], 24))
     b += box(M, 364, CW, 126, control(column([text('Where you stopped', 17, SANS, 600, lh=22), quote(3, 460)], 6) + chevron(24),
              f'display:flex;align-items:center;justify-content:space-between;width:{CW}px;height:126px;color:{INK};', 'Reader.dc.html'))
     if two:
@@ -196,7 +198,7 @@ def home_c_body():
                                    text(t['author'], 19, SERIF, lh=28)]))
     words = column([text(t['chapter'], 17, SANS, 600, lh=22), quote(6, 304)], 6)
     side = column([words, text(f"{t['left_text']}, {t['hours']}", 17, lh=22)], 0, 'height:252px;justify-content:space-between;text-align:left')
-    b += box(M, 124, CW, 252, control(cover('moby', 168, titled=False) + f'<div style="width:312px">{side}</div>',
+    b += box(M, 124, CW, 252, control(cover('dune', 168, titled=False) + f'<div style="width:312px">{side}</div>',
              f'display:flex;gap:24px;width:{CW}px;height:252px;color:{INK};', 'Reader.dc.html', 'Where you stopped'))
     b += box(M, 396, CW, 56, key('Continue reading', CW, 56, 'Reader.dc.html', True, size=19))
     b += section('Next', M, 484) + box(M, 514, CW, 180, column([leader_row(n, v, a, h=60, size=22) for n, a, v in NEXT]))

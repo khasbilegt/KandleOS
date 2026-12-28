@@ -1,637 +1,2149 @@
 {
  "v": 3,
- "createdOnFiles": {
-  "v": 1,
-  "at": "2026-12-22T19:32:26Z"
+ "attachments": {},
+ "boards": {
+  "AddKey.dc.html": {
+   "h": 800,
+   "is_interactive": true,
+   "title": "AddKey",
+   "w": 600,
+   "x": 2720,
+   "y": 6244
+  },
+  "ChooseService.dc.html": {
+   "h": 800,
+   "is_interactive": true,
+   "title": "ChooseService",
+   "w": 600,
+   "x": 2040,
+   "y": 6244
+  },
+  "AddBooks.dc.html": {
+   "h": 800,
+   "is_interactive": true,
+   "title": "Add Books",
+   "w": 600,
+   "x": 2720,
+   "y": 4960
+  },
+  "AddBooksSettings.dc.html": {
+   "h": 800,
+   "is_interactive": true,
+   "title": "Add Books Settings",
+   "w": 600,
+   "x": 4080,
+   "y": 4960
+  },
+  "AddBooksSetup.dc.html": {
+   "h": 800,
+   "is_interactive": true,
+   "title": "Add Books Setup",
+   "w": 600,
+   "x": 3400,
+   "y": 4960
+  },
+  "AiAnswer.dc.html": {
+   "h": 800,
+   "is_interactive": true,
+   "page": "ai",
+   "title": "Your question answered",
+   "w": 600,
+   "x": 4760,
+   "y": 1240
+  },
+  "AiAsk.dc.html": {
+   "h": 800,
+   "is_interactive": true,
+   "page": "ai",
+   "title": "Ask",
+   "w": 600,
+   "x": 4080,
+   "y": 1240
+  },
+  "AiAsking.dc.html": {
+   "h": 800,
+   "is_interactive": true,
+   "page": "ai",
+   "title": "Asking",
+   "w": 600,
+   "x": 1360,
+   "y": 1240
+  },
+  "AiBadKey.dc.html": {
+   "h": 800,
+   "is_interactive": true,
+   "page": "ai",
+   "title": "Key refused",
+   "w": 600,
+   "x": 1360,
+   "y": 2480
+  },
+  "AiExplain.dc.html": {
+   "h": 800,
+   "is_interactive": true,
+   "page": "ai",
+   "title": "Explain",
+   "w": 600,
+   "x": 2040,
+   "y": 1240
+  },
+  "AiExplainLong.dc.html": {
+   "h": 800,
+   "is_interactive": true,
+   "page": "ai",
+   "title": "Explain, long answer",
+   "w": 600,
+   "x": 2720,
+   "y": 1240
+  },
+  "AiFailed.dc.html": {
+   "h": 800,
+   "is_interactive": true,
+   "page": "ai",
+   "title": "No answer",
+   "w": 600,
+   "x": 2040,
+   "y": 2480
+  },
+  "AiKey.dc.html": {
+   "h": 800,
+   "is_interactive": true,
+   "page": "ai",
+   "title": "Add a key",
+   "w": 600,
+   "x": 4080,
+   "y": 3720
+  },
+  "AiMain.dc.html": {
+   "h": 800,
+   "is_interactive": true,
+   "page": "ai",
+   "title": "Settings",
+   "w": 600,
+   "x": 0,
+   "y": 3720
+  },
+  "AiNoKey.dc.html": {
+   "h": 800,
+   "is_interactive": true,
+   "page": "ai",
+   "title": "No key yet",
+   "w": 600,
+   "x": 680,
+   "y": 2480
+  },
+  "AiNoWifi.dc.html": {
+   "h": 800,
+   "is_interactive": true,
+   "page": "ai",
+   "title": "Wi-Fi is off",
+   "w": 600,
+   "x": 0,
+   "y": 2480
+  },
+  "AiOff.dc.html": {
+   "h": 800,
+   "is_interactive": true,
+   "page": "ai",
+   "title": "AI off",
+   "w": 600,
+   "x": 2720,
+   "y": 3720
+  },
+  "AiPower.dc.html": {
+   "h": 800,
+   "is_interactive": true,
+   "page": "ai",
+   "title": "Restart or turn off",
+   "w": 600,
+   "x": 1360,
+   "y": 3720
+  },
+  "AiSelect.dc.html": {
+   "h": 800,
+   "is_interactive": true,
+   "page": "ai",
+   "title": "Text selected",
+   "w": 600,
+   "x": 0,
+   "y": 1240
+  },
+  "AiSelectOff.dc.html": {
+   "h": 800,
+   "is_interactive": true,
+   "page": "ai",
+   "title": "Text selected, AI off",
+   "w": 600,
+   "x": 680,
+   "y": 1240
+  },
+  "AiService.dc.html": {
+   "h": 800,
+   "is_interactive": true,
+   "page": "ai",
+   "title": "Service",
+   "w": 600,
+   "x": 3400,
+   "y": 3720
+  },
+  "AiSettings.dc.html": {
+   "h": 800,
+   "is_interactive": true,
+   "page": "ai",
+   "title": "AI",
+   "w": 600,
+   "x": 2040,
+   "y": 3720
+  },
+  "AiTheme.dc.html": {
+   "h": 800,
+   "is_interactive": true,
+   "page": "ai",
+   "title": "Theme",
+   "w": 600,
+   "x": 680,
+   "y": 3720
+  },
+  "AiTranslate.dc.html": {
+   "h": 800,
+   "is_interactive": true,
+   "page": "ai",
+   "title": "Translate",
+   "w": 600,
+   "x": 3400,
+   "y": 1240
+  },
+  "AiTranslateInto.dc.html": {
+   "h": 800,
+   "is_interactive": true,
+   "page": "ai",
+   "title": "Translate into",
+   "w": 600,
+   "x": 4760,
+   "y": 3720
+  },
+  "AiWord.dc.html": {
+   "h": 800,
+   "is_interactive": true,
+   "page": "ai",
+   "title": "Hold a word",
+   "w": 600,
+   "x": 0,
+   "y": 0
+  },
+  "AiWordExplain.dc.html": {
+   "h": 800,
+   "is_interactive": true,
+   "page": "ai",
+   "title": "Explain the word here",
+   "w": 600,
+   "x": 680,
+   "y": 0
+  },
+  "AiWordTranslate.dc.html": {
+   "h": 800,
+   "is_interactive": true,
+   "page": "ai",
+   "title": "Translate the word here",
+   "w": 600,
+   "x": 1360,
+   "y": 0
+  },
+  "Ask.dc.html": {
+   "h": 800,
+   "is_interactive": true,
+   "title": "Ask",
+   "w": 600,
+   "x": 2040,
+   "y": 2480
+  },
+  "BadKey.dc.html": {
+   "h": 800,
+   "is_interactive": true,
+   "title": "Bad Key",
+   "w": 600,
+   "x": 6800,
+   "y": 2480
+  },
+  "BarHomeA.dc.html": {
+   "h": 800,
+   "is_interactive": true,
+   "page": "nav",
+   "title": "Home, A: time left, signs right",
+   "w": 600,
+   "x": 0,
+   "y": 0
+  },
+  "BarHomeB.dc.html": {
+   "h": 800,
+   "is_interactive": true,
+   "page": "nav",
+   "title": "Home, B: ruled, time in the middle",
+   "w": 600,
+   "x": 680,
+   "y": 0
+  },
+  "BarHomeC.dc.html": {
+   "h": 800,
+   "is_interactive": true,
+   "page": "nav",
+   "title": "Home, C: in words",
+   "w": 600,
+   "x": 1360,
+   "y": 0
+  },
+  "BarHomeD.dc.html": {
+   "h": 800,
+   "is_interactive": true,
+   "page": "nav",
+   "title": "Home, D: black strip",
+   "w": 600,
+   "x": 2040,
+   "y": 0
+  },
+  "BarHomeE.dc.html": {
+   "h": 800,
+   "is_interactive": true,
+   "page": "nav",
+   "title": "Home, E: large clock",
+   "w": 600,
+   "x": 2720,
+   "y": 0
+  },
+  "BarLibraryA.dc.html": {
+   "h": 800,
+   "is_interactive": true,
+   "page": "nav",
+   "title": "Library, A: time left, signs right",
+   "w": 600,
+   "x": 0,
+   "y": 1240
+  },
+  "BarLibraryB.dc.html": {
+   "h": 800,
+   "is_interactive": true,
+   "page": "nav",
+   "title": "Library, B: ruled, time in the middle",
+   "w": 600,
+   "x": 680,
+   "y": 1240
+  },
+  "BarLibraryC.dc.html": {
+   "h": 800,
+   "is_interactive": true,
+   "page": "nav",
+   "title": "Library, C: in words",
+   "w": 600,
+   "x": 1360,
+   "y": 1240
+  },
+  "BarLibraryD.dc.html": {
+   "h": 800,
+   "is_interactive": true,
+   "page": "nav",
+   "title": "Library, D: black strip",
+   "w": 600,
+   "x": 2040,
+   "y": 1240
+  },
+  "BarLibraryE.dc.html": {
+   "h": 800,
+   "is_interactive": true,
+   "page": "nav",
+   "title": "Library, E: large clock",
+   "w": 600,
+   "x": 2720,
+   "y": 1240
+  },
+  "BarPanel.dc.html": {
+   "h": 800,
+   "is_interactive": true,
+   "page": "nav",
+   "title": "Pull-down panel",
+   "w": 600,
+   "x": 2040,
+   "y": -1240
+  },
+  "BarProgress.dc.html": {
+   "h": 800,
+   "is_interactive": true,
+   "page": "nav",
+   "title": "Reading progress, three signs",
+   "w": 600,
+   "x": 680,
+   "y": 2480
+  },
+  "BarStates.dc.html": {
+   "h": 800,
+   "is_interactive": true,
+   "page": "nav",
+   "title": "What the signs mean",
+   "w": 600,
+   "x": 0,
+   "y": 2480
+  },
+  "BentoExplain.dc.html": {
+   "h": 800,
+   "is_interactive": true,
+   "page": "bento",
+   "title": "Explain",
+   "w": 600,
+   "x": 1360,
+   "y": 960
+  },
+  "BentoLibrary.dc.html": {
+   "h": 800,
+   "is_interactive": true,
+   "page": "bento",
+   "title": "Library",
+   "w": 600,
+   "x": 680,
+   "y": 0
+  },
+  "BentoLibraryEmpty.dc.html": {
+   "h": 800,
+   "is_interactive": true,
+   "page": "bento",
+   "title": "Library, no books",
+   "w": 600,
+   "x": 1360,
+   "y": 0
+  },
+  "BentoLock.dc.html": {
+   "h": 800,
+   "page": "bento",
+   "title": "Lockscreen",
+   "w": 600,
+   "x": 2040,
+   "y": 960
+  },
+  "BentoMain.dc.html": {
+   "h": 800,
+   "is_interactive": true,
+   "page": "bento",
+   "title": "Home",
+   "w": 600,
+   "x": 0,
+   "y": 0
+  },
+  "BentoPasscode.dc.html": {
+   "h": 800,
+   "is_interactive": true,
+   "page": "bento",
+   "title": "Passcode",
+   "w": 600,
+   "x": 2720,
+   "y": 960
+  },
+  "BentoQuick.dc.html": {
+   "h": 800,
+   "is_interactive": true,
+   "page": "bento",
+   "title": "Quick panel",
+   "w": 600,
+   "x": 2720,
+   "y": 0
+  },
+  "BentoReader.dc.html": {
+   "h": 800,
+   "is_interactive": true,
+   "page": "bento",
+   "title": "Reader controls",
+   "w": 600,
+   "x": 0,
+   "y": 960
+  },
+  "BentoSelect.dc.html": {
+   "h": 800,
+   "is_interactive": true,
+   "page": "bento",
+   "title": "Text selected",
+   "w": 600,
+   "x": 680,
+   "y": 960
+  },
+  "BentoSettings.dc.html": {
+   "h": 800,
+   "is_interactive": true,
+   "page": "bento",
+   "title": "Settings",
+   "w": 600,
+   "x": 2040,
+   "y": 0
+  },
+  "Bookmarks.dc.html": {
+   "h": 800,
+   "is_interactive": true,
+   "title": "Bookmarks",
+   "w": 600,
+   "x": 2720,
+   "y": 1240
+  },
+  "Contents.dc.html": {
+   "h": 800,
+   "is_interactive": true,
+   "title": "Contents",
+   "w": 600,
+   "x": 1360,
+   "y": 1240
+  },
+  "Define.dc.html": {
+   "h": 800,
+   "is_interactive": true,
+   "title": "Define",
+   "w": 600,
+   "x": 4080,
+   "y": 1240
+  },
+  "Empty.dc.html": {
+   "h": 800,
+   "is_interactive": true,
+   "title": "Empty",
+   "w": 600,
+   "x": 2040,
+   "y": 4960
+  },
+  "Explain.dc.html": {
+   "h": 800,
+   "is_interactive": true,
+   "title": "Explain",
+   "w": 600,
+   "x": 680,
+   "y": 2480
+  },
+  "ExplainLong.dc.html": {
+   "h": 800,
+   "is_interactive": true,
+   "title": "Explain Long",
+   "w": 600,
+   "x": 3400,
+   "y": 2480
+  },
+  "FilterSheet.dc.html": {
+   "h": 800,
+   "is_interactive": true,
+   "title": "Library filter",
+   "w": 600,
+   "x": 7480,
+   "y": 6244
+  },
+  "Highlighted.dc.html": {
+   "h": 800,
+   "is_interactive": true,
+   "title": "Highlighted",
+   "w": 600,
+   "x": 4080,
+   "y": 2480
+  },
+  "HighlightedA.dc.html": {
+   "h": 800,
+   "is_interactive": true,
+   "title": "Highlighted, A: two buttons",
+   "w": 600,
+   "x": 0,
+   "y": 7484
+  },
+  "HighlightedB.dc.html": {
+   "h": 800,
+   "is_interactive": true,
+   "title": "Highlighted, B: compact pill",
+   "w": 600,
+   "x": 680,
+   "y": 7484
+  },
+  "HighlightedC.dc.html": {
+   "h": 800,
+   "is_interactive": true,
+   "title": "Highlighted, C: ruled line",
+   "w": 600,
+   "x": 1360,
+   "y": 7484
+  },
+  "Language.dc.html": {
+   "h": 800,
+   "is_interactive": true,
+   "title": "Language",
+   "w": 600,
+   "x": 5440,
+   "y": 6244
+  },
+  "Library.dc.html": {
+   "h": 800,
+   "is_interactive": true,
+   "title": "Library",
+   "w": 600,
+   "x": 680,
+   "y": 0
+  },
+  "LibrarySearch.dc.html": {
+   "h": 800,
+   "is_interactive": true,
+   "title": "Library Search",
+   "w": 600,
+   "x": 0,
+   "y": 6244
+  },
+  "Lock.dc.html": {
+   "h": 800,
+   "title": "Candle, 60% left",
+   "w": 600,
+   "x": 0,
+   "y": 3720
+  },
+  "LockCover.dc.html": {
+   "h": 800,
+   "title": "Lock Cover",
+   "w": 600,
+   "x": 1360,
+   "y": 3720
+  },
+  "LockLow.dc.html": {
+   "h": 800,
+   "title": "Candle, 3% left",
+   "w": 600,
+   "x": 680,
+   "y": 3720
+  },
+  "LockPicker.dc.html": {
+   "h": 800,
+   "is_interactive": true,
+   "title": "Lockscreen choices",
+   "w": 600,
+   "x": 3400,
+   "y": 3720
+  },
+  "LockPlain.dc.html": {
+   "h": 800,
+   "title": "Lock Plain",
+   "w": 600,
+   "x": 2720,
+   "y": 3720
+  },
+  "LockQuote.dc.html": {
+   "h": 800,
+   "title": "Lock Quote",
+   "w": 600,
+   "x": 2040,
+   "y": 3720
+  },
+  "Main.dc.html": {
+   "h": 800,
+   "is_interactive": true,
+   "title": "Home",
+   "w": 600,
+   "x": 0,
+   "y": 0
+  },
+  "Marked.dc.html": {
+   "h": 800,
+   "is_interactive": true,
+   "title": "Page bookmarked",
+   "w": 600,
+   "x": 3400,
+   "y": 1240
+  },
+  "Modern.dc.html": {
+   "h": 800,
+   "title": "Page, Modern theme",
+   "w": 600,
+   "x": 4760,
+   "y": 1240
+  },
+  "Night.dc.html": {
+   "h": 800,
+   "is_interactive": true,
+   "title": "Home, Night theme",
+   "w": 600,
+   "x": 2720,
+   "y": 0
+  },
+  "NoKey.dc.html": {
+   "h": 800,
+   "is_interactive": true,
+   "title": "No Key",
+   "w": 600,
+   "x": 6120,
+   "y": 2480
+  },
+  "NoWifi.dc.html": {
+   "h": 800,
+   "is_interactive": true,
+   "title": "No Wifi",
+   "w": 600,
+   "x": 5440,
+   "y": 2480
+  },
+  "Note.dc.html": {
+   "h": 800,
+   "is_interactive": true,
+   "title": "Note",
+   "w": 600,
+   "x": 4760,
+   "y": 2480
+  },
+  "Phone.dc.html": {
+   "h": 844,
+   "title": "Phone",
+   "w": 390,
+   "x": 4760,
+   "y": 4960
+  },
+  "PhoneKey.dc.html": {
+   "h": 800,
+   "is_interactive": true,
+   "title": "Phone Key",
+   "w": 600,
+   "x": 5230,
+   "y": 4960
+  },
+  "PhoneKeyPage.dc.html": {
+   "h": 800,
+   "is_interactive": true,
+   "title": "Phone Key Page",
+   "w": 600,
+   "x": 5910,
+   "y": 4960
+  },
+  "Quick.dc.html": {
+   "h": 800,
+   "is_interactive": true,
+   "title": "Quick panel",
+   "w": 600,
+   "x": 2040,
+   "y": 0
+  },
+  "Reader.dc.html": {
+   "h": 800,
+   "is_interactive": true,
+   "title": "Reader",
+   "w": 600,
+   "x": 0,
+   "y": 1240
+  },
+  "Remove.dc.html": {
+   "h": 800,
+   "is_interactive": true,
+   "title": "Remove",
+   "w": 600,
+   "x": 6800,
+   "y": 6244
+  },
+  "RuledExplain.dc.html": {
+   "h": 800,
+   "is_interactive": true,
+   "page": "ruled",
+   "title": "Explain",
+   "w": 600,
+   "x": 1360,
+   "y": 960
+  },
+  "RuledLibrary.dc.html": {
+   "h": 800,
+   "is_interactive": true,
+   "page": "ruled",
+   "title": "Library",
+   "w": 600,
+   "x": 680,
+   "y": 0
+  },
+  "RuledLibraryEmpty.dc.html": {
+   "h": 800,
+   "is_interactive": true,
+   "page": "ruled",
+   "title": "Library, no books",
+   "w": 600,
+   "x": 1360,
+   "y": 0
+  },
+  "RuledLock.dc.html": {
+   "h": 800,
+   "is_interactive": true,
+   "page": "ruled",
+   "title": "Lockscreen",
+   "w": 600,
+   "x": 2040,
+   "y": 960
+  },
+  "RuledMain.dc.html": {
+   "h": 800,
+   "is_interactive": true,
+   "page": "ruled",
+   "title": "Home",
+   "w": 600,
+   "x": 0,
+   "y": 0
+  },
+  "RuledPasscode.dc.html": {
+   "h": 800,
+   "is_interactive": true,
+   "page": "ruled",
+   "title": "Passcode",
+   "w": 600,
+   "x": 2720,
+   "y": 960
+  },
+  "RuledQuick.dc.html": {
+   "h": 800,
+   "is_interactive": true,
+   "page": "ruled",
+   "title": "Quick panel",
+   "w": 600,
+   "x": 2720,
+   "y": 0
+  },
+  "RuledReader.dc.html": {
+   "h": 800,
+   "is_interactive": true,
+   "page": "ruled",
+   "title": "Reader controls",
+   "w": 600,
+   "x": 0,
+   "y": 960
+  },
+  "RuledSelect.dc.html": {
+   "h": 800,
+   "is_interactive": true,
+   "page": "ruled",
+   "title": "Text selected",
+   "w": 600,
+   "x": 680,
+   "y": 960
+  },
+  "RuledSettings.dc.html": {
+   "h": 800,
+   "is_interactive": true,
+   "page": "ruled",
+   "title": "Settings",
+   "w": 600,
+   "x": 2040,
+   "y": 0
+  },
+  "RuledSkeleton.dc.html": {
+   "h": 800,
+   "page": "ruled",
+   "title": "The skeleton (reference)",
+   "w": 600,
+   "x": 3400,
+   "y": 0
+  },
+  "Search.dc.html": {
+   "h": 800,
+   "is_interactive": true,
+   "title": "Search",
+   "w": 600,
+   "x": 2040,
+   "y": 1240
+  },
+  "Select.dc.html": {
+   "h": 800,
+   "is_interactive": true,
+   "title": "Text selected",
+   "w": 600,
+   "x": 0,
+   "y": 2480
+  },
+  "SelectA.dc.html": {
+   "h": 800,
+   "is_interactive": true,
+   "title": "Text selected, A: two groups",
+   "w": 600,
+   "x": 0,
+   "y": 8764
+  },
+  "SelectB.dc.html": {
+   "h": 800,
+   "is_interactive": true,
+   "title": "Text selected, B: compact pill",
+   "w": 600,
+   "x": 680,
+   "y": 8764
+  },
+  "SelectC.dc.html": {
+   "h": 800,
+   "is_interactive": true,
+   "title": "Text selected, C: ruled line",
+   "w": 600,
+   "x": 1360,
+   "y": 8764
+  },
+  "SelectD.dc.html": {
+   "h": 800,
+   "is_interactive": true,
+   "title": "Text selected, D: one row, icon beside word",
+   "w": 600,
+   "x": 2040,
+   "y": 8764
+  },
+  "SendPhoto.dc.html": {
+   "h": 800,
+   "is_interactive": true,
+   "title": "Send Photo",
+   "w": 600,
+   "x": 4080,
+   "y": 3720
+  },
+  "Settings.dc.html": {
+   "h": 800,
+   "is_interactive": true,
+   "title": "Settings",
+   "w": 600,
+   "x": 1360,
+   "y": 0
+  },
+  "Setup2.dc.html": {
+   "h": 800,
+   "is_interactive": true,
+   "title": "Setup2",
+   "w": 600,
+   "x": 680,
+   "y": 4960
+  },
+  "Setup3.dc.html": {
+   "h": 800,
+   "is_interactive": true,
+   "title": "Setup3",
+   "w": 600,
+   "x": 1360,
+   "y": 4960
+  },
+  "ShowBooks.dc.html": {
+   "h": 800,
+   "is_interactive": true,
+   "title": "Show Books",
+   "w": 600,
+   "x": 680,
+   "y": 6244
+  },
+  "SleepAfter.dc.html": {
+   "h": 800,
+   "is_interactive": true,
+   "title": "Sleep After",
+   "w": 600,
+   "x": 4760,
+   "y": 6244
+  },
+  "SortBy.dc.html": {
+   "h": 800,
+   "is_interactive": true,
+   "title": "Sort By",
+   "w": 600,
+   "x": 1360,
+   "y": 6244
+  },
+  "TabHome.dc.html": {
+   "h": 800,
+   "is_interactive": true,
+   "page": "nav",
+   "title": "Home",
+   "w": 600,
+   "x": 0,
+   "y": -1240
+  },
+  "TabLibrary.dc.html": {
+   "h": 800,
+   "is_interactive": true,
+   "page": "nav",
+   "title": "Library",
+   "w": 600,
+   "x": 680,
+   "y": -1240
+  },
+  "TabSearch.dc.html": {
+   "h": 800,
+   "is_interactive": true,
+   "page": "nav",
+   "title": "Library, typing a search",
+   "w": 600,
+   "x": 1360,
+   "y": -1240
+  },
+  "Translate.dc.html": {
+   "h": 800,
+   "is_interactive": true,
+   "title": "Translate",
+   "w": 600,
+   "x": 1360,
+   "y": 2480
+  },
+  "TranslateInto.dc.html": {
+   "h": 800,
+   "is_interactive": true,
+   "title": "Translate Into",
+   "w": 600,
+   "x": 3400,
+   "y": 6244
+  },
+  "TranslatePick.dc.html": {
+   "h": 800,
+   "is_interactive": true,
+   "title": "Translate Pick",
+   "w": 600,
+   "x": 4080,
+   "y": 6244
+  },
+  "Type.dc.html": {
+   "h": 800,
+   "is_interactive": true,
+   "title": "Type",
+   "w": 600,
+   "x": 680,
+   "y": 1240
+  },
+  "Update.dc.html": {
+   "h": 800,
+   "is_interactive": true,
+   "title": "Update",
+   "w": 600,
+   "x": 6120,
+   "y": 6244
+  },
+  "Waiting.dc.html": {
+   "h": 800,
+   "is_interactive": true,
+   "title": "Waiting",
+   "w": 600,
+   "x": 2720,
+   "y": 2480
+  },
+  "Welcome.dc.html": {
+   "h": 800,
+   "is_interactive": true,
+   "title": "Welcome",
+   "w": 600,
+   "x": 0,
+   "y": 4960
+  },
+  "AiSearchingBook.dc.html": {
+   "x": 0,
+   "y": 4960,
+   "w": 600,
+   "h": 800,
+   "title": "Searching this book",
+   "page": "ai",
+   "is_interactive": true
+  },
+  "AiFromBook.dc.html": {
+   "x": 680,
+   "y": 4960,
+   "w": 600,
+   "h": 800,
+   "title": "Answered from the book",
+   "page": "ai",
+   "is_interactive": true
+  },
+  "AiPlaces.dc.html": {
+   "x": 1360,
+   "y": 4960,
+   "w": 600,
+   "h": 800,
+   "title": "The pages it used",
+   "page": "ai",
+   "is_interactive": true
+  },
+  "AiSearchingWeb.dc.html": {
+   "x": 2040,
+   "y": 4960,
+   "w": 600,
+   "h": 800,
+   "title": "Searching the web",
+   "page": "ai",
+   "is_interactive": true
+  },
+  "AiFromWeb.dc.html": {
+   "x": 2720,
+   "y": 4960,
+   "w": 600,
+   "h": 800,
+   "title": "Answered from the web",
+   "page": "ai",
+   "is_interactive": true
+  },
+  "AiSources.dc.html": {
+   "x": 3400,
+   "y": 4960,
+   "w": 600,
+   "h": 800,
+   "title": "Its sources",
+   "page": "ai",
+   "is_interactive": true
+  },
+  "AiSource.dc.html": {
+   "x": 4080,
+   "y": 4960,
+   "w": 600,
+   "h": 800,
+   "title": "Open a source on your phone",
+   "page": "ai",
+   "is_interactive": true
+  },
+  "AiWebSearch.dc.html": {
+   "x": 4760,
+   "y": 4960,
+   "w": 600,
+   "h": 800,
+   "title": "Web search, in Settings",
+   "page": "ai",
+   "is_interactive": true
+  },
+  "AiNote.dc.html": {
+   "x": 0,
+   "y": 6200,
+   "w": 600,
+   "h": 800,
+   "title": "Tap a highlight with a note",
+   "page": "ai",
+   "is_interactive": true
+  },
+  "AiNoteLong.dc.html": {
+   "x": 680,
+   "y": 6200,
+   "w": 600,
+   "h": 800,
+   "title": "A long note",
+   "page": "ai",
+   "is_interactive": true
+  },
+  "BarNew.dc.html": {
+   "x": 1360,
+   "y": 2480,
+   "w": 600,
+   "h": 800,
+   "title": "New book, four signs",
+   "page": "nav",
+   "is_interactive": true
+  },
+  "TabHomeColumns.dc.html": {
+   "x": 680,
+   "y": 4960,
+   "w": 600,
+   "h": 800,
+   "title": "Home, two columns, circle",
+   "page": "nav",
+   "is_interactive": true
+  },
+  "TabHomeBadge.dc.html": {
+   "x": 1360,
+   "y": 4960,
+   "w": 600,
+   "h": 800,
+   "title": "Home, page edge",
+   "page": "nav",
+   "is_interactive": true
+  },
+  "TabLibraryBadge.dc.html": {
+   "x": 2040,
+   "y": 4960,
+   "w": 600,
+   "h": 800,
+   "title": "Library, page edge",
+   "page": "nav",
+   "is_interactive": true
+  },
+  "BarIdeas.dc.html": {
+   "x": 2720,
+   "y": 4960,
+   "w": 600,
+   "h": 800,
+   "title": "Progress on the cover, four ideas",
+   "page": "nav",
+   "is_interactive": true
+  },
+  "IdeaRibbon.dc.html": {
+   "x": 3400,
+   "y": 4960,
+   "w": 600,
+   "h": 800,
+   "title": "Library, 1. Ribbon",
+   "page": "nav",
+   "is_interactive": true
+  },
+  "IdeaMoon.dc.html": {
+   "x": 4080,
+   "y": 4960,
+   "w": 600,
+   "h": 800,
+   "title": "Library, 2. Moon",
+   "page": "nav",
+   "is_interactive": true
+  },
+  "IdeaBand.dc.html": {
+   "x": 4760,
+   "y": 4960,
+   "w": 600,
+   "h": 800,
+   "title": "Library, 3. Paper band",
+   "page": "nav",
+   "is_interactive": true
+  },
+  "LineIdeas.dc.html": {
+   "x": 0,
+   "y": 3720,
+   "w": 600,
+   "h": 800,
+   "title": "Four sideways ideas",
+   "page": "nav",
+   "is_interactive": true
+  },
+  "LineFootLibrary.dc.html": {
+   "x": 680,
+   "y": 3720,
+   "w": 600,
+   "h": 800,
+   "title": "Library, A. Foot",
+   "page": "nav",
+   "is_interactive": true
+  },
+  "LineRuleLibrary.dc.html": {
+   "x": 1360,
+   "y": 3720,
+   "w": 600,
+   "h": 800,
+   "title": "Library, B. Line",
+   "page": "nav",
+   "is_interactive": true
+  },
+  "LineStepsLibrary.dc.html": {
+   "x": 2040,
+   "y": 3720,
+   "w": 600,
+   "h": 800,
+   "title": "Library, C. Ten pages",
+   "page": "nav",
+   "is_interactive": true
+  },
+  "LineMoonLibrary.dc.html": {
+   "x": 2720,
+   "y": 3720,
+   "w": 600,
+   "h": 800,
+   "title": "Library, D. Moon",
+   "page": "nav",
+   "is_interactive": true
+  },
+  "LineFootHome.dc.html": {
+   "x": 3400,
+   "y": 3720,
+   "w": 600,
+   "h": 800,
+   "title": "Home, A. Foot",
+   "page": "nav",
+   "is_interactive": true
+  },
+  "LineRuleHome.dc.html": {
+   "x": 4080,
+   "y": 3720,
+   "w": 600,
+   "h": 800,
+   "title": "Home, B. Line",
+   "page": "nav",
+   "is_interactive": true
+  },
+  "LineStepsHome.dc.html": {
+   "x": 4760,
+   "y": 3720,
+   "w": 600,
+   "h": 800,
+   "title": "Home, C. Ten pages",
+   "page": "nav",
+   "is_interactive": true
+  },
+  "LineMoonHome.dc.html": {
+   "x": 5440,
+   "y": 3720,
+   "w": 600,
+   "h": 800,
+   "title": "Home, D. Moon",
+   "page": "nav",
+   "is_interactive": true
+  },
+  "IconAll.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 600,
+   "h": 800,
+   "title": "All the icons",
+   "page": "icons",
+   "is_interactive": true
+  },
+  "IconNew.dc.html": {
+   "x": 680,
+   "y": 0,
+   "w": 600,
+   "h": 800,
+   "title": "New book, four signs",
+   "page": "icons",
+   "is_interactive": true
+  },
+  "IconMoonLibrary.dc.html": {
+   "x": 0,
+   "y": 1240,
+   "w": 600,
+   "h": 800,
+   "title": "Library, moon",
+   "page": "icons",
+   "is_interactive": true
+  },
+  "IconCircleLibrary.dc.html": {
+   "x": 680,
+   "y": 1240,
+   "w": 600,
+   "h": 800,
+   "title": "Library, circle",
+   "page": "icons",
+   "is_interactive": true
+  },
+  "IconRingLibrary.dc.html": {
+   "x": 1360,
+   "y": 1240,
+   "w": 600,
+   "h": 800,
+   "title": "Library, ring",
+   "page": "icons",
+   "is_interactive": true
+  },
+  "IconCandleLibrary.dc.html": {
+   "x": 2040,
+   "y": 1240,
+   "w": 600,
+   "h": 800,
+   "title": "Library, candle",
+   "page": "icons",
+   "is_interactive": true
+  },
+  "IconMoonHome.dc.html": {
+   "x": 0,
+   "y": 2480,
+   "w": 600,
+   "h": 800,
+   "title": "Home, moon",
+   "page": "icons",
+   "is_interactive": true
+  },
+  "IconCircleHome.dc.html": {
+   "x": 680,
+   "y": 2480,
+   "w": 600,
+   "h": 800,
+   "title": "Home, circle",
+   "page": "icons",
+   "is_interactive": true
+  },
+  "IconRingHome.dc.html": {
+   "x": 1360,
+   "y": 2480,
+   "w": 600,
+   "h": 800,
+   "title": "Home, ring",
+   "page": "icons",
+   "is_interactive": true
+  },
+  "IconCandleHome.dc.html": {
+   "x": 2040,
+   "y": 2480,
+   "w": 600,
+   "h": 800,
+   "title": "Home, candle",
+   "page": "icons",
+   "is_interactive": true
+  },
+  "TabHomeStacked.dc.html": {
+   "x": 0,
+   "y": 4960,
+   "w": 600,
+   "h": 800,
+   "title": "Home, stacked, circle",
+   "page": "nav",
+   "is_interactive": true
+  },
+  "SelDrag1.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 600,
+   "h": 800,
+   "title": "A1. The first drag takes whole words",
+   "page": "select",
+   "is_interactive": true
+  },
+  "SelDrag2.dc.html": {
+   "x": 680,
+   "y": 0,
+   "w": 600,
+   "h": 800,
+   "title": "A2. Then an end, letter by letter",
+   "page": "select",
+   "is_interactive": true
+  },
+  "SelDrag3.dc.html": {
+   "x": 1360,
+   "y": 0,
+   "w": 600,
+   "h": 800,
+   "title": "A3. Both ends moved",
+   "page": "select",
+   "is_interactive": true
+  },
+  "SelTap1.dc.html": {
+   "x": 0,
+   "y": 1240,
+   "w": 600,
+   "h": 800,
+   "title": "B1. Tap the last word you want",
+   "page": "select",
+   "is_interactive": true
+  },
+  "SelTap2.dc.html": {
+   "x": 680,
+   "y": 1240,
+   "w": 600,
+   "h": 800,
+   "title": "B2. Tap the first word",
+   "page": "select",
+   "is_interactive": true
+  },
+  "SelTap3.dc.html": {
+   "x": 1360,
+   "y": 1240,
+   "w": 600,
+   "h": 800,
+   "title": "B3. Both ends moved",
+   "page": "select",
+   "is_interactive": true
+  },
+  "SelStep1.dc.html": {
+   "x": 0,
+   "y": 2480,
+   "w": 600,
+   "h": 800,
+   "title": "C1. Arrows for each end",
+   "page": "select",
+   "is_interactive": true
+  },
+  "SelStep2.dc.html": {
+   "x": 680,
+   "y": 2480,
+   "w": 600,
+   "h": 800,
+   "title": "C2. Both ends moved",
+   "page": "select",
+   "is_interactive": true
+  },
+  "SelSize1.dc.html": {
+   "x": 0,
+   "y": 3720,
+   "w": 600,
+   "h": 800,
+   "title": "D1. Hold one word",
+   "page": "select",
+   "is_interactive": true
+  },
+  "SelSize2.dc.html": {
+   "x": 680,
+   "y": 3720,
+   "w": 600,
+   "h": 800,
+   "title": "D2. Sentence",
+   "page": "select",
+   "is_interactive": true
+  },
+  "SelSize3.dc.html": {
+   "x": 1360,
+   "y": 3720,
+   "w": 600,
+   "h": 800,
+   "title": "D3. Paragraph",
+   "page": "select",
+   "is_interactive": true
+  },
+  "SelAll1.dc.html": {
+   "x": 0,
+   "y": 4960,
+   "w": 600,
+   "h": 800,
+   "title": "E1. The first try, every way to correct it",
+   "page": "select",
+   "is_interactive": true
+  },
+  "SelAll2.dc.html": {
+   "x": 680,
+   "y": 4960,
+   "w": 600,
+   "h": 800,
+   "title": "E2. One tap on Sentence",
+   "page": "select",
+   "is_interactive": true
+  },
+  "SelAll3.dc.html": {
+   "x": 1360,
+   "y": 4960,
+   "w": 600,
+   "h": 800,
+   "title": "E3. Page turned, still selecting",
+   "page": "select",
+   "is_interactive": true
+  },
+  "CoverRule.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 600,
+   "h": 800,
+   "title": "A1. One room, every shape",
+   "page": "covers",
+   "is_interactive": true
+  },
+  "CoverBefore.dc.html": {
+   "x": 680,
+   "y": 0,
+   "w": 600,
+   "h": 800,
+   "title": "A2. Now and new",
+   "page": "covers",
+   "is_interactive": true
+  },
+  "CoverLarge.dc.html": {
+   "x": 0,
+   "y": 1240,
+   "w": 600,
+   "h": 800,
+   "title": "B1. Large: 6 books, as now",
+   "page": "covers",
+   "is_interactive": true
+  },
+  "CoverMedium.dc.html": {
+   "x": 680,
+   "y": 1240,
+   "w": 600,
+   "h": 800,
+   "title": "B2. Medium: 8 books",
+   "page": "covers",
+   "is_interactive": true
+  },
+  "CoverSmall.dc.html": {
+   "x": 1360,
+   "y": 1240,
+   "w": 600,
+   "h": 800,
+   "title": "B3. Small: 15 books, short names",
+   "page": "covers",
+   "is_interactive": true
+  },
+  "CoverHome.dc.html": {
+   "x": 0,
+   "y": 2480,
+   "w": 600,
+   "h": 800,
+   "title": "C1. A print cover",
+   "page": "covers",
+   "is_interactive": true
+  },
+  "CoverHomeTall.dc.html": {
+   "x": 680,
+   "y": 2480,
+   "w": 600,
+   "h": 800,
+   "title": "C2. An ebook cover",
+   "page": "covers",
+   "is_interactive": true
+  },
+  "CoverHomeSquare.dc.html": {
+   "x": 1360,
+   "y": 2480,
+   "w": 600,
+   "h": 800,
+   "title": "C3. A square cover",
+   "page": "covers",
+   "is_interactive": true
+  },
+  "OneLockA.dc.html": {
+   "x": 0,
+   "y": 1240,
+   "w": 600,
+   "h": 800,
+   "title": "A. Line",
+   "page": "one",
+   "is_interactive": true
+  },
+  "OneLockB.dc.html": {
+   "x": 680,
+   "y": 1240,
+   "w": 600,
+   "h": 800,
+   "title": "B. Light (chosen)",
+   "page": "one",
+   "is_interactive": true
+  },
+  "OneLockC.dc.html": {
+   "x": 1360,
+   "y": 1240,
+   "w": 600,
+   "h": 800,
+   "title": "C. Night",
+   "page": "one",
+   "is_interactive": true
+  },
+  "OneBurn.dc.html": {
+   "x": 2040,
+   "y": 1240,
+   "w": 600,
+   "h": 800,
+   "title": "How each burns down",
+   "page": "one",
+   "is_interactive": true
+  },
+  "OneLockLast.dc.html": {
+   "x": 2720,
+   "y": 1240,
+   "w": 600,
+   "h": 800,
+   "title": "B, near the end",
+   "page": "one",
+   "is_interactive": true
+  },
+  "OneIconsOld.dc.html": {
+   "x": 0,
+   "y": 2480,
+   "w": 600,
+   "h": 800,
+   "title": "The icons before",
+   "page": "one",
+   "is_interactive": true
+  },
+  "OneIconsNew.dc.html": {
+   "x": 680,
+   "y": 2480,
+   "w": 600,
+   "h": 800,
+   "title": "New",
+   "page": "one",
+   "is_interactive": true
+  },
+  "OneHome.dc.html": {
+   "x": 1360,
+   "y": 2480,
+   "w": 600,
+   "h": 800,
+   "title": "New icons on Home",
+   "page": "one",
+   "is_interactive": true
+  },
+  "OneLibrary.dc.html": {
+   "x": 2040,
+   "y": 2480,
+   "w": 600,
+   "h": 800,
+   "title": "New icons in the Library",
+   "page": "one",
+   "is_interactive": true
+  },
+  "OnePanel.dc.html": {
+   "x": 2720,
+   "y": 2480,
+   "w": 600,
+   "h": 800,
+   "title": "New icons in the panel",
+   "page": "one",
+   "is_interactive": true
+  },
+  "OneSettings.dc.html": {
+   "x": 0,
+   "y": 3720,
+   "w": 600,
+   "h": 800,
+   "title": "Settings, a version is ready",
+   "page": "one",
+   "is_interactive": true
+  },
+  "OneUpdates.dc.html": {
+   "x": 680,
+   "y": 3720,
+   "w": 600,
+   "h": 800,
+   "title": "Up to date",
+   "page": "one",
+   "is_interactive": true
+  },
+  "OneFound.dc.html": {
+   "x": 1360,
+   "y": 3720,
+   "w": 600,
+   "h": 800,
+   "title": "A new version",
+   "page": "one",
+   "is_interactive": true
+  },
+  "OneDownload.dc.html": {
+   "x": 2040,
+   "y": 3720,
+   "w": 600,
+   "h": 800,
+   "title": "Downloading",
+   "page": "one",
+   "is_interactive": true
+  },
+  "OneReady.dc.html": {
+   "x": 2720,
+   "y": 3720,
+   "w": 600,
+   "h": 800,
+   "title": "Installed",
+   "page": "one",
+   "is_interactive": true
+  },
+  "OneNews.dc.html": {
+   "x": 3400,
+   "y": 3720,
+   "w": 600,
+   "h": 800,
+   "title": "What is new, every version",
+   "page": "one",
+   "is_interactive": true
+  },
+  "OneStart.dc.html": {
+   "x": 0,
+   "y": 4960,
+   "w": 600,
+   "h": 800,
+   "title": "What the Kindle starts with",
+   "page": "one",
+   "is_interactive": true
+  },
+  "OnePictures.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 600,
+   "h": 800,
+   "title": "Every picture",
+   "page": "one",
+   "is_interactive": true
+  },
+  "OneTap.dc.html": {
+   "x": 680,
+   "y": 0,
+   "w": 600,
+   "h": 800,
+   "title": "Start-up, first three seconds",
+   "page": "one",
+   "is_interactive": true
+  },
+  "OneOpening.dc.html": {
+   "x": 1360,
+   "y": 0,
+   "w": 600,
+   "h": 800,
+   "title": "Start-up, opening",
+   "page": "one",
+   "is_interactive": true
+  },
+  "OneAmazon.dc.html": {
+   "x": 2040,
+   "y": 0,
+   "w": 600,
+   "h": 800,
+   "title": "Handing over",
+   "page": "one",
+   "is_interactive": true
+  },
+  "OneEmpty.dc.html": {
+   "x": 2720,
+   "y": 0,
+   "w": 600,
+   "h": 800,
+   "title": "Empty library",
+   "page": "one",
+   "is_interactive": true
+  },
+  "OneStyles.dc.html": {
+   "x": 3400,
+   "y": 0,
+   "w": 600,
+   "h": 800,
+   "title": "Lockscreen styles",
+   "page": "one",
+   "is_interactive": true
+  },
+  "OneQuote.dc.html": {
+   "x": 4080,
+   "y": 0,
+   "w": 600,
+   "h": 800,
+   "title": "Lockscreen, quote",
+   "page": "one",
+   "is_interactive": true
+  },
+  "OneAmazonLibrary.dc.html": {
+   "x": 4760,
+   "y": 0,
+   "w": 600,
+   "h": 800,
+   "title": "KandleOS in Amazon&#8217;s library",
+   "page": "one",
+   "is_interactive": true
+  }
  },
- "title": "KandleOS",
+ "createdOnFiles": {
+  "at": "2026-12-22T19:32:26Z",
+  "v": 1
+ },
+ "designSystems": [],
  "launch": {
   "view": "canvas"
  },
- "pages": [
-  {
-   "id": "printed",
-   "name": "Printed page"
-  },
-  {
-   "id": "ruled",
-   "name": "Ruled grid"
-  },
-  {
-   "id": "bento",
-   "name": "Bento"
-  }
+ "noteOrder": [
+  "row1",
+  "row2",
+  "row3",
+  "row4",
+  "row5",
+  "row7",
+  "row8",
+  "row6",
+  "ai1",
+  "ai2",
+  "ai3",
+  "ai4",
+  "nav1",
+  "nav2",
+  "nav3",
+  "nav0",
+  "ai5",
+  "ai6",
+  "nav4",
+  "ic1",
+  "ic2",
+  "ic3",
+  "nav5",
+  "sel1",
+  "sel2",
+  "sel3",
+  "sel4",
+  "sel5",
+  "selkey",
+  "cov1",
+  "cov2",
+  "cov3"
  ],
- "boards": {
-  "Main.dc.html": {
+ "notes": {
+  "ai1": {
+   "kind": "title1",
+   "maxW": 1960,
+   "page": "ai",
+   "text": "A word",
+   "w": 240,
    "x": 0,
-   "y": 0,
-   "w": 600,
-   "h": 800,
-   "title": "Home",
-   "is_interactive": true
+   "y": -260
   },
-  "Library.dc.html": {
-   "x": 680,
-   "y": 0,
-   "w": 600,
-   "h": 800,
-   "title": "Library",
-   "is_interactive": true
+  "ai2": {
+   "kind": "title1",
+   "maxW": 5360,
+   "page": "ai",
+   "text": "A passage",
+   "w": 240,
+   "x": 0,
+   "y": 980
   },
-  "Settings.dc.html": {
-   "x": 1360,
-   "y": 0,
-   "w": 600,
-   "h": 800,
-   "title": "Settings",
-   "is_interactive": true
+  "ai3": {
+   "kind": "title1",
+   "maxW": 2640,
+   "page": "ai",
+   "text": "When it cannot",
+   "w": 240,
+   "x": 0,
+   "y": 2220
   },
-  "Quick.dc.html": {
+  "ai4": {
+   "kind": "title1",
+   "maxW": 5360,
+   "page": "ai",
+   "text": "Settings",
+   "w": 240,
+   "x": 0,
+   "y": 3460
+  },
+  "nav0": {
+   "kind": "title1",
+   "maxW": 2640,
+   "page": "nav",
+   "text": "Final design",
+   "w": 240,
+   "x": 0,
+   "y": -1500
+  },
+  "nav1": {
+   "kind": "title1",
+   "maxW": 3320,
+   "page": "nav",
+   "text": "Status bar on Home",
+   "w": 240,
+   "x": 0,
+   "y": -260
+  },
+  "nav2": {
+   "kind": "title1",
+   "maxW": 3320,
+   "page": "nav",
+   "text": "The same on Library",
+   "w": 240,
+   "x": 0,
+   "y": 980
+  },
+  "nav3": {
+   "kind": "title1",
+   "maxW": 1960,
+   "page": "nav",
+   "text": "Signs",
+   "w": 240,
+   "x": 0,
+   "y": 2220
+  },
+  "row1": {
+   "kind": "title1",
+   "maxW": 3320,
+   "text": "Every day",
+   "w": 240,
+   "x": 0,
+   "y": -260
+  },
+  "row2": {
+   "kind": "title1",
+   "maxW": 5360,
+   "text": "Reading",
+   "w": 240,
+   "x": 0,
+   "y": 980
+  },
+  "row3": {
+   "kind": "title1",
+   "maxW": 7400,
+   "text": "Ask about what you read",
+   "w": 240,
+   "x": 0,
+   "y": 2220
+  },
+  "row4": {
+   "kind": "title1",
+   "maxW": 4680,
+   "text": "Lockscreen",
+   "w": 240,
+   "x": 0,
+   "y": 3460
+  },
+  "row5": {
+   "kind": "title1",
+   "maxW": 6510,
+   "text": "First run and your phone",
+   "w": 240,
+   "x": 0,
+   "y": 4700
+  },
+  "row6": {
+   "kind": "title1",
+   "maxW": 8000,
+   "text": "Library and settings choices",
+   "w": 240,
+   "x": 0,
+   "y": 5984
+  },
+  "row7": {
+   "kind": "title1",
+   "maxW": 1960,
+   "text": "Highlight actions, options",
+   "w": 240,
+   "x": 0,
+   "y": 7224
+  },
+  "row8": {
+   "kind": "title1",
+   "maxW": 2640,
+   "text": "Selection bar, options",
+   "w": 240,
+   "x": 0,
+   "y": 8504
+  },
+  "ai5": {
+   "kind": "title1",
+   "maxW": 5360,
+   "page": "ai",
+   "text": "Looking things up",
+   "w": 240,
+   "x": 0,
+   "y": 4700
+  },
+  "ai6": {
+   "kind": "title1",
+   "maxW": 1280,
+   "page": "ai",
+   "text": "Reading a note",
+   "w": 240,
+   "x": 0,
+   "y": 5940
+  },
+  "nav4": {
+   "kind": "title1",
+   "maxW": 6040,
+   "page": "nav",
+   "text": "Tried: progress sideways (B was chosen)",
+   "w": 240,
+   "x": 0,
+   "y": 3460
+  },
+  "ic1": {
+   "kind": "title1",
+   "maxW": 1280,
+   "page": "icons",
+   "text": "All the icons",
+   "w": 240,
+   "x": 0,
+   "y": -260
+  },
+  "ic2": {
+   "kind": "title1",
+   "maxW": 2640,
+   "page": "icons",
+   "text": "In the Library, on books with depth",
+   "w": 240,
+   "x": 0,
+   "y": 980
+  },
+  "ic3": {
+   "kind": "title1",
+   "maxW": 2640,
+   "page": "icons",
+   "text": "On Home",
+   "w": 240,
+   "x": 0,
+   "y": 2220
+  },
+  "nav5": {
+   "kind": "title1",
+   "maxW": 5360,
+   "page": "nav",
+   "text": "Tried: progress on the cover",
+   "w": 240,
+   "x": 0,
+   "y": 4700
+  },
+  "sel1": {
+   "kind": "title1",
+   "maxW": 1960,
+   "page": "select",
+   "text": "A. Drag the ends (chosen, built)",
+   "w": 240,
+   "x": 0,
+   "y": -260
+  },
+  "sel2": {
+   "kind": "title1",
+   "maxW": 1960,
+   "page": "select",
+   "text": "B. Tap a word",
+   "w": 240,
+   "x": 0,
+   "y": 980
+  },
+  "sel3": {
+   "kind": "title1",
+   "maxW": 1280,
+   "page": "select",
+   "text": "C. Step word by word",
+   "w": 240,
+   "x": 0,
+   "y": 2220
+  },
+  "sel4": {
+   "kind": "title1",
+   "maxW": 1960,
+   "page": "select",
+   "text": "D. Pick a size",
+   "w": 240,
+   "x": 0,
+   "y": 3460
+  },
+  "sel5": {
+   "kind": "title1",
+   "maxW": 1960,
+   "page": "select",
+   "text": "E. Drag, tap and sizes together",
+   "w": 240,
+   "x": 0,
+   "y": 4700
+  },
+  "selkey": {
+   "page": "select",
+   "text": "The dashed circle is your finger. It is not part of the screen.",
    "x": 2040,
    "y": 0,
-   "w": 600,
-   "h": 800,
-   "title": "Quick panel",
-   "is_interactive": true
+   "w": 300
   },
-  "Night.dc.html": {
-   "x": 2720,
-   "y": 0,
-   "w": 600,
-   "h": 800,
-   "title": "Home, Night theme",
-   "is_interactive": true
-  },
-  "Reader.dc.html": {
+  "cov1": {
+   "kind": "title1",
+   "maxW": 1960,
+   "page": "covers",
+   "text": "A. The rule",
+   "w": 240,
    "x": 0,
-   "y": 1240,
-   "w": 600,
-   "h": 800,
-   "title": "Reader",
-   "is_interactive": true
+   "y": -260
   },
-  "Type.dc.html": {
-   "x": 680,
-   "y": 1240,
-   "w": 600,
-   "h": 800,
-   "title": "Type",
-   "is_interactive": true
-  },
-  "Contents.dc.html": {
-   "x": 1360,
-   "y": 1240,
-   "w": 600,
-   "h": 800,
-   "title": "Contents",
-   "is_interactive": true
-  },
-  "Search.dc.html": {
-   "x": 2040,
-   "y": 1240,
-   "w": 600,
-   "h": 800,
-   "title": "Search",
-   "is_interactive": true
-  },
-  "Bookmarks.dc.html": {
-   "x": 2720,
-   "y": 1240,
-   "w": 600,
-   "h": 800,
-   "title": "Bookmarks",
-   "is_interactive": true
-  },
-  "Marked.dc.html": {
-   "x": 3400,
-   "y": 1240,
-   "w": 600,
-   "h": 800,
-   "title": "Page bookmarked",
-   "is_interactive": true
-  },
-  "Define.dc.html": {
-   "x": 4080,
-   "y": 1240,
-   "w": 600,
-   "h": 800,
-   "title": "Define",
-   "is_interactive": true
-  },
-  "Modern.dc.html": {
-   "x": 4760,
-   "y": 1240,
-   "w": 600,
-   "h": 800,
-   "title": "Page, Modern theme"
-  },
-  "Select.dc.html": {
+  "cov2": {
+   "kind": "title1",
+   "maxW": 1960,
+   "page": "covers",
+   "text": "B. Library, three sizes",
+   "w": 240,
    "x": 0,
-   "y": 2480,
-   "w": 600,
-   "h": 800,
-   "title": "Text selected",
-   "is_interactive": true
+   "y": 980
   },
-  "Explain.dc.html": {
-   "x": 680,
-   "y": 2480,
-   "w": 600,
-   "h": 800,
-   "title": "Explain",
-   "is_interactive": true
-  },
-  "Translate.dc.html": {
-   "x": 1360,
-   "y": 2480,
-   "w": 600,
-   "h": 800,
-   "title": "Translate",
-   "is_interactive": true
-  },
-  "Ask.dc.html": {
-   "x": 2040,
-   "y": 2480,
-   "w": 600,
-   "h": 800,
-   "title": "Ask",
-   "is_interactive": true
-  },
-  "Waiting.dc.html": {
-   "x": 2720,
-   "y": 2480,
-   "w": 600,
-   "h": 800,
-   "title": "Waiting",
-   "is_interactive": true
-  },
-  "ExplainLong.dc.html": {
-   "x": 3400,
-   "y": 2480,
-   "w": 600,
-   "h": 800,
-   "title": "Explain Long",
-   "is_interactive": true
-  },
-  "Highlighted.dc.html": {
-   "x": 4080,
-   "y": 2480,
-   "w": 600,
-   "h": 800,
-   "title": "Highlighted",
-   "is_interactive": true
-  },
-  "HighlightedA.dc.html": {"x": 0, "y": 7484, "w": 600, "h": 800, "title": "Highlighted, A: two buttons", "is_interactive": true},
-  "HighlightedB.dc.html": {"x": 680, "y": 7484, "w": 600, "h": 800, "title": "Highlighted, B: compact pill", "is_interactive": true},
-  "HighlightedC.dc.html": {"x": 1360, "y": 7484, "w": 600, "h": 800, "title": "Highlighted, C: ruled line", "is_interactive": true},
-  "SelectA.dc.html": {"x": 0, "y": 8764, "w": 600, "h": 800, "title": "Text selected, A: two groups", "is_interactive": true},
-  "SelectB.dc.html": {"x": 680, "y": 8764, "w": 600, "h": 800, "title": "Text selected, B: compact pill", "is_interactive": true},
-  "SelectC.dc.html": {"x": 1360, "y": 8764, "w": 600, "h": 800, "title": "Text selected, C: ruled line", "is_interactive": true},
-  "Note.dc.html": {
-   "x": 4760,
-   "y": 2480,
-   "w": 600,
-   "h": 800,
-   "title": "Note",
-   "is_interactive": true
-  },
-  "NoWifi.dc.html": {
-   "x": 5440,
-   "y": 2480,
-   "w": 600,
-   "h": 800,
-   "title": "No Wifi",
-   "is_interactive": true
-  },
-  "NoKey.dc.html": {
-   "x": 6120,
-   "y": 2480,
-   "w": 600,
-   "h": 800,
-   "title": "No Key",
-   "is_interactive": true
-  },
-  "BadKey.dc.html": {
-   "x": 6800,
-   "y": 2480,
-   "w": 600,
-   "h": 800,
-   "title": "Bad Key",
-   "is_interactive": true
-  },
-  "Lock.dc.html": {
+  "cov3": {
+   "kind": "title1",
+   "maxW": 1960,
+   "page": "covers",
+   "text": "C. Home",
+   "w": 240,
    "x": 0,
-   "y": 3720,
-   "w": 600,
-   "h": 800,
-   "title": "Candle, 60% left"
+   "y": 2220
   },
-  "LockLow.dc.html": {
-   "x": 680,
-   "y": 3720,
-   "w": 600,
-   "h": 800,
-   "title": "Candle, 3% left"
-  },
-  "LockCover.dc.html": {
-   "x": 1360,
-   "y": 3720,
-   "w": 600,
-   "h": 800,
-   "title": "Lock Cover"
-  },
-  "LockQuote.dc.html": {
-   "x": 2040,
-   "y": 3720,
-   "w": 600,
-   "h": 800,
-   "title": "Lock Quote"
-  },
-  "LockPlain.dc.html": {
-   "x": 2720,
-   "y": 3720,
-   "w": 600,
-   "h": 800,
-   "title": "Lock Plain"
-  },
-  "LockPicker.dc.html": {
-   "x": 3400,
-   "y": 3720,
-   "w": 600,
-   "h": 800,
-   "title": "Lockscreen choices",
-   "is_interactive": true
-  },
-  "SendPhoto.dc.html": {
-   "x": 4080,
-   "y": 3720,
-   "w": 600,
-   "h": 800,
-   "title": "Send Photo",
-   "is_interactive": true
-  },
-  "Welcome.dc.html": {
+  "one1": {
+   "kind": "title1",
+   "maxW": 5360,
+   "page": "one",
+   "text": "One candle, every picture",
+   "w": 240,
    "x": 0,
-   "y": 4960,
-   "w": 600,
-   "h": 800,
-   "title": "Welcome",
-   "is_interactive": true
+   "y": -260
   },
-  "Setup2.dc.html": {
-   "x": 680,
-   "y": 4960,
-   "w": 600,
-   "h": 800,
-   "title": "Setup2",
-   "is_interactive": true
-  },
-  "Setup3.dc.html": {
-   "x": 1360,
-   "y": 4960,
-   "w": 600,
-   "h": 800,
-   "title": "Setup3",
-   "is_interactive": true
-  },
-  "Empty.dc.html": {
-   "x": 2040,
-   "y": 4960,
-   "w": 600,
-   "h": 800,
-   "title": "Empty",
-   "is_interactive": true
-  },
-  "AddBooks.dc.html": {
-   "x": 2720,
-   "y": 4960,
-   "w": 600,
-   "h": 800,
-   "title": "Add Books",
-   "is_interactive": true
-  },
-  "AddBooksSetup.dc.html": {
-   "x": 3400,
-   "y": 4960,
-   "w": 600,
-   "h": 800,
-   "title": "Add Books Setup",
-   "is_interactive": true
-  },
-  "AddBooksSettings.dc.html": {
-   "x": 4080,
-   "y": 4960,
-   "w": 600,
-   "h": 800,
-   "title": "Add Books Settings",
-   "is_interactive": true
-  },
-  "Phone.dc.html": {
-   "x": 4760,
-   "y": 4960,
-   "w": 390,
-   "h": 844,
-   "title": "Phone"
-  },
-  "PhoneKey.dc.html": {
-   "x": 5230,
-   "y": 4960,
-   "w": 600,
-   "h": 800,
-   "title": "Phone Key",
-   "is_interactive": true
-  },
-  "PhoneKeyPage.dc.html": {
-   "x": 5910,
-   "y": 4960,
-   "w": 600,
-   "h": 800,
-   "title": "Phone Key Page",
-   "is_interactive": true
-  },
-  "LibrarySearch.dc.html": {
+  "one2": {
+   "kind": "title1",
+   "maxW": 3320,
+   "page": "one",
+   "text": "Lockscreen candle",
+   "w": 240,
    "x": 0,
-   "y": 6244,
-   "w": 600,
-   "h": 800,
-   "title": "Library Search",
-   "is_interactive": true
+   "y": 980
   },
-  "ShowBooks.dc.html": {
-   "x": 680,
-   "y": 6244,
-   "w": 600,
-   "h": 800,
-   "title": "Show Books",
-   "is_interactive": true
-  },
-  "SortBy.dc.html": {
-   "x": 1360,
-   "y": 6244,
-   "w": 600,
-   "h": 800,
-   "title": "Sort By",
-   "is_interactive": true
-  },
-  "AIService.dc.html": {
-   "x": 2040,
-   "y": 6244,
-   "w": 600,
-   "h": 800,
-   "title": "AIService",
-   "is_interactive": true
-  },
-  "AIKey.dc.html": {
-   "x": 2720,
-   "y": 6244,
-   "w": 600,
-   "h": 800,
-   "title": "AIKey",
-   "is_interactive": true
-  },
-  "TranslateInto.dc.html": {
-   "x": 3400,
-   "y": 6244,
-   "w": 600,
-   "h": 800,
-   "title": "Translate Into",
-   "is_interactive": true
-  },
-  "TranslatePick.dc.html": {
-   "x": 4080,
-   "y": 6244,
-   "w": 600,
-   "h": 800,
-   "title": "Translate Pick",
-   "is_interactive": true
-  },
-  "SleepAfter.dc.html": {
-   "x": 4760,
-   "y": 6244,
-   "w": 600,
-   "h": 800,
-   "title": "Sleep After",
-   "is_interactive": true
-  },
-  "Language.dc.html": {
-   "x": 5440,
-   "y": 6244,
-   "w": 600,
-   "h": 800,
-   "title": "Language",
-   "is_interactive": true
-  },
-  "Update.dc.html": {
-   "x": 6120,
-   "y": 6244,
-   "w": 600,
-   "h": 800,
-   "title": "Update",
-   "is_interactive": true
-  },
-  "Remove.dc.html": {
-   "x": 6800,
-   "y": 6244,
-   "w": 600,
-   "h": 800,
-   "title": "Remove",
-   "is_interactive": true
-  },
-  "FilterSheet.dc.html": {
-   "x": 7480,
-   "y": 6244,
-   "w": 600,
-   "h": 800,
-   "title": "Library filter",
-   "is_interactive": true
-  },
-  "RuledMain.dc.html": {
+  "one3": {
+   "kind": "title1",
+   "maxW": 3320,
+   "page": "one",
+   "text": "Icons",
+   "w": 240,
    "x": 0,
-   "y": 0,
-   "w": 600,
-   "h": 800,
-   "title": "Home",
-   "page": "ruled",
-   "is_interactive": true
+   "y": 2220
   },
-  "RuledLibrary.dc.html": {
-   "x": 680,
-   "y": 0,
-   "w": 600,
-   "h": 800,
-   "title": "Library",
-   "page": "ruled",
-   "is_interactive": true
-  },
-  "RuledLibraryEmpty.dc.html": {
-   "x": 1360,
-   "y": 0,
-   "w": 600,
-   "h": 800,
-   "title": "Library, no books",
-   "page": "ruled",
-   "is_interactive": true
-  },
-  "RuledSettings.dc.html": {
-   "x": 2040,
-   "y": 0,
-   "w": 600,
-   "h": 800,
-   "title": "Settings",
-   "page": "ruled",
-   "is_interactive": true
-  },
-  "RuledQuick.dc.html": {
-   "x": 2720,
-   "y": 0,
-   "w": 600,
-   "h": 800,
-   "title": "Quick panel",
-   "page": "ruled",
-   "is_interactive": true
-  },
-  "RuledReader.dc.html": {
+  "one4": {
+   "kind": "title1",
+   "maxW": 4000,
+   "page": "one",
+   "text": "Updates from GitHub",
+   "w": 240,
    "x": 0,
-   "y": 960,
-   "w": 600,
-   "h": 800,
-   "title": "Reader controls",
-   "page": "ruled",
-   "is_interactive": true
+   "y": 3460
   },
-  "RuledSelect.dc.html": {
-   "x": 680,
-   "y": 960,
-   "w": 600,
-   "h": 800,
-   "title": "Text selected",
-   "page": "ruled",
-   "is_interactive": true
-  },
-  "RuledExplain.dc.html": {
-   "x": 1360,
-   "y": 960,
-   "w": 600,
-   "h": 800,
-   "title": "Explain",
-   "page": "ruled",
-   "is_interactive": true
-  },
-  "RuledLock.dc.html": {
-   "x": 2040,
-   "y": 960,
-   "w": 600,
-   "h": 800,
-   "title": "Lockscreen",
-   "page": "ruled",
-   "is_interactive": true
-  },
-  "RuledPasscode.dc.html": {
-   "x": 2720,
-   "y": 960,
-   "w": 600,
-   "h": 800,
-   "title": "Passcode",
-   "page": "ruled",
-   "is_interactive": true
-  },
-  "BentoMain.dc.html": {
+  "one5": {
+   "kind": "title1",
+   "maxW": 600,
+   "page": "one",
+   "text": "App or whole system",
+   "w": 240,
    "x": 0,
-   "y": 0,
-   "w": 600,
-   "h": 800,
-   "title": "Home",
-   "page": "bento",
-   "is_interactive": true
-  },
-  "BentoLibrary.dc.html": {
-   "x": 680,
-   "y": 0,
-   "w": 600,
-   "h": 800,
-   "title": "Library",
-   "page": "bento",
-   "is_interactive": true
-  },
-  "BentoLibraryEmpty.dc.html": {
-   "x": 1360,
-   "y": 0,
-   "w": 600,
-   "h": 800,
-   "title": "Library, no books",
-   "page": "bento",
-   "is_interactive": true
-  },
-  "BentoSettings.dc.html": {
-   "x": 2040,
-   "y": 0,
-   "w": 600,
-   "h": 800,
-   "title": "Settings",
-   "page": "bento",
-   "is_interactive": true
-  },
-  "BentoQuick.dc.html": {
-   "x": 2720,
-   "y": 0,
-   "w": 600,
-   "h": 800,
-   "title": "Quick panel",
-   "page": "bento",
-   "is_interactive": true
-  },
-  "BentoReader.dc.html": {
-   "x": 0,
-   "y": 960,
-   "w": 600,
-   "h": 800,
-   "title": "Reader controls",
-   "page": "bento",
-   "is_interactive": true
-  },
-  "BentoSelect.dc.html": {
-   "x": 680,
-   "y": 960,
-   "w": 600,
-   "h": 800,
-   "title": "Text selected",
-   "page": "bento",
-   "is_interactive": true
-  },
-  "BentoExplain.dc.html": {
-   "x": 1360,
-   "y": 960,
-   "w": 600,
-   "h": 800,
-   "title": "Explain",
-   "page": "bento",
-   "is_interactive": true
-  },
-  "BentoLock.dc.html": {
-   "x": 2040,
-   "y": 960,
-   "w": 600,
-   "h": 800,
-   "title": "Lockscreen",
-   "page": "bento"
-  },
-  "BentoPasscode.dc.html": {
-   "x": 2720,
-   "y": 960,
-   "w": 600,
-   "h": 800,
-   "title": "Passcode",
-   "page": "bento",
-   "is_interactive": true
-  },
-  "RuledSkeleton.dc.html": {
-   "x": 3400,
-   "y": 0,
-   "w": 600,
-   "h": 800,
-   "title": "The skeleton (reference)",
-   "page": "ruled"
+   "y": 4700
   }
  },
  "order": [
@@ -661,6 +2173,7 @@
   "SelectA.dc.html",
   "SelectB.dc.html",
   "SelectC.dc.html",
+  "SelectD.dc.html",
   "Note.dc.html",
   "NoWifi.dc.html",
   "NoKey.dc.html",
@@ -685,8 +2198,8 @@
   "LibrarySearch.dc.html",
   "ShowBooks.dc.html",
   "SortBy.dc.html",
-  "AIService.dc.html",
-  "AIKey.dc.html",
+  "ChooseService.dc.html",
+  "AddKey.dc.html",
   "TranslateInto.dc.html",
   "TranslatePick.dc.html",
   "SleepAfter.dc.html",
@@ -714,53 +2227,169 @@
   "BentoSelect.dc.html",
   "BentoExplain.dc.html",
   "BentoLock.dc.html",
-  "BentoPasscode.dc.html"
+  "BentoPasscode.dc.html",
+  "AiWord.dc.html",
+  "AiWordExplain.dc.html",
+  "AiWordTranslate.dc.html",
+  "AiSelect.dc.html",
+  "AiSelectOff.dc.html",
+  "AiAsking.dc.html",
+  "AiExplain.dc.html",
+  "AiExplainLong.dc.html",
+  "AiTranslate.dc.html",
+  "AiAsk.dc.html",
+  "AiAnswer.dc.html",
+  "AiNoWifi.dc.html",
+  "AiNoKey.dc.html",
+  "AiBadKey.dc.html",
+  "AiFailed.dc.html",
+  "AiMain.dc.html",
+  "AiTheme.dc.html",
+  "AiPower.dc.html",
+  "AiSettings.dc.html",
+  "AiOff.dc.html",
+  "AiService.dc.html",
+  "AiKey.dc.html",
+  "AiTranslateInto.dc.html",
+  "BarHomeA.dc.html",
+  "BarHomeB.dc.html",
+  "BarHomeC.dc.html",
+  "BarHomeD.dc.html",
+  "BarHomeE.dc.html",
+  "BarLibraryA.dc.html",
+  "BarLibraryB.dc.html",
+  "BarLibraryC.dc.html",
+  "BarLibraryD.dc.html",
+  "BarLibraryE.dc.html",
+  "BarPanel.dc.html",
+  "BarStates.dc.html",
+  "BarProgress.dc.html",
+  "TabHome.dc.html",
+  "TabLibrary.dc.html",
+  "TabSearch.dc.html",
+  "AiSearchingBook.dc.html",
+  "AiFromBook.dc.html",
+  "AiPlaces.dc.html",
+  "AiSearchingWeb.dc.html",
+  "AiFromWeb.dc.html",
+  "AiSources.dc.html",
+  "AiSource.dc.html",
+  "AiWebSearch.dc.html",
+  "AiNote.dc.html",
+  "AiNoteLong.dc.html",
+  "BarNew.dc.html",
+  "TabHomeColumns.dc.html",
+  "TabHomeBadge.dc.html",
+  "TabLibraryBadge.dc.html",
+  "BarIdeas.dc.html",
+  "IdeaRibbon.dc.html",
+  "IdeaMoon.dc.html",
+  "IdeaBand.dc.html",
+  "LineIdeas.dc.html",
+  "LineFootLibrary.dc.html",
+  "LineRuleLibrary.dc.html",
+  "LineStepsLibrary.dc.html",
+  "LineMoonLibrary.dc.html",
+  "LineFootHome.dc.html",
+  "LineRuleHome.dc.html",
+  "LineStepsHome.dc.html",
+  "LineMoonHome.dc.html",
+  "IconAll.dc.html",
+  "IconNew.dc.html",
+  "IconMoonLibrary.dc.html",
+  "IconCircleLibrary.dc.html",
+  "IconRingLibrary.dc.html",
+  "IconCandleLibrary.dc.html",
+  "IconMoonHome.dc.html",
+  "IconCircleHome.dc.html",
+  "IconRingHome.dc.html",
+  "IconCandleHome.dc.html",
+  "TabHomeStacked.dc.html",
+  "SelDrag1.dc.html",
+  "SelDrag2.dc.html",
+  "SelDrag3.dc.html",
+  "SelTap1.dc.html",
+  "SelTap2.dc.html",
+  "SelTap3.dc.html",
+  "SelStep1.dc.html",
+  "SelStep2.dc.html",
+  "SelSize1.dc.html",
+  "SelSize2.dc.html",
+  "SelSize3.dc.html",
+  "SelAll1.dc.html",
+  "SelAll2.dc.html",
+  "SelAll3.dc.html",
+  "CoverRule.dc.html",
+  "CoverBefore.dc.html",
+  "CoverLarge.dc.html",
+  "CoverMedium.dc.html",
+  "CoverSmall.dc.html",
+  "CoverHome.dc.html",
+  "CoverHomeTall.dc.html",
+  "CoverHomeSquare.dc.html",
+  "OneLockA.dc.html",
+  "OneLockB.dc.html",
+  "OneLockC.dc.html",
+  "OneBurn.dc.html",
+  "OneLockLast.dc.html",
+  "OneIconsOld.dc.html",
+  "OneIconsNew.dc.html",
+  "OneHome.dc.html",
+  "OneLibrary.dc.html",
+  "OnePanel.dc.html",
+  "OneSettings.dc.html",
+  "OneUpdates.dc.html",
+  "OneFound.dc.html",
+  "OneDownload.dc.html",
+  "OneReady.dc.html",
+  "OneNews.dc.html",
+  "OneStart.dc.html",
+  "OnePictures.dc.html",
+  "OneTap.dc.html",
+  "OneOpening.dc.html",
+  "OneAmazon.dc.html",
+  "OneEmpty.dc.html",
+  "OneStyles.dc.html",
+  "OneQuote.dc.html",
+  "OneAmazonLibrary.dc.html"
  ],
- "notes": {
-  "row1": {
-   "x": 0,
-   "y": -260,
-   "text": "Every day",
-   "kind": "title1",
-   "maxW": 3320
+ "pages": [
+  {
+   "id": "printed",
+   "name": "Printed page"
   },
-  "row2": {
-   "x": 0,
-   "y": 980,
-   "text": "Reading",
-   "kind": "title1",
-   "maxW": 5360
+  {
+   "id": "one",
+   "name": "1.0"
   },
-  "row3": {
-   "x": 0,
-   "y": 2220,
-   "text": "Ask about what you read",
-   "kind": "title1",
-   "maxW": 7400
+  {
+   "id": "ruled",
+   "name": "Ruled grid"
   },
-  "row4": {
-   "x": 0,
-   "y": 3460,
-   "text": "Lockscreen",
-   "kind": "title1",
-   "maxW": 4680
+  {
+   "id": "bento",
+   "name": "Bento"
   },
-  "row5": {
-   "x": 0,
-   "y": 4700,
-   "text": "First run and your phone",
-   "kind": "title1",
-   "maxW": 6510
+  {
+   "id": "ai",
+   "name": "Words and AI"
   },
-  "row7": {"x": 0, "y": 7224, "text": "Highlight actions, options", "kind": "title1", "maxW": 1960},
-  "row8": {"x": 0, "y": 8504, "text": "Selection bar, options", "kind": "title1", "maxW": 1960},
-  "row6": {
-   "x": 0,
-   "y": 5984,
-   "text": "Library and settings choices",
-   "kind": "title1",
-   "maxW": 8080
+  {
+   "id": "nav",
+   "name": "Bottom tabs"
+  },
+  {
+   "id": "icons",
+   "name": "Progress icons"
+  },
+  {
+   "id": "select",
+   "name": "Text selection"
+  },
+  {
+   "id": "covers",
+   "name": "Cover shapes"
   }
- },
- "designSystems": []
+ ],
+ "title": "KandleOS"
 }

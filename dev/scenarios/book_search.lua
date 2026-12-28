@@ -1,4 +1,4 @@
--- books: moby fieldnotes
+-- books: dune fieldnotes
 -- kandle/book_search over books made here (numbered words in English, Mongolian, a PDF): nothing beyond the
 -- screen on any page, one page, two side by side and scrolled; substrings and case; chapters; go and back;
 -- the same in a child process; the time over the largest book. Run with --timeout 480.
@@ -401,10 +401,10 @@ return {
         -- Rows as the sheet of places shows them.
         go(document:getPageCount())
         local rows = { hand.places[3], read("цагаан үүл").places[2] }
-        enter("moby.epub")
+        enter("dune.epub")
         document = reader.document
         reader:handleEvent(Event:new("GotoPercent", 40)); h.idle()
-        for _, p in ipairs(read("Queequeg").places) do rows[#rows + 1] = p end
+        for _, p in ipairs(read("Stilgar").places) do rows[#rows + 1] = p end
         local Canvas = require("kandle/ui/canvas")
         local passage_row = require("kandle/ui/passage_row")
         local scale = require("kandle/units").scale()
@@ -424,29 +424,38 @@ return {
         -- A word divided at the foot of a scrolled screen: its other half is not there to see.
         reader:handleEvent(Event:new("SetViewMode", "scroll")); h.idle()
         reader:handleEvent(Event:new("GotoPercent", 40)); h.idle()
-        local last = read("inscrutable Ahab").places
+        -- "whis-per", with its first half on the screen's last line.
+        local halves
+        for _, hit in ipairs(document:findAllText("whisper", true, 0, 500, false, 0x00FF)) do
+            local boxes = document:getScreenBoxesFromPositions(hit.start, hit["end"], true)
+            if boxes and #boxes == 2 and boxes[1].y > 0 and boxes[2].y < Screen:getHeight() then halves = boxes; break end
+        end
+        h.assert(halves, "no divided word on this screen")
+        reader.rolling:_gotoPos(document:getCurrentPos() - (Screen:getHeight() - halves[1].y - halves[1].h)); h.idle()
+        h.shot("4-scroll-foot")
+        local last = read("first in a").places
         h.assert(#last > 0, "the foot of the screen is not found")
         h.log("foot of the scrolled screen ends:", last[#last].after:sub(-40))
-        h.shot("4-scroll-foot")
+        h.assert(not last[#last].after:find("whisper", 1, true), "half a word that is not on the screen")
         reader:handleEvent(Event:new("SetViewMode", "page")); h.idle()
 
         -- The list of contents is links, and names chapters to come: not a place when there are others.
         go(document:getPageCount())
         local listed = 0
-        for _, hit in ipairs(document._document:findAllText("Queequeg", true, false, 5000, true, 0, 0x00FF)) do
+        for _, hit in ipairs(document._document:findAllText("Stilgar", true, false, 5000, true, 0, 0x00FF)) do
             if hit.start:find("/a[%[/]") then listed = listed + 1 end
         end
-        local queequeg = read("Queequeg")
-        h.log("Queequeg in links", listed, "first place on page", queequeg.places[1].page)
+        local stilgar = read("Stilgar")
+        h.log("Stilgar in links", listed, "first place on page", stilgar.places[1].page)
         h.assert(listed > 0, "no contents page to test with")
-        for _, p in ipairs(queequeg.places) do h.assert(not p.start:find("/a[%[/]"), "the contents page is a place") end
+        for _, p in ipairs(stilgar.places) do h.assert(not p.start:find("/a[%[/]"), "the contents page is a place") end
 
         -- Time over the largest book, from its end.
         go(document:getPageCount())
-        for _, q in ipairs({ "Queequeg", "whale", "Moby Dick", "the", "th" }) do
+        for _, q in ipairs({ "Stilgar", "sand", "Dune", "the", "th" }) do
             local at = time.now()
             local r = read(q)
-            h.log("moby end", q, "total", r.total, "places", #r.places, ("%.2fs"):format(time.to_s(time.now() - at)))
+            h.log("dune end", q, "total", r.total, "places", #r.places, ("%.2fs"):format(time.to_s(time.now() - at)))
         end
 
         -- A PDF.

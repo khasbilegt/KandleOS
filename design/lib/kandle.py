@@ -4,8 +4,10 @@ Pure functions that return HTML/SVG strings. Nothing runs on import.
 Extend without editing: add to ICONS / COVERS / THEMES, or call register_icon /
 register_cover. SYSTEM.md holds the rules; this file holds the numbers.
 """
-import math, random
+import math, os, random, sys
 from html import escape
+sys.path.append(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'v1'))
+import art as drawn, pictures
 
 # ---------------------------------------------------------------- tokens
 W, H = 600, 800
@@ -37,24 +39,23 @@ THEMES = {   # key: name, page face, weight, size, line height, tile 'Aa' size, 
     'night':  dict(name='Night',  face=SERIF, weight=500, size=21, lh=32, aa=34, fg=PAPER, bg=INK),
 }
 
-SAMPLE = dict(title='Moby-Dick', author='Herman Melville', chapter='Chapter 58, Brit',
+SAMPLE = dict(title='Dune', author='Frank Herbert', chapter='Chapter 58, Shade',
               page=250, pages=625, left=0.60, left_text='60% left', hours='about 7 hours',
               chapter_time='2 min left in chapter', found='If found, please write to reader@example.com')
 
-# Sample page. Moby-Dick, Project Gutenberg ebook 2701, chapter 58, copied exactly.
-TIGRESS = ('No mercy, no power but its own controls it. Panting and snorting like a mad battle steed that has lost '
-           'its rider, the masterless ocean overruns the globe.')
-SUBTLE = ('Consider the subtleness of the sea; how its most dreaded creatures glide under water, unapparent for the '
-          'most part, and treacherously hidden beneath the loveliest tints of azure. Consider also the devilish '
-          'brilliance and beauty of many of its most remorseless tribes, as the dainty embellished shape of many '
-          'species of sharks. Consider, once more, the universal cannibalism of the sea; all whose creatures prey '
-          'upon each other, carrying on eternal war since the world began.')
-ALL_A = ('Consider all this; and then turn to this green, gentle, and most docile earth; consider them both, the sea '
-         'and the land; and do you not find a strange analogy to something in yourself? ')
-PICKED = ('For as this appalling ocean surrounds the verdant land, so in the soul of man there lies one insular '
-          'Tahiti, full of peace and joy, but encompassed by all the horrors of the half known life.')
-ALL_B = ' God keep thee! Push not off from that isle, thou canst never return!'
-PAGE = [TIGRESS, SUBTLE, ALL_A + PICKED + ALL_B]
+# The sample page. Only titles and authors are real: every word on the pages is written for KandleOS, none is from the books.
+RIDGES = ('No map of it stays true for long. The wind walks the ridges at night and sets them down somewhere else, and by '
+          'morning even the tall ones have moved. Only the rocks stay.')
+QUIET = ('Consider how patient the sand is; how it keeps its true shape out of sight, and shows the eye only a soft and golden '
+         'country where nothing seems to wait. Consider also how still it lies at noon, when the heat stands over the rocks '
+         'like a held breath, and the smallest of its creatures rests in the shadow of a stone. Consider, once more, that '
+         'nothing here is wasted; every drop is counted, carried a long way, and given back before the day is done.')
+ALL_A = ('Consider all this; and then think of the cool rooms cut deep into the cliff; consider them both, the heat and the '
+         'shade; and do you not find something there that you know already? ')
+PICKED = ('For as this restless desert surrounds the sheltered cliff, so in every traveler there lies one hidden sietch, '
+          'full of water and quiet voices, but encircled by all the weather of a life half understood.')
+ALL_B = ' Keep the way to it! The wind will not leave you a second set of footprints.'
+PAGE = [RIDGES, QUIET, ALL_A + PICKED + ALL_B]
 SEL_LINE = 16   # page line on which PICKED starts; check against a render after any type change
 
 # ---------------------------------------------------------------- primitives
@@ -101,40 +102,16 @@ def stroke(d, w=2, color=INK, extra=''):
     return (f'<path d="{d}" fill="none" stroke="{color}" stroke-width="{w}" '
             f'stroke-linecap="round" stroke-linejoin="round" {extra}/>')
 
-# ---------------------------------------------------------------- icons (28 grid, 2.4 stroke)
-ICONS = {
-    'back':      lambda c: stroke('M17 5L8 14l9 9', 2.6, c),
-    'open':      lambda c: stroke('M11 5l9 9-9 9', 2.6, c),
-    'choose':    lambda c: stroke('M6 10l8 8 8-8', 2.6, c),
-    'search':    lambda c: f'<circle cx="12" cy="12" r="7.5" fill="none" stroke="{c}" stroke-width="2.4"/>' + stroke('M18 18l6 6', 2.8, c),
-    'mark':      lambda c: stroke('M7 4h14v20l-7-5.5L7 24Z', 2.4, c),
-    'marks':     lambda c: stroke('M5 8h12v17l-6-4.5L5 25Z', 2.2, c) + stroke('M11 3h12v17l-2-1.500', 2.2, c),
-    'contents':  lambda c: stroke('M10 7h14M10 14h14M10 21h14', 2.4, c) + stroke('M4 7h.1M4 14h.1M4 21h.1', 3.4, c),
-    'type':      lambda c: stroke('M2 23L9 5l7 18M4.500 17h9', 2.4, c) + stroke('M25 14v9M25 17c-2-4-8-3-8 2s6 6 8 2', 2.2, c),
-    'add':       lambda c: stroke('M14 6v16M6 14h16', 2.6, c),
-    'explain':   lambda c: stroke('M15 3c0 5 7 9 7 15a8 8 0 01-16 0c0-6 7-9 9-15Z', 2.2, c) + stroke('M14 16c-1 2.500-2.500 3.500-2.500 5.500a2.500 2.500 0 005 0c0-2-1.500-3-2.500-5.500Z', 2, c),
-    'marked':    lambda c: path('M6 3h16v23l-8-6-8 6Z', c),
-    'globe':     lambda c: f'<circle cx="14" cy="14" r="10.500" fill="none" stroke="{c}" stroke-width="2.2"/>' + stroke('M3.500 14h21M14 3.500c-7 6-7 15 0 21M14 3.500c7 6 7 15 0 21', 2, c),
-    'close':   lambda c: stroke('M7 7l14 14M21 7L7 21', 2.6, c),
-    'shift':   lambda c: stroke('M14 4L4 15h5v8h10v-8h5Z', 2.2, c),
-    'delete':  lambda c: stroke('M9 6h17v16H9L2 14ZM13.500 10.500l7 7M20.500 10.500l-7 7', 2.2, c),
-    'check':     lambda c: stroke('M5 15l6 6 12-14', 2.8, c),
-    'translate': lambda c: stroke('M3 6h13M9.500 3v3M14 6c-1 6-5 10-10 12M6 9c2 4 5 7 9 9', 2.2, c) + stroke('M14 25l5.500-13 5.500 13M16 21h7', 2.2, c),
-    'ask':       lambda c: stroke('M4 5h20v14H13l-6 5v-5H4Z', 2.2, c) + stroke('M11.500 10c0-3 5-3 5 0 0 2-2.500 1.800-2.500 3.500M14 16.200h.1', 2, c),
-    'highlight': lambda c: stroke('M9 17L19 4l6 5-10 12-7 1Z', 2.2, c) + path('M3 25h22v2.500H3Z', c),
-    'note':      lambda c: stroke('M6 3h16v22H6ZM10 9h8M10 14h8M10 19h4', 2.2, c),
-}
-
-ICONS['filter'] = lambda c: (stroke('M4 8h11M21 8h3M4 20h3M13 20h11', 2.4, c)
-    + f'<circle cx="18" cy="8" r="3" fill="none" stroke="{c}" stroke-width="2.4"/>'
-    + f'<circle cx="10" cy="20" r="3" fill="none" stroke="{c}" stroke-width="2.4"/>')
+# ---------------------------------------------------------------- icons (28 grid, drawn in design/v1/art.py)
+ICONS = {name: (lambda c, body=body: body.replace('#000', c)) for name, body in drawn.ICONS.items()}
 
 # Drawn newer on the design canvas than by these scripts: the scripts leave them alone.
 CANVAS_WINS = {'Highlighted', 'Library', 'LockPicker', 'Main', 'NoWifi', 'Settings'}
 
 def register_icon(name, draw):
-    """draw(colour) -> svg markup on a 28x28 grid."""
-    ICONS[name] = draw
+    """draw(colour) -> svg markup on a 28x28 grid. An icon of the final set keeps its final drawing."""
+    if name not in drawn.ICONS:
+        ICONS[name] = draw
 
 def icon(name, size=24, color=INK):
     return svg(size, size, ICONS[name](color), '0 0 28 28')
@@ -190,11 +167,7 @@ def choice_bar(cells, on, w, h, label=''):
     return (f'<div role="group"{f" aria-label={chr(34)}{label}{chr(34)}" if label else ""} style="display:flex;flex:none;'
             f'width:{w}px;height:{h}px;box-sizing:border-box;border:1.5px solid {INK};border-radius:6px">{out}</div>')
 
-def resume_key():
-    """One tap back to the page, at the right of every head outside the reader. Home has Continue reading."""
-    return box(456, 11, 96, 48, key('Resume', 96, 48, 'Reader.dc.html'))
-
-def tabs(active, resume=True):
+def tabs(active):
     """Running head: Home, Library, Settings. The only places that are tabs."""
     out = ''
     for name, href, w in (('Home', 'Main.dc.html', 64), ('Library', 'Library.dc.html', 80), ('Settings', 'Settings.dc.html', 92)):
@@ -204,16 +177,15 @@ def tabs(active, resume=True):
                 f'text-decoration:none;color:{INK if on else SOFT};font-family:{SERIF};font-size:22px;'
                 f'font-weight:{500 if on else 400};font-style:{"italic" if on else "normal"};'
                 f'border-bottom:3px solid {INK if on else PAPER}">{name}</a>')
-    return (box(M, 11, 316, 60, out, 'display:flex;gap:28px', 'nav') + rule(M, TAB_H - 1, CW)
-            + (resume_key() if resume and active != 'Home' else ''))
+    return (box(M, 11, 316, 60, out, 'display:flex;gap:28px', 'nav') + rule(M, TAB_H - 1, CW))
 
-def screen_head(title, back='Back', href='Reader.dc.html', resume=False):
+def screen_head(title, back='Back', href='Reader.dc.html'):
     """The one head below the tabs: Back key named for where it goes, centred title, hairline at y 71."""
     side = f'display:flex;justify-content:flex-end;width:{HEAD_KEY}px;flex:none'
     bar = row([key(back, HEAD_KEY, href=href, lead='back'),
                f'<div style="flex:1;min-width:0;font-family:{SERIF};font-style:italic;font-weight:500;font-size:22px;'
                f'line-height:48px;text-align:center;{ELLIPSIS}">{title}</div>',
-               f'<div style="{side}">{key("Resume", 96, 48, "Reader.dc.html") if resume else ""}</div>'],
+               f'<div style="{side}"></div>'],
               12, f'width:{CW}px')
     return box(M, 11, CW, 48, bar) + rule(M, TAB_H - 1, CW)
 
@@ -244,20 +216,15 @@ def paragraphs(paras, indent_first=False):
         out += f'<p style="margin:0;text-indent:{ind}">{p}</p>'
     return out
 
-HYPHENS = ('embel-lished', 'mas-terless', 'sub-tleness', 'unap-parent', 'treach-erously', 'love-liest', 'devil-ish',
-           'bril-liance', 'remorse-less', 'uni-versal', 'crea-tures', 'some-thing',
-           'appall-ing', 'ver-dant', 'encom-passed', 'hor-rors', 'snort-ing', 'con-trols', 'con-sider', 'Con-sider',
-           'spe-cies', 'over-runs', 'dreaded', 'carry-ing', 'eter-nal')
+HYPHENS = ('some-where', 'morn-ing', 'pa-tient', 'coun-try', 'noth-ing', 'smal-lest', 'crea-tures', 'shad-ow', 'count-ed',
+           'car-ried', 'some-thing', 'al-ready', 'rest-less', 'des-ert', 'sur-rounds', 'shel-tered', 'trav-eler', 'hid-den',
+           'voic-es', 'en-circled', 'weath-er', 'under-stood', 'foot-prints', 'con-sider', 'Con-sider')
 
 def hyphenate(s):
-    """Soft hyphens for the renderer. The sample constants stay exact Gutenberg text."""
+    """Soft hyphens for the renderer."""
     for w in HYPHENS:
-        if '-' in w and ' ' not in w:
-            plain = w.replace('-', '')
-            s = s.replace(plain, w.replace('-', '\u00ad'))
-    # keeps the line count, so the sample selection still starts on SEL_LINE
-    s = s.replace('cannibalism', '<span style="white-space:nowrap">cannibalism</span>')
-    return s.replace('the globe.', 'the\u00a0globe.')          # no one-word last line
+        s = s.replace(w.replace('-', ''), w.replace('-', '\u00ad'))
+    return s
 
 def page_text(paras, lines=22):
     st = (f'font-family:{SERIF};font-size:{PAGE_SIZE}px;line-height:{PAGE_LH}px;text-align:justify;'
@@ -378,8 +345,8 @@ def sheet_head(heading, right='', face_italic=True):
                                   16, 'justify-content:space-between;align-items:center'))
 
 def sheet_ends(edge, left, right):
-    """Two 244x56 keys at edge-72."""
-    return box(M, edge - 72, CW, 56, row([left, right], 16))
+    """Two 244x56 keys at edge-84."""
+    return box(M, edge - 84, CW, 56, row([left, right], 16))
 
 SHEET_EDGE = line_y(SEL_LINE - 1)          # 492 visible: the sheet over the sample selection
 
@@ -392,7 +359,7 @@ def ai_sheet(heading, answer, followups, edge, service='Claude', pages=None, clo
     if head_key is None:
         head_key = key('Ask your own', 154, lead='ask', href='Ask.dc.html')
     asks_h = 51 * len(followups) + (1 if followups else 0)
-    body_h = edge - 76 - 72 - asks_h - 12
+    body_h = edge - 76 - 84 - asks_h - 12
     body = f'<div style="font-family:{SERIF};font-size:19px;line-height:28px;font-variant-numeric:lining-nums">{paragraphs(answer)}</div>'
     note = text(f'{service}. Uses nothing past this page.', 15, SANS, color=SOFT, lh=20)
     foot = row([note] + ([pager(*pages, w=220)] if pages else []), 16,
@@ -402,7 +369,7 @@ def ai_sheet(heading, answer, followups, edge, service='Claude', pages=None, clo
                       key('Close', 244, 56, close, True, size=19))
     return top_sheet(sheet_head(heading, head_key)
                      + box(M, 76, CW, body_h, column([body, foot], 12), 'overflow:hidden')
-                     + (box(M, edge - 72 - 12 - asks_h, CW, asks_h, asks) if followups else '')
+                     + (box(M, edge - 84 - 12 - asks_h, CW, asks_h, asks) if followups else '')
                      + ends, edge)
 
 def lock_words(fraction=SAMPLE['left'], title=SAMPLE['title'], author=SAMPLE['author']):
@@ -430,13 +397,13 @@ def text_field(value, label, w=CW, lead=None, caret=None):
 
 def sample_page(sel=None):
     """The shared sample page, optionally with one run selected."""
-    paras = [TIGRESS, SUBTLE, ALL_A + PICKED + ALL_B]
+    paras = [RIDGES, QUIET, ALL_A + PICKED + ALL_B]
     if sel:
         assert paras[2].count(sel) == 1
         paras[2] = paras[2].replace(sel, selection(sel))
     return page_text(paras) + page_foot()
 
-def hit(chapter, pg, before, after, h=132, word='brit', href='Reader.dc.html'):
+def hit(chapter, pg, before, after, h=132, word='shade', href='Reader.dc.html'):
     head = row([f'<span style="font-style:italic;{ELLIPSIS}">{chapter}</span>', f'<span style="font-family:{SANS};white-space:nowrap">Page {pg}</span>'],
                16, f'justify-content:space-between;font-family:{SERIF};font-size:17px;line-height:22px')
     snip = (f'<span style="display:block;font-family:{SERIF};font-size:19px;line-height:28px;{clamp(2)}">{before}'
@@ -499,98 +466,15 @@ def flame(cx, base, h, color=PAPER, core=INK):
                   f'C{cx-w*.22:.1f} {t+h*.62:.1f} {cx:.1f} {t+h*.55:.1f} {cx+h*.01:.1f} {t+h*.36:.1f}Z', core)
     return s
 
-# ---------------------------------------------------------------- the candle print
+# ---------------------------------------------------------------- the candle (drawn in design/v1/art.py)
 def candle(fraction, w=552, h=576):
-    """THE lockscreen: a black linocut field, a candle as tall as what is left.
+    """THE lockscreen's candle, as tall as what is left. fraction = share of the book left, 0..1."""
+    return svg(w, h, drawn.candle_disc(fraction), '0 0 552 576')
 
-    fraction = share of the book left, 0..1. Designed on 552x576 and fitted to w x h.
-    Rays follow the flame, drips and cuts shorten with the wax, seeded so it never jitters.
-    """
-    f = min(1.0, max(0.0, fraction))
-    r = random.Random(7)
-    VW, VH = 552, 576
-    cx, base, full = 290, 466, 250
-    wax = max(14, round(full * f))
-    top = base - wax
-    fh = 112
-    fx, fy = cx + 2, top - 14 - fh * .46           # rays centre on the flame
-    s = path(f'M0 3Q150 -1 310 2T{VW} 0Q{VW-3} 260 {VW} {VH-2}Q400 {VH+1} 260 {VH-1}T1 {VH}Q-1 340 0 3Z')
-    scale_x = 62
-    for r0, r1, n, wd in ((78, 124, 26, 10), (140, 192, 40, 8), (208, 254, 52, 5.5), (270, 308, 62, 3.5)):
-        for i in range(n):
-            a = 2*math.pi*(i + r.uniform(-.18, .18))/n
-            a0 = r0 + r.uniform(-5, 8); a1 = r1 + r.uniform(-16, 12)
-            # rays that would leave the field are cut short at its edge, never dropped
-            sn, cs = math.sin(a), math.cos(a)*1.04
-            if abs(sn) > 1e-6:
-                a1 = min(a1, ((VW-22 - fx) if sn > 0 else (fx - 22)) / abs(sn))
-            if cs > 1e-6:
-                a1 = min(a1, (fy - 22) / cs)
-            if a1 - a0 < 14:
-                continue
-            p = [(fx + q*math.sin(a), fy - q*math.cos(a)*1.04) for q in (a0, (a0+a1)/2, a1)]
-            if any(x < 21 or x > VW-21 or y < 21 or y > base-4
-                   or (cx-84 < x < cx+84 and y > top-22)               # the candle
-                   or (x < scale_x+44 and y > base-full-16)            # the height scale
-                   or (cx+84 <= x < cx+190 and y > base-34)            # the dish handle
-                   or (cx-136 < x < cx+136 and y > base-18)            # the dish
-                   for x, y in p):
-                continue
-            s += gouge(*p[0], *p[2], min(wd, (a1 - a0) / 3))
-    # table
-    for y, n, wd in ((base+50, 8, 7), (base+69, 7, 6), (base+89, 6, 4.5)):
-        for i in range(n):
-            x = 36 + i*(480/n) + r.uniform(-8, 8); ln = 480/n*r.uniform(.55, .85)
-            s += gouge(x, y + r.uniform(-2, 2), x+ln, y + r.uniform(-3, 1), wd)
-    # height scale: starts where the candle started, a pointer marks the wax top
-    s += stroke(f'M{scale_x} {base-full}V{base}', 3, PAPER)
-    for i in range(5):
-        y = base - i*full/4; ln = 24 if i in (0, 4) else 13
-        s += stroke(f'M{scale_x} {y:.1f}h{ln}', 3, PAPER)
-    s += path(f'M{scale_x-30} {top-11}L{scale_x-7} {top}L{scale_x-30} {top+11}Z', PAPER)
-    # dish and handle
-    dy = base - 548; dx = cx - 300
-    s += f'<g transform="translate({dx} {dy})">'
-    s += stroke('M398 556c34-30 70-20 66 4-3 18-28 24-52 16', 13, PAPER)
-    s += f'<ellipse cx="300" cy="560" rx="122" ry="27" fill="{PAPER}" stroke="{INK}" stroke-width="5"/>'
-    s += f'<ellipse cx="300" cy="553" rx="92" ry="14" fill="none" stroke="{INK}" stroke-width="4"/>'
-    for i in range(17):
-        x = 200 + i*12.5
-        s += gouge(x, 574 + 6*math.sin(i/16*math.pi), x+5, 585 + 4*math.sin(i/16*math.pi), 5, INK)
-    s += '</g>'
-    # spent wax pools as the candle burns down
-    if f < .35:
-        k = (.35 - f) / .35
-        s += path(f'M{cx-62-18*k:.0f} {base+3}q8 {-12*k-3:.0f} 30 {-6*k:.0f}h{64+36*k:.0f}q22 {-6*k:.0f} {30+18*k:.0f} {6*k+1:.0f}'
-                  f'q-10 12 -38 10q-24 9 -52 3q-34 6 -{52+18*k:.0f} -{6}Z', PAPER, f'stroke="{INK}" stroke-width="3"')
-    # wax body
-    L, R = cx-62, cx+62
-    s += path(f'M{L} {top}C{L+2} {top-9} {cx-30} {top-11} {cx} {top-10}C{cx+35} {top-11} {R} {top-8} {R} {top+2}'
-              f'L{R-2} {base}Q{cx} {base+22} {L+2} {base}Z', PAPER, f'stroke="{INK}" stroke-width="5"')
-    lip = min(13, wax * .4)
-    s += stroke(f'M{L+3} {top+2}C{cx-38} {top+2+lip:.0f} {cx+38} {top+2+lip:.0f} {R-3} {top+2}', 4)
-    # drips: a share of the wax, never a short loop. One below 0.3, none below 0.18.
-    def drip(x, dw, d, y0):
-        r_ = dw / 2
-        return path(f'M{x-3:.1f} {y0:.1f}C{x+1:.1f} {y0+6:.1f} {x:.1f} {y0+10:.1f} {x:.1f} {y0+16:.1f}'
-                    f'V{top+d-r_:.1f}C{x:.1f} {top+d+r_*.35:.1f} {x+dw:.1f} {top+d+r_*.35:.1f} {x+dw:.1f} {top+d-r_:.1f}'
-                    f'V{y0+14:.1f}C{x+dw:.1f} {y0+8:.1f} {x+dw+2:.1f} {y0+4:.1f} {x+dw+7:.1f} {y0+3:.1f}Z',
-                    PAPER, f'stroke="{INK}" stroke-width="4"')
-    if f >= .18:
-        d1 = min(84, .45 * wax)
-        s += drip(L + 7, min(19, d1 / 2.2), d1, top + 3)
-    if f >= .3:
-        d2 = min(54, .28 * wax)
-        s += drip(cx + 24, min(13, d2 / 2.4), d2, top + 7)
-    # shade cuts on the body
-    for off, gx, wd in ((18, 52, 11), (44, 40, 7), (80, 29, 4.5), (116, 19, 2.8)):
-        if top + off < base - 24:
-            s += gouge(cx+gx, base-2, cx+gx-1, top+off, wd, INK, 2)
-    if wax > 90:
-        s += gouge(cx-47, base-2, cx-48, max(base-80, top+96), 3.5, INK)
-    s += flame(fx, top-14, fh, PAPER, INK)
-    s += stroke(f'M{cx} {top+3}c0-12-1-20 4-30', 7, INK) + stroke(f'M{cx} {top+3}c0-6 0-10 1-14', 5, PAPER)
-    return svg(w, h, s, f'0 0 {VW} {VH}')
+def picture(name, w):
+    """One of design/v1/pictures.py, w wide."""
+    vw, vh, body = pictures.PICTURES[name]
+    return svg(w, round(w * vh / vw), body(), f'0 0 {vw} {vh}')
 
 # ---------------------------------------------------------------- covers (150x225 grid, 2:3)
 def _t(x, y, s, size, color=INK, weight=600, italic=False, anchor='middle'):
@@ -602,24 +486,15 @@ def _plate(y, h, lines):
     s += f'<rect x="0" y="{y+h if y < 100 else y-2}" width="150" height="2" fill="{INK}"/>'
     return s + lines
 
-def art_moby(titled):
-    s = f'<rect width="150" height="225" fill="{PAPER}"/>'
-    g = path('M70 160C74 132 72 118 64 108C52 96 30 100 16 82C40 74 66 80 76 96C86 80 112 70 138 76C124 96 100 96 90 108C82 120 84 138 90 160Z')
-    # separate tapered cuts along the fluke, heavier on the left
-    g += gouge(67, 100, 29, 85.5, 4, PAPER, 5) + gouge(61, 104, 40, 97, 2.6, PAPER, 3)
-    g += gouge(87, 99, 122, 80.5, 2.8, PAPER, -5)
-    g += path('M0 156Q19 142 38 156T76 156T114 156T152 154V225H0Z')
-    for row, y in enumerate((168, 181, 194, 207, 218)):
-        x = -10 + row*9
-        while x < 150:
-            g += gouge(x, y+3, x+26, y-2, 4.2-row*.3, PAPER, -6); x += 34
-    if not titled:
-        for x, y, k in ((34, 34, 1.0), (58, 50, .7), (112, 28, .8)):      # gulls
-            s += gouge(x, y, x-15*k, y-5*k, 4*k, INK, 4*k) + gouge(x, y, x+15*k, y-5*k, 4*k, INK, -4*k)
-    s += g
-    if titled:
-        s += _t(75, 34, 'Moby-Dick', 20, weight=700) + _t(75, 54, 'Melville', 16, weight=400, italic=True)
-    return s
+def _drawn(name, title, author, size, y, ink):
+    """A sample book's cover from design/v1/pictures.py, with its title and author set in type."""
+    def art(titled):
+        s = pictures.PICTURES[name][2]()
+        if titled:
+            s += ''.join(_t(75, y + i * (size + 2), l, size, ink, 700) for i, l in enumerate(title))
+            s += _t(75, 215, author, 13, PAPER if name != 'three_body' else INK, 400, True)
+        return s
+    return art
 
 def art_secret(titled):
     r = random.Random('secret')
@@ -722,7 +597,10 @@ def art_anna(titled):
     return s
 
 COVERS = {   # key: (title, author, art)
-    'moby':   ('Moby-Dick', 'Herman Melville', art_moby),
+    'dune':   ('Dune', 'Frank Herbert', _drawn('dune', ('Dune',), 'Frank Herbert', 26, 104, INK)),
+    'three':  ('The Three-Body Problem', 'Liu Cixin', _drawn('three_body', ('The Three-Body', 'Problem'), 'Liu Cixin', 16, 171, INK)),
+    'guide':  ('The Hitchhiker&#8217;s Guide to the Galaxy', 'Douglas Adams',
+               _drawn('guide', ('The Hitchhiker&#8217;s', 'Guide to the', 'Galaxy'), 'Douglas Adams', 14, 34, PAPER)),
     'secret': ('Монголын нууц товчоо', '', art_secret),
     'pride':  ('Pride and Prejudice', 'Jane Austen', art_pride),
     'crime':  ('Преступление и наказание', 'Достоевский', art_crime),

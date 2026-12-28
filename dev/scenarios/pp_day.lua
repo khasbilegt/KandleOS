@@ -1,4 +1,4 @@
--- books: moby pride mongol fieldnotes crime damaged
+-- books: dune pride mongol fieldnotes crime damaged
 -- portable: yes
 -- A long day with the device, by taps and swipes under the supervisor's environment: Home, reading, the
 -- quick panel, the controls, Contents, Type, Search, a selection, a highlight, a note, a word explained
@@ -18,7 +18,7 @@ return {
         Device.hasFrontlight, Device.hasNaturalLight, Device.hasWifiToggle = yes, yes, yes
         Device.hasKeyboard = function() return false end
         G_reader_settings:saveSetting("virtual_keyboard_enabled", true)
-        h.seed("moby", { percent = 0.4, ago = 60 })
+        h.seed("dune", { percent = 0.4, ago = 60 })
         h.seed("pride", { percent = 0.1, ago = 3600 })
         h.seed("fieldnotes", { percent = 1, ago = 7200, status = "complete" })
         local f = assert(io.open(h.books_dir .. "/junk.pdf", "wb"))
@@ -166,7 +166,7 @@ return {
         tap("reader_search")
         at("reader_search")
         shot("search-empty")
-        h.type("insular Tahiti")
+        h.type("hidden sietch")
         shot("search-typed")
         h.type("\n")
         for _ = 1, 100 do
@@ -185,8 +185,8 @@ return {
 
         -- A phrase: the bar, Highlight, then a note on it.
         local function select_phrase()
-            local x1, y1 = centre(reader, "appalling")
-            local x2, y2 = centre(reader, "Tahiti")
+            local x1, y1 = centre(reader, "restless")
+            local x2, y2 = centre(reader, "sietch")
             gesture("hold", x1, y1)
             gesture("hold_pan", x2, y2)
             gesture("hold_release", x2, y2)
@@ -198,13 +198,13 @@ return {
         tap("select_highlight")
         h.assert(#reader.annotation.annotations == 1, "not highlighted")
         shot("highlighted")
-        h.tap(centre(reader, "Tahiti")); h.idle()
+        h.tap(centre(reader, "sietch")); h.idle()
         at("selection_bar", "no bar on the highlight")
         shot("on-highlight")
         tap("highlight_note")
         at("reader_note")
         shot("note-empty")
-        h.type("The calm inside, and the sea all round it.")
+        h.type("The calm inside, and the sand all round it.")
         shot("note-typed")
         h.type("\n"); h.idle() -- the keyboard's Save
         h.assert(reader.annotation.annotations[1].note, "no note saved")
@@ -217,14 +217,14 @@ return {
             name = function() return "Claude" end,
             ask = function(o) asked = o; return { cancel = function() end } end,
         }
-        h.hold(centre(reader, "insular")); h.idle(40)
+        h.hold(centre(reader, "hidden")); h.idle(40)
         at("selection_bar", "no pill on a word")
         shot("word")
         tap("select_explain")
         at("reader_ai")
-        h.assert(asked and asked.text == "insular", "not asked")
+        h.assert(asked and asked.text == "hidden", "not asked")
         shot("asking")
-        asked.on_done({ ok = true, text = "Here it means \226\128\156like an island\226\128\157." }); h.idle()
+        asked.on_done({ ok = true, text = "Here it means \226\128\156kept out of sight\226\128\157." }); h.idle()
         shot("explained")
         tap("ai_close")
         reading("the answer closed")

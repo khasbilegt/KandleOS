@@ -1,4 +1,4 @@
--- books: moby
+-- books: dune
 -- portable: yes
 -- Software update with the real server, child and installer, two made-up slots, a throwaway key and a
 -- stand-in for Wi-Fi: every state, the update sent over loopback, leaving and sleep in the middle, the
@@ -6,7 +6,7 @@
 local net = { on = false, connected = false, turned_on = 0, turned_off = 0, chosen = 0 }
 
 return {
-    setup = function(h) h.seed("moby", { percent = 0.4, ago = 60 }) end,
+    setup = function(h) h.seed("dune", { percent = 0.4, ago = 60 }) end,
     run = function(h)
         local ffi = require("ffi")
         local lfs = require("libs/libkoreader-lfs")
@@ -59,11 +59,11 @@ return {
                 .. tostring(screen() and screen().reason) .. ")")
         end
         local function open()
-            router.open("software_update"); h.wait(0.5)
-            h.assert(name() == "software_update", "did not open: " .. h.stack())
+            router.open("update_computer"); h.wait(0.5)
+            h.assert(name() == "update_computer", "did not open: " .. h.stack())
         end
         local function left(what)
-            h.assert(name() ~= "software_update", what .. ": " .. h.stack())
+            h.assert(name() ~= "update_computer", what .. ": " .. h.stack())
             h.assert(not held(), what .. ": still kept awake")
             h.assert(not net.on, what .. ": Wi-Fi left on")
         end
@@ -97,7 +97,7 @@ return {
         end
 
         h.idle(40)
-        h.assert(router.registered("software_update"), "not registered")
+        h.assert(router.registered("update_computer"), "not registered")
 
         -- Where the slot is, as on a Kindle: from the plugin's own folder, before anything is told otherwise.
         local env = require("kandle/env")
@@ -120,7 +120,7 @@ return {
         h.shot("0-cannot")
         h.assert(not h.find("retry"), "a key that can never help")
         h.tap("back"); h.wait(0.5)
-        h.assert(name() ~= "software_update", "did not leave")
+        h.assert(name() ~= "update_computer", "did not leave")
 
         ffi.cdef("int setenv(const char *, const char *, int);")
         ffi.C.setenv("KANDLEOS_SUPERVISED", "1", 1)
@@ -146,7 +146,7 @@ return {
         h.tap("choose_network"); h.wait(0.5)
         h.assert(net.chosen == 1 and name() == "wifi", "not to the Wi-Fi screen: " .. h.stack())
         router.back(); h.wait(0.3)
-        h.assert(name() == "software_update", "not back: " .. h.stack())
+        h.assert(name() == "update_computer", "not back: " .. h.stack())
         net.connected = true
         until_("waiting", 3, function() return view() == "waiting" end)
         h.assert(held(), "may fall asleep")
@@ -215,7 +215,7 @@ return {
         until_("unpacking", 20, function() return lfs.attributes(other .. ".new") ~= nil end)
         h.shot("6-unpacking")
         h.tap("back"); h.wait(0.5)
-        h.assert(name() ~= "software_update" and not held(), "did not leave")
+        h.assert(name() ~= "update_computer" and not held(), "did not leave")
         h.wait(1.5)
         nothing_left("left while unpacking")
         h.assert(not lfs.attributes(other .. "/ready"), "switched to it anyway")
@@ -256,11 +256,11 @@ return {
         h.wait(0.5)
         h.shot("7-ready")
         h.suspend(); h.resume(); h.wait(0.5)
-        h.assert(name() == "software_update" and view() == "ready", "ready did not survive sleep: " .. h.stack())
+        h.assert(name() == "update_computer" and view() == "ready", "ready did not survive sleep: " .. h.stack())
 
         -- Later, and back again: no Wi-Fi needed.
         h.tap("later"); h.wait(0.5)
-        h.assert(name() ~= "software_update", "did not leave")
+        h.assert(name() ~= "update_computer", "did not leave")
         local turned_on = net.turned_on
         open()
         h.assert(view() == "ready" and net.turned_on == turned_on, "not offered again: " .. view())

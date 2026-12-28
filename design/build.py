@@ -6,11 +6,11 @@ sys.path.insert(0, os.path.join(HERE, 'lib'))
 from kandle import *
 
 def page_sel():
-    return [TIGRESS, SUBTLE, ALL_A + selection(PICKED) + ALL_B]
+    return [RIDGES, QUIET, ALL_A + selection(PICKED) + ALL_B]
 
 # Next follows the Library's "Recent first" order
-NEXT = (('Монголын нууц товчоо', '', '25% left'), ('Pride and Prejudice', 'Jane Austen', 'New'),
-        ('Преступление и наказание', '', 'New'))
+NEXT = (('The Three-Body Problem', 'Liu Cixin', '25% left'), ('The Hitchhiker&#8217;s Guide to the Galaxy', 'Douglas Adams', 'New'),
+        ('Монголын нууц товчоо', '', '88% left'))
 
 def main(title=SAMPLE['title'], author=SAMPLE['author'], following=NEXT):
     b = tabs('Home')
@@ -22,7 +22,7 @@ def main(title=SAMPLE['title'], author=SAMPLE['author'], following=NEXT):
                     text(f"{SAMPLE['left_text']}, {SAMPLE['hours']}", 17, lh=24)], 6, 'min-height:0')
     hero = column([words, key('Continue reading', 312, 56, 'Reader.dc.html', True, size=19)], 0,
                   'height:100%;justify-content:space-between')
-    b += box(M, 96, CW, 256, row([cover('moby', 168, titled=False),
+    b += box(M, 96, CW, 256, row([cover('dune', 168, titled=False),
                                   f'<div style="width:312px;height:256px;margin-top:-4px">{hero}</div>'], 24))
     stopped = (column([text('Where you stopped', 17, SANS, 600, lh=22),
                        text('&#8220;' + PICKED + '&#8221;', 20, SERIF, italic=True, lh=30,
@@ -41,8 +41,8 @@ def library():
     b += box(M, 84, CW, 48, row([key('All books', 132, 48, 'ShowBooks.dc.html', trail='choose', aria='Show: all books'),
                                  key('Recent first', 132, 48, 'SortBy.dc.html', trail='choose', aria='Sort: recent first'),
                                  key('Add books', 132, 48, 'AddBooks.dc.html', lead='add')], 54))
-    books = (('moby', '60% left', 'Reader.dc.html'), ('secret', '25% left', None), ('pride', 'New', None),
-             ('crime', 'New', None), ('walden', '88% left', None), ('anna', '97% left', None))
+    books = (('dune', '60% left', 'Reader.dc.html'), ('three', '25% left', None), ('guide', 'New', None),
+             ('secret', '88% left', None), ('crime', 'New', None), ('anna', '97% left', None))
     b += box(M, 148, CW, 558, grid([book_cell(*x) for x in books], 3, 132, 54, 14))
     b += rule(M, 720, CW)
     b += box(M, 732, CW, 48, pager(1, 3))
@@ -54,13 +54,13 @@ def reader():
 def select():
     return shell('KandleOS Selection', page_text(page_sel()) + page_foot() + selection_bar(SEL_LINE, SEL_LINE+3))
 
-ASKS = ('What does &#8220;insular&#8221; mean here?', 'Why does he choose Tahiti?')
+ASKS = ('What is a sietch?', 'Why is it hidden?')
 
 def explain():
-    answer = ['Ishmael turns the map of the world inward. Tahiti, a lush island in the Pacific, stands for a small calm '
-              'place inside a person. Around it lies everything frightening that we only half understand, as the ocean '
-              'lies around the land.',
-              'His warning is to stay close to that calm. Leave it, and you may not find the way back.']
+    answer = ['The passage turns the desert inward. A sietch, a Fremen settlement cut into the rock, stands for a small calm '
+              'place inside a person. Around it lies everything we only half understand, as the open sand lies around '
+              'the cliff.',
+              'The warning is to remember the way. Nothing outside will remember it for you.']
     return shell('KandleOS Explain', page_text(page_sel()) + page_foot() + ai_sheet('Explain', answer, ASKS, SHEET_EDGE))
 
 def lock(fraction=SAMPLE['left'], title=SAMPLE['title'], author=SAMPLE['author']):
@@ -70,7 +70,7 @@ def settings():
     b = tabs('Settings')
     b += section('Theme', M, 86)
     b += box(M, 116, CW, 124, row([theme_tile(k, on=(k == 'paper')) for k in THEMES], 12))
-    rows = (('Lockscreen', 'Candle', 'LockPicker'), ('AI service', 'Claude', 'AIService'), ('AI key', 'Added', 'AIKey'),
+    rows = (('Lockscreen', 'Candle', 'LockPicker'), ('AI service', 'Claude', 'ChooseService'), ('AI key', 'Added', 'AddKey'),
             ('Translate into', 'Монгол', 'TranslateInto'), ('Add books', 'From your phone', 'AddBooksSettings'),
             ('Sleep after', '10 minutes', 'SleepAfter'), ('Language', 'English', 'Language'),
             ('Software update', 'Version 1.0', 'Update'))

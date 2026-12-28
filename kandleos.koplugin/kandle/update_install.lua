@@ -45,7 +45,7 @@ end
 local function refuse(code) error({ code = code }) end
 
 --- o: package, running (slot folder), other (slot folder), build (the running one), trial (file),
---- key (32 bytes), report(phase, percent), alive(), free() (tests), at(step) (tests).
+--- expected (the build that was announced, if any), key (32 bytes), report(phase, percent), alive(), free() (tests), at(step) (tests).
 local function run(o)
     local alive, report = o.alive or function() return true end, o.report or function() end
     local at = o.at or function() end
@@ -61,6 +61,7 @@ local function run(o)
     local manifest, why = format.manifest(text)
     if not manifest then refuse(why) end
     if manifest.build <= o.build then refuse("old") end
+    if o.expected and manifest.build ~= o.expected then refuse("damaged") end -- another release under this one's name
     -- Not yet known to be good: the other slot is the way back.
     if lfs.attributes(o.trial, "mode") then refuse("trial") end
     assert(o.other ~= o.running and o.other ~= "" and o.running ~= "", "slots")

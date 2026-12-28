@@ -31,9 +31,10 @@ local QUOTE_CHARS = 700 -- more than any size can show
 local candle_svg = dofile(require("kandle/env").root .. "/art/candle.lua")
 local art -- { key, bb }: the last candle drawn
 
---- The candle's print as a grey bitmap, w x h pixels, on the ground that shows round its uneven edge.
-local function candle(left, w, h, ground)
-    local key = ("%.3f:%d:%d:%d"):format(left, w, h, ground)
+--- The candle as a grey bitmap, w x h pixels: ink on the theme's paper, so white on black under Night.
+local function candle(left, w, h)
+    local dark = theme.color("paper").a < 128
+    local key = ("%.3f:%d:%d:%s"):format(left, w, h, tostring(dark))
     if art and art.key == key then return art.bb end
     local path = DataStorage:getDataDir() .. "/cache/kandleos-candle.svg" -- NanoSVG only reads files
     local file = assert(io.open(path, "w"))
@@ -42,9 +43,10 @@ local function candle(left, w, h, ground)
     local image = assert(RenderImage:renderSVGImageFile(path, w, h), "candle not rendered")
     os.remove(path)
     local bb = Blitbuffer.new(w, h, Blitbuffer.TYPE_BB8)
-    bb:fill(Blitbuffer.Color8(ground))
+    bb:fill(Blitbuffer.COLOR_WHITE)
     bb:alphablitFrom(image, 0, 0, 0, 0, w, h)
     image:free()
+    if dark then bb:invertRect(0, 0, w, h) end
     if art then art.bb:free() end
     art = { key = key, bb = bb }
     return bb
@@ -68,8 +70,7 @@ local function picture(slot, path, extra, make)
     return bb
 end
 
---- A bitmap. A print stays as it is under Night (its ground black, its whites white); `themed` marks one
---- already in the theme's colours.
+--- A bitmap. A cover or photo stays as it is under Night; `themed` marks one already in the theme's colours.
 local Print = Widget:extend{ bb = nil, edge = false, themed = false }
 
 function Print:getSize() return Geom:new{ w = self.bb:getWidth(), h = self.bb:getHeight() } end
@@ -206,9 +207,7 @@ local styles = {}
 
 function styles.candle(book)
     local canvas = Canvas:new{}
-    -- a print stays a print: under Night the ground is black, the cuts stay white
-    canvas:add(24, 24, Print:new{ bb = candle(share_left(book), units.u(552), units.u(576),
-                                              theme.current().greys.paper) })
+    canvas:add(24, 24, Print:new{ bb = candle(share_left(book), units.u(552), units.u(576)), themed = true })
     add_foot(canvas, book)
     return canvas
 end
@@ -342,11 +341,7 @@ function styles.quote(book)
     local height = (mark and 126 or 0) + text_h + (under and 42 or 0)
     local y = 24 + math.max(0, (560 - height) / 2)
     if mark then
-        -- Ink on the theme's paper, unlike a print.
-        local bb = Blitbuffer.new(mark:getWidth(), mark:getHeight(), Blitbuffer.TYPE_BB8)
-        bb:blitFrom(mark, 0, 0, 0, 0, mark:getWidth(), mark:getHeight())
-        if theme.color("paper").a < 128 then bb:invertRect(0, 0, bb:getWidth(), bb:getHeight()) end
-        canvas:add(250, y, Print:new{ bb = bb, themed = true })
+        canvas:add(250, y, Print:new{ bb = mark, themed = true })
         y = y + 126
     end
     canvas:add(48, y, text)

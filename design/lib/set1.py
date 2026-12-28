@@ -57,7 +57,7 @@ def quick():
                                   key('Airplane mode: Off', 244, 56, lead='plane', size=19)], 16))
     b += box(M, 364, CW, 56, key('Sleep', 504, 56, 'Lock.dc.html', lead='sleep', size=19))
     b += rule(M, 436, CW)
-    b += sheet_ends(520, key('Exit to Kindle', 244, 56, lead='leave', size=19),
+    b += sheet_ends(532, key('Exit to Kindle', 244, 56, lead='leave', size=19),
                     key('Close', 244, 56, 'Main.dc.html', True, size=19))
     home = build.main().replace('<title>KandleOS Home</title>', '<title>KandleOS Quick panel</title>')
     return home.replace('\n</div></x-dc>', b + '\n</div></x-dc>')
@@ -81,12 +81,12 @@ def type_panel():
     return shell('KandleOS Type', b)
 
 # ---------------------------------------------------------------- Contents
-CHAPTERS = (   # Gutenberg 2701 titles; page numbers are samples
-    (51, 'The Spirit-Spout', 161), (52, 'The Albatross', 169), (53, 'The Gam', 173),
-    (54, 'The Town-Ho&#8217;s Story', 181), (55, 'Of the Monstrous Pictures of Whales', 223),
-    (56, ('Of the Less Erroneous Pictures of Whales, and', 'the True Pictures of Whaling Scenes'), 233),
-    (57, ('Of Whales in Paint; in Teeth; in Wood;', 'in Sheet-Iron; in Stone; in Mountains;', 'in Stars'), 240),
-    (58, 'Brit', 245), (59, 'Squid', 251), (60, 'The Line', 256))
+CHAPTERS = (   # made up, one to three lines long; page numbers are samples
+    (51, 'The Night Wind', 161), (52, 'The Hawk', 169), (53, 'A Meeting', 173),
+    (54, 'The Smuggler&#8217;s Story', 181), (55, 'Of the Unreliable Maps of the Desert', 223),
+    (56, ('Of the Less Unreliable Maps of the Desert,', 'and the True Accounts of Its Crossings'), 233),
+    (57, ('Of Sand in Boots; in Bread; in Engines;', 'in Clocks; in Letters; in Mountains;', 'in Stars'), 240),
+    (58, 'Shade', 245), (59, 'Footprints', 251), (60, 'The Rope', 256))
 
 def chapter_row(n, title, pg, current=False):
     """One line 56 high. A long title is a pair (two lines, 80 high): leader and page sit on the last."""
@@ -115,17 +115,17 @@ def contents():
     return shell('KandleOS Contents', b)
 
 # ---------------------------------------------------------------- Search
-HITS = (   # "brit", whole word, any case: 9 in Gutenberg 2701. Results 5 to 8, copied exactly. Pages are samples.
-    ('Chapter 58, Brit', 246, '&#8230;caused by the vast drifts of ', ' continually floating in those latitudes, where the Right Whale&#8230;'),
-    ('Chapter 58, Brit', 246, '&#8230;the sound they made as they parted the ', ' which at all reminded one of mowers.'),
-    ('Chapter 59, Squid', 251, 'Slowly wading through the meadows of ', ', the Pequod still held on her way north-eastward&#8230;'),
-    ('Chapter 73, Stubb and Flask kill a Right Whale', 309, '&#8230;by its occasional patches of yellow ', ', gave unusual tokens of the vicinity of Right Whales&#8230;'))
+HITS = (   # written for KandleOS, as every sample page
+    ('Chapter 58, Shade', 246, '&#8230;where the cliff leaned out far enough to keep a strip of ', ' over the path until the middle of the day&#8230;'),
+    ('Chapter 58, Shade', 246, '&#8230;and they rested in the ', ' without speaking, because speaking costs water.'),
+    ('Chapter 59, Footprints', 251, 'They went from ', ' to shade, and where there was none they went quickly&#8230;'),
+    ('Chapter 73, The Last Rock before the Open Sand', 309, '&#8230;the only ', ' for a day&#8217;s walk in any direction, and somebody was sitting in it&#8230;'))
 
 def search():
     b = screen_head('Search')
-    field = text_field('brit', 'Search in this book', 440, lead='search')
+    field = text_field('shade', 'Search in this book', 440, lead='search')
     b += box(M, 88, CW, 56, row([field, key('', 48, 56, lead='close', aria='Clear search')], 16))
-    b += box(M, 160, CW, 22, text('9 results in Moby-Dick', 17, SANS, 600, lh=22))
+    b += box(M, 160, CW, 22, text('9 results in Dune', 17, SANS, 600, lh=22))
     b += box(M, 193, CW, 528, column([hit(*h) for h in HITS]))
     b += box(M, 732, CW, 48, pager(2, 3))
     return shell('KandleOS Search', b)
@@ -133,21 +133,21 @@ def search():
 # ---------------------------------------------------------------- Define
 def define():
     edge = line_y(11)                                # 396
-    senses = ('Of or pertaining to an island; of the nature, or possessing the characteristics, of an island; as, an insular climate, fauna, etc.',
-              'Of or pertaining to the people of an island; narrow; circumscribed; illiberal; contracted; as, insular habits, opinions, or prejudices.')
+    senses = ('Never resting; unquiet; uneasy; continually moving; as, a restless child.',
+              'Passed in unquietness; as, the patient has had a restless night.')
     body = column([f'<div style="display:flex;gap:12px;font-family:{SERIF};font-size:19px;line-height:28px">'
                    f'<span style="width:16px;flex:none;font-variant-numeric:lining-nums">{i}</span><span>{s}</span></div>'
                    for i, s in enumerate(senses, 1)], 10)
-    head = row([text('insular', 30, SERIF, 500, italic=True, lh=48), text('adjective', 19, SERIF, italic=True, color=SOFT, lh=48)],
+    head = row([text('restless', 30, SERIF, 500, italic=True, lh=48), text('adjective', 19, SERIF, italic=True, color=SOFT, lh=48)],
                16, 'align-items:baseline')
     inner = (box(M, 16, CW, 48, head) + box(M, 80, CW, 218, body)
-             + box(M, edge - 72 - 40, CW, 20, text('Webster&#8217;s Dictionary, 1913', 15, SANS, color=SOFT, lh=20))
+             + box(M, edge - 84 - 40, CW, 20, text('Webster&#8217;s Dictionary, 1913', 15, SANS, color=SOFT, lh=20))
              + sheet_ends(edge, key('Explain', 244, 56, 'Explain.dc.html', lead='explain', size=19),
                           key('Close', 244, 56, 'Reader.dc.html', True, size=19)))
-    return shell('KandleOS Define', sample_page('insular') + top_sheet(inner, edge))
+    return shell('KandleOS Define', sample_page('restless') + top_sheet(inner, edge))
 
 # ---------------------------------------------------------------- Ask
-QUESTION = 'Is Tahiti a real place here?'
+QUESTION = 'Is a sietch a real place?'
 
 def ask():
     asks = column([followup(q) for q in build.ASKS], 0, f'border-top:1px solid {INK}')

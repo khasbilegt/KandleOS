@@ -48,15 +48,15 @@ def over_page(title, overlay, sel=PICKED):
     return shell(title, sample_page(sel) + overlay)
 
 def translate():
-    answer = ['Энэ аймшигт далай ногоон газрыг хүрээлдэг шиг хүний сэтгэлд амар амгалан, баяр баясгалангаар дүүрэн '
-              'ганцхан Таити арал оршдог боловч түүнийг хагас дутуу танигдсан амьдралын бүх аймшиг хүрээлж байдаг.']
+    answer = ['Энэ амаргүй цөл хоргодох хадан хясааг хүрээлдэг шиг аянчин бүрийн дотор ус, намуухан яриагаар дүүрэн '
+              'ганц нууц суурин оршдог ч түүнийг хагас дутуу ойлгосон амьдралын бүх салхи шуурга хүрээлж байдаг.']
     into = key('Монгол', 154, 48, 'TranslatePick.dc.html', trail='choose', aria='Translate into: Монгол')
     return over_page('KandleOS Translate', ai_sheet('Translate', answer, (), SHEET_EDGE, head_key=into))
 
 def explain_long():
-    answer = ['Ishmael has just shown that the sea is cruel under a lovely surface. Now he asks you to see the same '
-              'shape in yourself: a small island of peace, with deep and unknown water on every side.',
-              'Tahiti stood for paradise to sailors of his time. Calling it']
+    answer = ['The page has just shown that the desert hides its true shape under a soft surface. Now it asks you to see '
+              'the same in yourself: a small place of shade, with open and unknown sand on every side.',
+              'A sietch is where the Fremen live and store their water. Calling it']
     return over_page('KandleOS Explain, first of two pages',
                      ai_sheet('Explain', answer, build.ASKS, SHEET_EDGE, pages=(1, 2)))
 
@@ -79,7 +79,7 @@ def bad_key():
 def highlighted():
     line = (f'<span style="text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:5px;'
             f'text-decoration-skip-ink:none">{PICKED}</span>')
-    body = page_text([TIGRESS, SUBTLE, ALL_A + line + ALL_B]) + page_foot()
+    body = page_text([RIDGES, QUIET, ALL_A + line + ALL_B]) + page_foot()
     body += selection_bar(SEL_LINE, actions=(('note', 'Add note', 'Note.dc.html'),
                                              ('close', 'Remove highlight', 'Reader.dc.html')))
     return shell('KandleOS Highlighted', body)
@@ -92,11 +92,11 @@ def note():
     return shell('KandleOS Note', sample_page(PICKED) + keyboard_sheet(9, inner, 'Save', 'Highlighted.dc.html'))
 
 # ---------------------------------------------------------------- bookmarks and searches
-MARKS = (   # Gutenberg 2701, copied exactly. Pages are samples.
-    ('Chapter 1, Loomings', 3, 'Call me Ishmael. Some years ago&#8212;never mind how long precisely&#8212;having little or no money in my purse&#8230;'),
-    ('Chapter 58, Brit', 245, 'Steering north-eastward from the Crozetts, we fell in with vast meadows of brit, the minute, yellow substance&#8230;'),
-    ('Chapter 58, Brit', 250, 'Consider the subtleness of the sea; how its most dreaded creatures glide under water&#8230;'),
-    ('Chapter 59, Squid', 251, 'Slowly wading through the meadows of brit, the Pequod still held on her way north-eastward&#8230;'))
+MARKS = (   # written for KandleOS, as every sample page
+    ('Chapter 1, First Light', 3, 'The desert was awake before anybody else. It had moved the path in the night, not far, only far enough to be noticed&#8230;'),
+    ('Chapter 58, Shade', 245, 'By the third hour they had learned to walk without a rhythm, and to say nothing that could wait for the evening&#8230;'),
+    ('Chapter 58, Shade', 250, 'Consider how patient the sand is; how it keeps its true shape out of sight&#8230;'),
+    ('Chapter 59, Footprints', 251, 'They went from shade to shade, and where there was none they went quickly and did not look back&#8230;'))
 
 def bookmarks():
     b = screen_head('Bookmarks')
@@ -108,12 +108,12 @@ def marked():
     return shell('KandleOS Reader, bookmarked', page_text(PAGE) + page_foot() + reader_top(marked=True) + reader_panel())
 
 def library_search():
-    b = screen_head('Search library', 'Library', 'Library.dc.html', True)
-    b += box(M, 88, CW, 56, row([text_field('de', 'Title or author', 440, lead='search'),
+    b = screen_head('Search library', 'Library', 'Library.dc.html')
+    b += box(M, 88, CW, 56, row([text_field('th', 'Title or author', 440, lead='search'),
                                  key('', 48, 56, lead='close', aria='Clear search')], 16))
     b += box(M, 160, CW, 22, text('2 books', 17, SANS, 600, lh=22))
-    b += box(M, 190, CW, 120, column([leader_row('Walden', '88% left', 'Thoreau', h=60, size=22),
-                                      leader_row('Pride and Prejudice', 'New', 'Jane Austen', h=60, size=22)]))
+    b += box(M, 190, CW, 120, column([leader_row('The Three-Body Problem', '25% left', 'Liu Cixin', h=60, size=22),
+                                      leader_row('The Hitchhiker&#8217;s Guide to the Galaxy', 'New', 'Douglas Adams', h=60, size=22)]))
     b += rule(M, 536, CW) + box(37, 552, 526, 234, keyboard('Done', 'Library.dc.html'))
     return shell('KandleOS Library search', b)
 
@@ -126,8 +126,8 @@ def option(label, on, href):
                           f'flex:none;padding:0 {16 - (3 if on else 0)}px;border:{4 if on else 1.5}px solid {INK};'
                           f'border-radius:6px;color:{INK};', href, None, 'aria-current="true"' if on else '')
 
-def choice(page, title, back, href, options, chosen=0, note='', resume=True):
-    b = screen_head(title, back, href, resume)
+def choice(page, title, back, href, options, chosen=0, note=''):
+    b = screen_head(title, back, href)
     b += box(M, 96, CW, 540, column([option(o, i == chosen, href) for i, o in enumerate(options)], 12))
     if note:
         b += footnote(M, 716, CW, note, 3)
@@ -152,7 +152,7 @@ def translate_into():
     return choice('Translate into', 'Translate into', 'Settings', 'Settings.dc.html', LANGUAGES)
 
 def translate_pick():
-    return choice('Translate into, from the page', 'Translate into', 'Back', 'Translate.dc.html', LANGUAGES, resume=False)
+    return choice('Translate into, from the page', 'Translate into', 'Back', 'Translate.dc.html', LANGUAGES)
 
 def sleep_after():
     return choice('Sleep after', 'Sleep after', 'Settings', 'Settings.dc.html',
@@ -162,7 +162,7 @@ def language():
     return choice('Language', 'Language', 'Settings', 'Settings.dc.html', ('English', 'Монгол', 'Русский'))
 
 def ai_key():
-    b = screen_head('AI key', 'Settings', 'Settings.dc.html', True)
+    b = screen_head('AI key', 'Settings', 'Settings.dc.html')
     b += sentence('A key for Claude is saved on this Kindle.', 100)
     b += box(M, 152, CW, 128, column([key('Send a new key from your phone', CW, 56, 'PhoneKey.dc.html', True, size=19),
                                       key('Remove key', CW, 56, size=19)], 16))
@@ -170,7 +170,7 @@ def ai_key():
     return shell('KandleOS AI key', b)
 
 def update():
-    b = screen_head('Software update', 'Settings', 'Settings.dc.html', True)
+    b = screen_head('Software update', 'Settings', 'Settings.dc.html')
     b += sentence('You have KandleOS 1.0.', 100)
     b += box(M, 152, CW, 128, column([key('Check for updates', CW, 56, primary=True, size=19),
                                       key('Go back to the version before', CW, 56, size=19, disabled=True)], 16))
@@ -192,7 +192,7 @@ def remove():
 SCREENS = {'Setup2': setup2, 'Setup3': setup3, 'Translate': translate, 'TranslatePick': translate_pick,
            'ExplainLong': explain_long, 'NoKey': no_key, 'BadKey': bad_key, 'Highlighted': highlighted, 'Note': note,
            'Bookmarks': bookmarks, 'Marked': marked, 'LibrarySearch': library_search, 'SortBy': sort_by,
-           'ShowBooks': show_books, 'AIService': ai_service, 'AIKey': ai_key, 'TranslateInto': translate_into,
+           'ShowBooks': show_books, 'ChooseService': ai_service, 'AddKey': ai_key, 'TranslateInto': translate_into,
            'SleepAfter': sleep_after, 'Language': language, 'Update': update, 'Remove': remove}
 
 if __name__ == '__main__':

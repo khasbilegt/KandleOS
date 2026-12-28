@@ -1,9 +1,9 @@
--- books: moby pride mongol longtitle fieldnotes
+-- books: dune pride mongol longtitle fieldnotes
 -- The reading page in the design (design/png/Select.png, Reader.png): type, margins, foot, bookmark mark,
 -- the line shown while a book is prepared, the last page. Times of opening and turning go to the log.
 -- KANDLE_CASE=time: only the times.
 -- The design's sample page (design/lib/kandle.py).
-local SAMPLE = [[<html lang="en"><head><title>Moby-Dick</title></head><body><p>No mercy, no power but its own controls it. Panting and snorting like a mad battle steed that has lost its rider, the masterless ocean overruns the globe.</p><p>Consider the subtleness of the sea; how its most dreaded creatures glide under water, unapparent for the most part, and treacherously hidden beneath the loveliest tints of azure. Consider also the devilish brilliance and beauty of many of its most remorseless tribes, as the dainty embellished shape of many species of sharks. Consider, once more, the universal cannibalism of the sea; all whose creatures prey upon each other, carrying on eternal war since the world began.</p><p>Consider all this; and then turn to this green, gentle, and most docile earth; consider them both, the sea and the land; and do you not find a strange analogy to something in yourself? For as this appalling ocean surrounds the verdant land, so in the soul of man there lies one insular Tahiti, full of peace and joy, but encompassed by all the horrors of the half known life. God keep thee! Push not off from that isle, thou canst never return!</p></body></html>]]
+local SAMPLE = [[<html lang="en"><head><title>Dune</title></head><body><p>No map of it stays true for long. The wind walks the ridges at night and sets them down somewhere else, and by morning even the tall ones have moved. Only the rocks stay.</p><p>Consider how patient the sand is; how it keeps its true shape out of sight, and shows the eye only a soft and golden country where nothing seems to wait. Consider also how still it lies at noon, when the heat stands over the rocks like a held breath, and the smallest of its creatures rests in the shadow of a stone. Consider, once more, that nothing here is wasted; every drop is counted, carried a long way, and given back before the day is done.</p><p>Consider all this; and then think of the cool rooms cut deep into the cliff; consider them both, the heat and the shade; and do you not find something there that you know already? For as this restless desert surrounds the sheltered cliff, so in every traveler there lies one hidden sietch, full of water and quiet voices, but encircled by all the weather of a life half understood. Keep the way to it! The wind will not leave you a second set of footprints.</p></body></html>]]
 
 return {
     run = function(h)
@@ -14,7 +14,7 @@ return {
         local function ms(from) return math.floor(h.time.to_ms(h.time.now() - from)) end
         local function open(what)
             local from = h.time.now()
-            ReaderUI:showReader(h.books_dir .. "/moby.epub")
+            ReaderUI:showReader(h.books_dir .. "/dune.epub")
             for _ = 1, 1200 do
                 if ReaderUI.instance then break end
                 h.wait(0.02)
@@ -187,18 +187,18 @@ return {
         reader.rolling:showEngineProgress()
         page.paintWaiting, page.PREPARING_AFTER = paint, 2
         close()
-        reader = read(h.books_dir .. "/moby.epub")
+        reader = read(h.books_dir .. "/dune.epub")
         reader:handleEvent(Event:new("GotoPercent", 40)); h.idle()
-        h.shot("8-moby")
+        h.shot("8-dune")
         -- A theme over a long book, which KOReader renders in parts and reloads later: no icon, no question.
         local UIManager = require("ui/uimanager")
         theme.set("large"); h.wait(2); h.idle(40)
-        h.shot("8-moby-large")
+        h.shot("8-dune-large")
         h.wait(16); h.idle(40)
         reader = h.assert(ReaderUI.instance, "the book closed")
         h.assert(UIManager:getTopmostVisibleWidget().name == "ReaderUI", "something is on top: " .. h.stack())
         h.assert(reader.document.configurable.font_size == 26, "not large after the reload")
-        h.shot("8-moby-reloaded")
+        h.shot("8-dune-reloaded")
         theme.set("paper"); h.wait(18); h.idle(40)
         close()
         reader = read(h.books_dir .. "/fieldnotes.pdf")
@@ -211,7 +211,7 @@ return {
         close()
         -- Pictures in Night: the cover must not be a negative.
         theme.set("paper")
-        reader = read(h.books_dir .. "/moby.epub")
+        reader = read(h.books_dir .. "/dune.epub")
         reader:handleEvent(Event:new("GotoPage", 1)); h.idle()
         theme.set("night"); h.wait(2); h.idle(40)
         reader.rolling:onGotoViewRel(-10000); h.idle()
@@ -223,7 +223,7 @@ return {
         -- Publisher styles: title page, contents, a chapter opening, a letter.
         for i = 2, 5 do
             reader:handleEvent(Event:new("GotoPage", i)); h.idle()
-            h.shot("11-moby-" .. i)
+            h.shot("11-dune-" .. i)
         end
         local function chapter(name, pattern, after)
             for _, item in ipairs(reader.toc.toc) do
@@ -236,7 +236,7 @@ return {
             h.log("no chapter", pattern)
         end
         reader.toc:fillToc()
-        chapter("12-moby-chapter", "Loomings", 0)
+        chapter("12-dune-chapter", "First Light", 0)
         close()
         reader = read(h.books_dir .. "/pride.epub")
         reader.toc:fillToc()

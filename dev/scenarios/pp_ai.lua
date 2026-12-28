@@ -1,4 +1,4 @@
--- books: moby fieldnotes mongol
+-- books: dune fieldnotes mongol
 -- portable: yes
 -- Explain, Translate and Ask over a book, against a stand-in for the AI layer: every state with a picture,
 -- the sheet's place, what would be sent, cancelling at each point, notes, refreshes; what an answer looked
@@ -10,13 +10,13 @@
 local ffi = require("ffi")
 pcall(ffi.cdef, "int setenv(const char *, const char *, int);")
 
-local LONG = "Ishmael turns the map of the world inward. Tahiti, a lush island in the Pacific, stands for a small "
-    .. "calm place inside a person. Around it lies everything frightening that we only half understand, as the ocean "
-    .. "lies around the land.\nHis warning is simple: once you leave that calm place, you cannot go back to it."
-local WORD = "Here it means \226\128\156like an island\226\128\157. The calm place in a person is cut off on every "
-    .. "side, as Tahiti is by the sea. It does not carry today\226\128\153s sense of narrow-minded."
-local MN = "Энэ аймшигт далай ногоон газрыг хүрээлдэг шиг хүний сэтгэлд амар амгалан, баяр баясгалангаар дүүрэн "
-    .. "ганцхан Таити арал оршдог боловч түүнийг хагас дутуу танигдсан амьдралын бүх аймшиг хүрээлж байдаг."
+local LONG = "The passage turns the desert inward. A sietch, a Fremen settlement cut into the rock, stands for a small "
+    .. "calm place inside a person. Around it lies everything we only half understand, as the open sand lies around "
+    .. "the cliff.\nThe warning is simple: remember the way, because nothing outside will remember it for you."
+local WORD = "A sietch is a Fremen settlement: a cave community cut into the rock, where people live out of the heat and "
+    .. "keep their water. Here it is a picture for the calm place inside a person."
+local MN = "Энэ амаргүй цөл хоргодох хадан хясааг хүрээлдэг шиг аянчин бүрийн дотор ус, намуухан яриагаар дүүрэн "
+    .. "ганц нууц суурин оршдог ч түүнийг хагас дутуу ойлгосон амьдралын бүх салхи шуурга хүрээлж байдаг."
 local PAGES = (LONG .. "\n"):rep(4) .. "The end."
 
 local function stand_ins(h)
@@ -54,7 +54,7 @@ return {
     setup = function(h)
         ffi.C.setenv("KANDLEOS_SUPERVISED", "1", 1)
         ffi.C.setenv("KANDLEOS_RUN_DIR", "/out", 1)
-        h.seed("moby", { percent = 0.4, ago = 60 })
+        h.seed("dune", { percent = 0.4, ago = 60 })
     end,
     run = function(h)
         local UIManager = require("ui/uimanager")
@@ -120,8 +120,8 @@ return {
             require("kandle/library").open(h.book(name)); h.idle(40)
             reader = h.assert(h.reader(), "did not open: " .. h.stack())
         end
-        open_book("moby")
-        local found = reader.document:findAllText("insular Tahiti", true, 1, 5, false, 0x00FF)
+        open_book("dune")
+        local found = reader.document:findAllText("hidden sietch", true, 1, 5, false, 0x00FF)
         h.assert(found and found[1], "no sample passage")
         local found_passage = found[1].start
         reader:handleEvent(Event:new("GotoXPointer", found[1].start)); h.idle()
@@ -339,7 +339,7 @@ return {
 
             -- One word held: the same pill, its own heading, no dictionary.
             turn(sample)
-            h.hold(centre("insular")); h.idle()
+            h.hold(centre("hidden")); h.idle()
             at("selection_bar", "a held word")
             h.assert(h.find("select_explain") and h.find("select_translate") and h.find("select_ask")
                 and h.find("select_highlight") and h.find("select_note"), "five keys")
@@ -347,7 +347,7 @@ return {
             -- The AI switched off: only what works without it, for a word and for a passage.
             router.closeSheets(); h.idle()
             ai.off = true
-            for _, pick in ipairs({ function() h.hold(centre("insular")); h.idle() end, function() select_line(-6) end }) do
+            for _, pick in ipairs({ function() h.hold(centre("hidden")); h.idle() end, function() select_line(-6) end }) do
                 pick()
                 at("selection_bar", "the bar with the AI off")
                 h.assert(h.find("select_highlight") and h.find("select_note") and not (h.find("select_explain")
@@ -356,15 +356,15 @@ return {
                 router.closeSheets(); h.idle()
             end
             ai.off = nil
-            h.hold(centre("insular")); h.idle()
+            h.hold(centre("hidden")); h.idle()
             tap("select_explain")
-            h.assert(job().text == "insular", "text: " .. job().text)
+            h.assert(job().text == "hidden", "text: " .. job().text)
             ok(WORD)
             placed("word explained")
             marked("word explained")
             shot("word-explain")
             away()
-            h.hold(centre("insular")); h.idle()
+            h.hold(centre("hidden")); h.idle()
             tap("select_translate")
             h.assert(job().kind == "translate", "kind")
             ok("арлын, арал мэт\nЭнэ өгүүлбэрт: далайгаар хүрээлэгдсэн арал шиг тусгаар.")
@@ -372,7 +372,7 @@ return {
             away()
 
             -- A finger that stays means the same.
-            local x, y = centre("insular")
+            local x, y = centre("hidden")
             gesture("hold", x, y)
             h.wait(3)
             gesture("hold_release", x, y)
@@ -405,7 +405,7 @@ return {
             at("reader_note_view", "no note on the PDF highlight")
             tap("note_remove"); tap("remove_yes")
             h.assert(#reader.annotation.annotations == 0, "not removed")
-            open_book("moby")
+            open_book("dune")
             reader:handleEvent(Event:new("GotoXPointer", found[1].start)); h.idle()
         end
 
@@ -432,8 +432,8 @@ return {
             store.into = "Монгол"
             away()
 
-            -- Ask: the question over the keyboard, then the answer, then more.
-            select_line(-6)
+            -- Ask: the question over the keyboard, which leaves the first lines of the page, then the answer, then more.
+            select_line(5)
             tap("select_ask")
             at("reader_ask")
             h.assert(router.current().field:keyboardVisible(), "no keyboard")
@@ -441,7 +441,7 @@ return {
             shot("ask-empty")
             h.type("\n"); h.idle()
             at("reader_ask", "an empty question was asked")
-            h.type("Is Tahiti a real place here?")
+            h.type("Is a sietch a real place?")
             shot("ask-typed")
             h.assert(router.current().areas[1].dimen.h <= 0.8 * H, "the question's sheet is too tall")
             asked = #ai.asked
@@ -449,11 +449,11 @@ return {
             input:addChars("\n"); input:addChars("\n") -- a double tap on Ask: one question
             h.wait(1); h.idle()
             at("reader_ai")
-            h.assert(#ai.asked == asked + 1 and job().question == "Is Tahiti a real place here?", "asked "
+            h.assert(#ai.asked == asked + 1 and job().question == "Is a sietch a real place?", "asked "
                 .. #ai.asked - asked .. " times")
             shot("ask-asking")
-            ok("Yes and no. Tahiti is a real island, and Melville had been there. But here it is a picture for the one "
-                .. "peaceful part of a person, not a place Ishmael plans to visit.")
+            ok("Only in the story. The sietch is a settlement that Frank Herbert made up for the Fremen. Here it is a "
+                .. "picture for the calm part of a person, not a place the traveler plans to visit.")
             placed("answer")
             shot("answer")
             tap("ai_ask")
@@ -462,22 +462,22 @@ return {
             at("reader_ai", "Cancel did not go back to the answer")
             h.assert(#ai.asked == asked + 1, "asked again")
             tap("ai_ask")
-            h.type("And what is the sea round it?")
+            h.type("And what is the sand round it?")
             h.type("\n"); h.idle()
             o = job()
-            h.assert(#o.history == 1 and o.history[1].question == "Is Tahiti a real place here?", "history 1")
+            h.assert(#o.history == 1 and o.history[1].question == "Is a sietch a real place?", "history 1")
             tap("ai_cancel")
             at("reader_ai", "Cancel after Ask more")
             h.assert(o.job.cancelled, "not cancelled")
             tap("ai_ask")
-            h.type("Why an island? A question long enough not to fit on the one line that the heading of the sheet has.")
+            h.type("Why a sietch? A question long enough not to fit on the one line that the heading of the sheet has.")
             h.type("\n"); h.idle()
             ok("Because it is small.")
             shot("answer-long-question")
             tap("ai_save")
             h.assert(screen() == nil and not reader.highlight.selected_text, "not closed by Save: " .. h.stack())
             local notes = reader.annotation.annotations
-            h.assert(#notes == 1 and notes[1].note:match("^Why an island.-\n\nBecause it is small%.$"), "the note")
+            h.assert(#notes == 1 and notes[1].note:match("^Why a sietch.-\n\nBecause it is small%.$"), "the note")
             shot("noted")
             reader.highlight:deleteHighlight(1); h.idle()
 
@@ -491,6 +491,7 @@ return {
             h.idle()
             h.assert(#notes == 1, "saved " .. #notes)
             router.closeSheets()
+            turn(home_page) -- the second tap may have been on the page, and turned it
             select_line(-6)
             at("selection_bar", "no pill over the saved words")
             tap("select_explain")
@@ -640,7 +641,7 @@ return {
             -- A question that fails is headed by the action, not by the question.
             select_line(-6)
             tap("select_ask")
-            h.type("Is Tahiti a real place here?")
+            h.type("Is a sietch a real place?")
             h.type("\n"); h.idle()
             at("reader_ai", "the question was not asked")
             net.on = false
@@ -776,7 +777,7 @@ return {
         end
         -- A book turned to landscape: fewer lines to a page, and the sheets still fit.
         if wanted("wide") then
-            if not h.reader() then open_book("moby") end
+            if not h.reader() then open_book("dune") end
             reader:handleEvent(Event:new("GotoXPointer", found[1].start)); h.idle()
             reader:handleEvent(Event:new("SetRotationMode", 1)); h.idle(40)
             local wide, high = Screen:getWidth(), Screen:getHeight()
@@ -818,31 +819,30 @@ return {
         end
 
         -- What an answer looked up. The samples are those of the drawings.
-        local QUEEQUEG = "Queequeg is the harpooner Ishmael meets at the Spouter-Inn, where they have to share a bed. "
-            .. "Ishmael fears him at first, then calls him his bosom friend. He comes from Rokovoko, an island on no "
-            .. "map, where his father is king."
-        local BRIT = "Brit is the tiny floating life that right whales feed on, mostly copepods about as big as a grain "
-            .. "of rice. They gather in swarms thick enough to color the sea. Melville\226\128\153s yellow meadows were "
-            .. "most likely one of these."
+        local STILGAR = "Stilgar leads the Fremen of Sietch Tabr. He is careful with strangers and exact about water, and "
+            .. "his people follow him because he is fair. He takes Paul and Jessica in after they cross the desert."
+        local DUNES = "Wind lifts grains of sand up the gentle side of a dune and drops them over the steep one. Grain by "
+            .. "grain the whole dune walks downwind. Small ones can move tens of meters in a year; large ones are much "
+            .. "slower."
         local function place(chapter, label, before, match, after)
             return { start = "x" .. label, ["end"] = "y" .. label, page = tonumber(label), label = label,
                      chapter = chapter, before = before, match = match, after = after }
         end
         local PLACES = {
-            place("Chapter 4, The Counterpane", "28", "Upon waking next morning about daylight, I found ",
-                "Queequeg", "\226\128\153s arm thrown over me in the most loving and affectionate manner."),
-            place("Chapter 10, A Bosom Friend", "53", "Through all his unearthly tattooings, I thought I saw the ",
-                "traces", " of a simple honest heart\226\128\166"),
-            place("Chapter 12, Biographical", "59", "", "Queequeg", " was a native of Rokovoko, an island far away "
-                .. "to the West and South. It is not down in any map; true places never are."),
+            place("Chapter 4, The Long Shadow", "28", "", "Stilgar", " counted the water twice, wrote nothing down, "
+                .. "and told them how far they would walk that night."),
+            place("Chapter 10, Two Strangers", "53", "They waited on the rock until Stilgar ", "lifted his hand",
+                ", and only then did anybody speak\226\128\166"),
+            place("Chapter 12, Counted Water", "59", "It was said of ", "Stilgar", " that he had never raised his "
+                .. "voice under a roof, and that nobody had needed him to."),
         }
         local function source(title, path, host)
             host = host or "en.wikipedia.org"
             return { title = title, host = host, url = "https://" .. host .. path }
         end
         local SOURCES = {
-            source("Right whale", "/wiki/Right_whale"), source("Copepod", "/wiki/Copepod"),
-            source("Calanus finmarchicus", "/wiki/Calanus_finmarchicus"),
+            source("Dune", "/wiki/Dune"), source("Barchan", "/wiki/Barchan"),
+            source("Saltation (geology)", "/wiki/Saltation_(geology)"),
         }
         local function many(n, list)
             local out = {}
@@ -880,14 +880,14 @@ return {
         end
         local function on_book()
             -- Opened anew: after a turn KOReader holds standby itself while it lays the book out again.
-            open_book("moby")
+            open_book("dune")
             reader:handleEvent(Event:new("GotoXPointer", found_passage)); h.idle()
             home_page = reader:getCurrentPage()
         end
 
         if wanted("lookup") then
             on_book()
-            question("Who is Queequeg?")
+            question("Who is Stilgar?")
             local o = job()
             h.assert(type(o.search) == "function" and type(o.on_status) == "function", "no search, or no on_status")
             shot("lookup-asking")
@@ -904,7 +904,7 @@ return {
             h.assert(#refreshes == 2 and refreshes[2].region.h <= units.u(30), "more than the line refreshed")
             placed("searching the web", false)
             shot("searching-web")
-            found(QUEEQUEG, { book = true, web = false }, PLACES)
+            found(STILGAR, { book = true, web = false }, PLACES)
             h.assert(key_label() == "3 pages" and h.find(PAST), "foot of the book: " .. tostring(key_label()))
             h.assert(math.abs(h.find("ai_used").dimen.h - units.u(48)) <= 1, "the key is not 48 high")
             sheet_ok("from the book")
@@ -928,8 +928,8 @@ return {
 
             -- Every foot: what was used, and cited.
             local function foot(name, used, places, sources, words, label)
-                question("What is brit?")
-                found(BRIT, used, places, sources)
+                question("Do dunes really move?")
+                found(DUNES, used, places, sources)
                 h.assert(h.find(words), name .. ": not " .. words)
                 h.assert(key_label() == label, name .. ": " .. tostring(key_label()))
                 sheet_ok(name)
@@ -946,7 +946,7 @@ return {
             foot("nothing", {}, {}, {}, PAST, nil)
 
             -- A search while an answer arrives that stays: the words under it change at once.
-            question("What is brit?")
+            question("Do dunes really move?")
             o = job()
             say(PAGES:sub(1, 900))
             h.assert(h.find(PAST), "arriving, nothing searched")
@@ -958,7 +958,7 @@ return {
             away()
 
             -- A search after text was told: taken back, and back to the small sheet.
-            question("What is brit?")
+            question("Do dunes really move?")
             o = job()
             say(PAGES:sub(1, 900))
             h.assert(h.find("page_next") and not h.find("ai_used"), "not arriving")
@@ -976,7 +976,7 @@ return {
             away()
 
             -- The widest foot in pages: more than nine of them, and twelve sources.
-            question("What is brit?")
+            question("Do dunes really move?")
             o = job()
             say(PAGES:rep(8))
             h.assert(not h.find("ai_used"), "a key while arriving")
@@ -1012,7 +1012,7 @@ return {
             away()
 
             -- A sheet that opened in pages keeps them, also when looked at again.
-            question("Who is Queequeg?")
+            question("Who is Stilgar?")
             say(PAGES)
             local height = router.current().dimen.h
             found("Short after all.", { book = true }, PLACES)
@@ -1024,24 +1024,24 @@ return {
 
             -- The note keeps the sources of the web, not the places of the book.
             local notes = reader.annotation.annotations
-            question("What is brit?")
-            found(BRIT, { web = true, book = true }, PLACES, { SOURCES[1], SOURCES[2] })
+            question("Do dunes really move?")
+            found(DUNES, { web = true, book = true }, PLACES, { SOURCES[1], SOURCES[2] })
             tap("ai_save")
-            h.assert(#notes == 1 and notes[1].note == "What is brit?\n\n" .. BRIT
-                .. "\n\nSources: Right whale (en.wikipedia.org), Copepod (en.wikipedia.org)", "note: " .. notes[1].note)
+            h.assert(#notes == 1 and notes[1].note == "Do dunes really move?\n\n" .. DUNES
+                .. "\n\nSources: Dune (en.wikipedia.org), Barchan (en.wikipedia.org)", "note: " .. notes[1].note)
             reader.highlight:deleteHighlight(1); h.idle()
-            question("Who is Queequeg?")
-            found(QUEEQUEG, { book = true }, PLACES)
+            question("Who is Stilgar?")
+            found(STILGAR, { book = true }, PLACES)
             tap("ai_save")
-            h.assert(#notes == 1 and notes[1].note == "Who is Queequeg?\n\n" .. QUEEQUEG, "note: " .. notes[1].note)
+            h.assert(#notes == 1 and notes[1].note == "Who is Stilgar?\n\n" .. STILGAR, "note: " .. notes[1].note)
             reader.highlight:deleteHighlight(1); h.idle()
             router.closeSheets()
         end
 
         if wanted("sources") then
             on_book()
-            question("What is brit?")
-            found(BRIT, { web = true }, {}, SOURCES)
+            question("Do dunes really move?")
+            found(DUNES, { web = true }, {}, SOURCES)
             sheet_ok("from the web")
             shot("from-web")
             tap("ai_used")
@@ -1052,7 +1052,7 @@ return {
             tap("ai_source_1")
             at("reader_ai_source")
             h.assert(router.current().code and router.current().side == 203, "no code of 203")
-            h.assert(h.find("en.wikipedia.org/wiki/Right_whale"), "the address without its scheme")
+            h.assert(h.find("en.wikipedia.org/wiki/Dune"), "the address without its scheme")
             sheet_ok("source")
             shot("source")
             tap("ai_back")
@@ -1066,8 +1066,8 @@ return {
             local cyrillic = "https://mn.wikipedia.org/wiki/" .. ("%D0%BC%D0%BE%D0%BD%D0%B3%D0%BE%D0%BB_"):rep(8)
             local endless = "https://example.org/a/very/long/way/" .. ("and-further-still/"):rep(60) .. "end"
             for _, case_ in ipairs({ { "source-encoded", cyrillic, true }, { "source-too-long", endless, false } }) do
-                question("What is brit?")
-                found(BRIT, { web = true }, {}, { { title = "A page whose title is far too long to stand on the one "
+                question("Do dunes really move?")
+                found(DUNES, { web = true }, {}, { { title = "A page whose title is far too long to stand on the one "
                     .. "line of a heading", host = "example.org", url = case_[2] } })
                 tap("ai_used"); tap("ai_source_1")
                 at("reader_ai_source")
@@ -1078,8 +1078,8 @@ return {
             end
 
             -- Places first, then sources, over several pages; the page is kept over a source.
-            question("What is brit?")
-            found(BRIT, { web = true, book = true }, PLACES, many(9, SOURCES))
+            question("Do dunes really move?")
+            found(DUNES, { web = true, book = true }, PLACES, many(9, SOURCES))
             h.assert(key_label() == "12 sources", tostring(key_label()))
             tap("ai_used")
             h.assert(h.find("ai_place_1") and h.find("page_next"), "no places first, or no pager")
@@ -1101,10 +1101,10 @@ return {
 
             -- Each of the three, closed every way: the selection goes, nothing comes back.
             local opened = {
-                reader_ai_places = function() found(QUEEQUEG, { book = true }, PLACES); tap("ai_used") end,
-                reader_ai_sources = function() found(BRIT, { web = true }, {}, SOURCES); tap("ai_used") end,
+                reader_ai_places = function() found(STILGAR, { book = true }, PLACES); tap("ai_used") end,
+                reader_ai_sources = function() found(DUNES, { web = true }, {}, SOURCES); tap("ai_used") end,
                 reader_ai_source = function()
-                    found(BRIT, { web = true }, {}, SOURCES); tap("ai_used"); tap("ai_source_1")
+                    found(DUNES, { web = true }, {}, SOURCES); tap("ai_used"); tap("ai_source_1")
                 end,
             }
             local ways = {
@@ -1150,7 +1150,7 @@ return {
                 shot(what)
             end
             pick()
-            found(BRIT, { web = true, book = true }, PLACES, SOURCES)
+            found(DUNES, { web = true, book = true }, PLACES, SOURCES)
             fits("wide-from-web")
             tap("ai_used")
             fits("wide-sources")
@@ -1168,18 +1168,18 @@ return {
                 + sheet.areas[1].dimen.h, "the keys are off the sheet")
             router.closeSheets(); h.idle()
             pick()
-            found(QUEEQUEG, { book = true }, PLACES)
+            found(STILGAR, { book = true }, PLACES)
             tap("ai_used")
             fits("wide-places")
             router.closeSheets(); h.idle()
             pick()
-            found(BRIT, { web = true }, {}, { { title = "Endless", host = "example.org", url = endless } })
+            found(DUNES, { web = true }, {}, { { title = "Endless", host = "example.org", url = endless } })
             tap("ai_used"); tap("ai_source_1")
             fits("wide-source-too-long")
             router.closeSheets(); h.idle()
             -- About the longest address that has a code: it may not shrink, and must still be all on screen.
             pick()
-            found(BRIT, { web = true }, {}, { { title = "Long", host = "example.org",
+            found(DUNES, { web = true }, {}, { { title = "Long", host = "example.org",
                 url = "https://example.org/" .. ("abcdefghi/"):rep(50) } })
             tap("ai_used"); tap("ai_source_1")
             local dense = router.current()

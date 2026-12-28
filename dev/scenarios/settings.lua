@@ -1,4 +1,4 @@
--- books: moby
+-- books: dune
 -- portable: yes
 -- Settings: what the system cannot do is absent, each way of leaving asks on a sheet, the themes and
 -- "Sleep after" take effect in place.

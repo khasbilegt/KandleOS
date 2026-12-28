@@ -1,4 +1,4 @@
--- books: moby
+-- books: dune
 -- portable: yes
 -- Add books, with stand-ins for Wi-Fi and kandle/receive: every state, few updates, the books in the
 -- Library afterwards, Wi-Fi and sleep put back, a server that ended by itself, and the ways out, each back
@@ -9,7 +9,7 @@ local server = { starts = 0, stops = 0 }
 
 return {
     setup = function(h)
-        pcall(h.seed, "moby", { percent = 0.4, ago = 60 }) -- a book to resume, when there are books
+        pcall(h.seed, "dune", { percent = 0.4, ago = 60 }) -- a book to resume, when there are books
         package.loaded["kandle/receive"] = {
             start = function(o)
                 server.starts = server.starts + 1
@@ -132,7 +132,7 @@ return {
         h.shot("4-receiving")
 
         -- A book really arrives: a copy with its cover, or a plain one when there is none to copy.
-        local text = before > 0 and assert(io.open(h.book("moby"), "rb")):read("*a")
+        local text = before > 0 and assert(io.open(h.book("dune"), "rb")):read("*a")
             or "Words."
         local arrived = before > 0 and "arrived.epub" or "arrived.txt"
         local to = assert(io.open(library.booksDir() .. "/" .. arrived, "wb"))

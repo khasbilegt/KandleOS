@@ -13,7 +13,7 @@ import release
 WORK = run.DEV / "runs" / f"ai-{uuid.uuid4().hex[:6]}"
 NAME = "kandle-ai-" + uuid.uuid4().hex[:8]
 KEY = "sk-test-" + uuid.uuid4().hex + uuid.uuid4().hex
-PASSAGE = "insularTahiti" + uuid.uuid4().hex[:8]
+PASSAGE = "hiddenSietch" + uuid.uuid4().hex[:8]
 SECRET_ANSWER = "answerword" + uuid.uuid4().hex[:8]
 CLAUDE = (run.PLUGIN / "kandle/ai/claude.lua").read_text()
 MODEL = re.search(r'MODEL = "([^"]+)"', CLAUDE).group(1)
@@ -258,8 +258,8 @@ def whole_result(text, cut=False, web=False, book=False, places=(), sources=()):
             "places": list(places), "sources": list(sources)}
 
 
-BASE = {"kind": "explain", "text": PASSAGE, "before": "An ", "after": " in the sea.", "title": "Moby Dick",
-        "author": "Herman Melville"}
+BASE = {"kind": "explain", "text": PASSAGE, "before": "An ", "after": " in the rock.", "title": "Dune",
+        "author": "Frank Herbert"}
 
 
 def inside(command):
@@ -594,7 +594,7 @@ def secrets(host, good):
     host.send("cancel", id=ident)
     host.wait("cancelled")
     holding = inside(f"grep -rl -e {KEY} -e {PASSAGE} -e {SECRET_ANSWER} /work/data /tmp /var/tmp 2>/dev/null").split()
-    check("only the key's own file holds anything of it", holding == ["/work/data/settings/kandleos-claude-key"],
+    check("no file holds anything of it, not even the key's own", holding == [],
           holding)
 
 
@@ -686,7 +686,7 @@ def bodies(listener):
     return [json.loads(r["request"].partition(b"\r\n\r\n")[2]) for r in listener.seen]
 
 
-def place(n, match="Queequeg"):
+def place(n, match="Stilgar"):
     return {"start": f"/p[{n}]", "end": f"/p[{n}].8", "page": n, "label": str(n), "chapter": f"Chapter {n}",
             "before": "Then ", "match": match, "after": " spoke."}
 
@@ -714,13 +714,13 @@ def tools(host, good):
         return body["messages"][-1]["content"]
 
     # one search of the book, cited
-    first = asks(thinking("Hmm. Монгол", "sig+/=\\x"), said("Let me look. "), book_call("t1", "Queequeg"))
-    final = turn(said("He is a harpooner.", from_book("place-2"), from_book("place-1"), from_book("place-2")))
+    first = asks(thinking("Hmm. Монгол", "sig+/=\\x"), said("Let me look. "), book_call("t1", "Stilgar"))
+    final = turn(said("He is a leader.", from_book("place-2"), from_book("place-1"), from_book("place-2")))
     result, sent, statuses, texts = run([first, final], BOOK)
     check("book: the answer, the places in the order first cited",
-          result == whole_result("He is a harpooner.", book=True, places=[place(7), place(3)]), result)
+          result == whole_result("He is a leader.", book=True, places=[place(7), place(3)]), result)
     check("book: the short words before the search are taken back", statuses == [("book", True)]
-          and (not texts or texts[-1] == "He is a harpooner."), (statuses, texts))
+          and (not texts or texts[-1] == "He is a leader."), (statuses, texts))
     check("book: two requests, the same tools and system", len(sent) == 2 and sent[0]["tools"] == sent[1]["tools"]
           and sent[0]["system"] == sent[1]["system"] and [t["name"] for t in sent[0]["tools"]] == ["search_book"],
           len(sent))
@@ -734,13 +734,13 @@ def tools(host, good):
     check("book: the turn goes back as it came", sent[1]["messages"][1] == {"role": "assistant", "content": [
         {"type": "thinking", "thinking": "Hmm. Монгол", "signature": "sig+/=\\x"},
         {"type": "text", "text": "Let me look. "},
-        {"type": "tool_use", "id": "t1", "name": "search_book", "input": {"query": "Queequeg"}}]},
+        {"type": "tool_use", "id": "t1", "name": "search_book", "input": {"query": "Stilgar"}}]},
         sent[1]["messages"][1])
     block = results(sent[1])[0]
     check("book: only tool results, with search results that can be cited",
           len(results(sent[1])) == 1 and block["tool_use_id"] == "t1" and "is_error" not in block
           and block["content"][0] == {"type": "search_result", "source": "place-1", "title": "Chapter 3, page 3",
-                                      "content": [{"type": "text", "text": "Then Queequeg spoke."}],
+                                      "content": [{"type": "text", "text": "Then Stilgar spoke."}],
                                       "citations": {"enabled": True}}
           and block["content"][1]["source"] == "place-2", block)
 
@@ -815,15 +815,15 @@ def tools(host, good):
           result == whole_result("Quick.", book=True), result)
 
     # the web
-    url = "https://www.Example.org:443/right%20whale?a=1"
-    searched = turn(said("I'll check. "), web_call("s1", "brit"),
-                    web_result("s1", ("Right whale", url)),
-                    said("Brit is food. ", from_web(url, "  Right\n**whale** "), from_web("ftp://x.org/", "no"),
+    url = "https://www.Example.org:443/sand%20dune?a=1"
+    searched = turn(said("I'll check. "), web_call("s1", "dune"),
+                    web_result("s1", ("Sand dune", url)),
+                    said("Dunes walk. ", from_web(url, "  Sand\n**dune** "), from_web("ftp://x.org/", "no"),
                          from_web("http://en.wikipedia.org/wiki/Copepod", ""), from_web(url, "again")),
                     said("Small."))
     result, sent, statuses, texts = run([searched], web=True)
-    check("web: the answer and its sources", result == whole_result("Brit is food. Small.", web=True, sources=[
-        {"title": "Right whale", "url": url, "host": "example.org"},
+    check("web: the answer and its sources", result == whole_result("Dunes walk. Small.", web=True, sources=[
+        {"title": "Sand dune", "url": url, "host": "example.org"},
         {"title": "en.wikipedia.org", "url": "http://en.wikipedia.org/wiki/Copepod", "host": "en.wikipedia.org"}]),
         result)
     check("web: status, the preamble taken back", statuses == [("web", True)], statuses)
@@ -999,7 +999,7 @@ def tools(host, good):
     host.send("cancel", id=host.n)
     host.wait("cancelled")
     holding = inside(f"grep -rl -e {KEY} -e {PASSAGE} -e {SECRET_ANSWER} /work/data /tmp /var/tmp 2>/dev/null").split()
-    check("searching: nothing private in a file", holding == ["/work/data/settings/kandleos-claude-key"], holding)
+    check("searching: nothing private in a file", holding == [], holding)
 
 
 def keys(host):
@@ -1020,6 +1020,47 @@ def keys(host):
           {k: v for k, v in saved.items() if k != "read"})
     again = key(key=KEY, umask=0)
     check("saved again, still 0600", again["ok"] and again["mode"] == "rw-------")
+
+    # the file is sealed, the secret is somewhere else
+    path, secret = "/work/data/settings/kandleos-claude-key", "/var/local/kandleos/key-secret"
+    def ask_again():
+        host.send("key", look=True)
+        return host.wait("key")
+    key(key=KEY)
+    first = inside(f"od -An -tx1 {path}")
+    check("the key cannot be read in its file", inside(f"grep -c {KEY} {path}").strip() == "0" and first)
+    check("the secret: 32 bytes, 0600, away from the storage", inside(f"stat -c '%s %a' {secret}").strip() == "32 600",
+          inside(f"stat -c '%s %a' {secret}"))
+    key(key=KEY)
+    check("never sealed the same way twice", inside(f"od -An -tx1 {path}") != first)
+    inside(f"cp {path} /tmp/kept")
+    inside(f"printf x | dd of={path} bs=1 seek=40 conv=notrunc 2>/dev/null")
+    check("one byte changed: no key", ask_again()["read"] == "")
+    inside(f"cp /tmp/kept {path}; mv {secret} /tmp/secret")
+    check("a copy of the storage alone: no key", ask_again()["read"] == "")
+    inside(f"mv /tmp/secret {secret}")
+    check("with the secret back: the key", ask_again()["read"] == KEY)
+    inside(f"mv {path} {path}.tmp; head -c 200 /dev/zero > {path}")
+    check("a save cut off half-way: the key", ask_again()["read"] == KEY)
+    inside(f"rm -f {path}.tmp {secret}; printf '{KEY}\\n' > {path}")
+    old = ask_again()
+    check("a key that 0.5 saved: read, and sealed on the way", old["read"] == KEY and old["mode"] == "rw-------"
+          and inside(f"grep -c {KEY} {path}").strip() == "0" and ask_again()["read"] == KEY, old)
+    inside(f"rm -f {path}; printf '{KEY}\\n' > {path}.tmp")
+    left = ask_again()
+    check("what a cut-off save of 0.5 left: read, sealed and in its place", left["read"] == KEY and left["mode"] == "rw-------"
+          and inside(f"cat {path}* | grep -c {KEY}").strip() == "0" and inside(f"ls {path}*").split() == [path], left)
+    inside(f"printf '{KEY}\\n' > {path}.tmp")
+    check("a stray part beside a good key goes", ask_again()["read"] == KEY and inside(f"ls {path}*").split() == [path])
+    inside(f"rm -rf {path} {secret} /var/local/kandleos; : > /var/local/kandleos")
+    refused = key(key=KEY)
+    check("no place for the secret: not saved at all", refused["ok"] is False and refused["reason"] == "write"
+          and refused["read"] == "" and not inside(f"ls {path}* 2>/dev/null").strip(), refused)
+    inside("rm -f /var/local/kandleos")
+    key(key=KEY)
+    key()
+    check("removed: neither file is left", not inside(f"ls {path}* {secret}* 2>/dev/null").strip())
+    key(key=KEY)
 
 
 def orphan(what, listener, script, **limits):

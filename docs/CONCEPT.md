@@ -1,6 +1,6 @@
 # KandleOS
 
-An operating system for jailbroken Kindles. Turn the Kindle on and KandleOS starts. Sleep, wake, Wi-Fi, USB, updates and the lockscreen are all KandleOS. Amazon's interface never appears unless you ask for it.
+An operating system for jailbroken Kindles. In full mode the Kindle starts with it: sleep, wake, Wi-Fi, updates and the lockscreen are all KandleOS, and Amazon's interface never appears unless you ask for it. In app mode it is opened from Amazon's library when you want it, and closing it leads back there.
 
 It is built the way Omarchy is built on Arch: Amazon's kernel and hardware drivers stay underneath, KOReader's engine renders the books, and everything you see and touch is ours.
 
@@ -53,6 +53,7 @@ The default lockscreen is a candle whose height is what is left of the book. It 
 - Reading statistics, OPDS and calibre: KOReader has them, KandleOS has no way to them
 
 ### Version 2
+- **More like this**: what to read next, from the books you finished and the passages you marked. The same rules as the rest of the AI: only when asked, only with your key, and it says what it sends
 - Notes tab gathering highlights and saved answers across books; export
 - Recap ("where was I?")
 - Shareable theme files, progress sync, Mac installer app
@@ -66,7 +67,7 @@ The default lockscreen is a candle whose height is what is left of the book. It 
 
 - Sent with each request: the selected text, a few sentences around it, the book's title and author, and with Ask the question and the earlier turns of the same sheet. To answer from the book, also short passages that a search of the pages already read found. Settings says so. Translate never searches.
 - With web search on, the service may search the web with words it writes from the selection and the question.
-- Keys stay on the device, in their own file, never in logs. The file is on the Kindle's storage, so a computer on the USB cable can read it.
+- Keys stay on the device, in their own file, never in logs. The file is encrypted with a secret that is not on the USB drive, so a copy of that drive cannot be opened; someone with root access to the Kindle, or who changes KandleOS's own files, can still get it.
 - HTTPS certificates and host names are always checked, and a failure stops the request. Plain HTTP is allowed only for a local model the reader set up, and for the phone page, which closes when you leave it. A key sent from the QR code's page is sealed with a secret that only the code carries; typed at the plain address it crosses the Wi-Fi as it is, and the screen asks for a trusted network. Sealing protects against listening, not against someone who can change the page.
 - Nothing past the page on screen is sent: the search of the book stops where the screen ends. The service is told not to tell what happens later in the book, also not from what it finds on the web; that part is an instruction, not a guarantee.
 

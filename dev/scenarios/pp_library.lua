@@ -8,7 +8,7 @@ end
 
 return {
     setup = function(h)
-        h.seed("moby", { percent = 0.40, ago = 60 })
+        h.seed("dune", { percent = 0.40, ago = 60 })
         h.seed("mongol", { percent = 0.75, ago = 3600 })
         h.seed("pride", { percent = 1, ago = 7200, status = "complete" })
         -- Amazon's copy protection, in both of its forms, and a report of Amazon's own programs.
@@ -119,6 +119,8 @@ return {
         h.shot("search-e-all")
         h.tap("query"); h.idle(); h.type("qqq"); h.idle()
         h.shot("search-none")
+        for _ = 1, 400 do if not library.busy() then break end h.wait(0.3) end -- the real ones have come
+        h.idle()
         -- What new books are about comes one by one: the results are drawn again only when they change.
         local units = require("kandle/units")
         local function comes(book)
@@ -133,7 +135,7 @@ return {
         h.assert(#comes(other) > 0 and h.find("found_1"), "a title that matches now is not shown")
         other.title = title
         h.assert(#comes(other) > 0 and not h.find("found_1"), "a title that matches no more is still shown")
-        h.tap("clear"); h.idle(); h.tap("search"); h.idle(); h.type("moby"); h.idle()
+        h.tap("clear"); h.idle(); h.tap("search"); h.idle(); h.type("dune"); h.idle()
         local hit, miss
         for _, book in ipairs(library.books()) do
             if lib.visible[book.path] then hit = book else miss = book end
@@ -145,10 +147,10 @@ return {
         -- Done with nothing typed, and the tab one is on, both lead back to all the books.
         h.tap("clear"); h.idle(); h.tap("search"); h.idle(); h.type("\n"); h.wait(1); h.idle()
         h.assert(not lib.searching and h.find("filter"), "Done with nothing typed keeps the search")
-        h.tap("search"); h.idle(); h.type("moby"); h.type("\n"); h.wait(1); h.idle()
+        h.tap("search"); h.idle(); h.type("dune"); h.type("\n"); h.wait(1); h.idle()
         h.tap("tab_library"); h.idle()
         h.assert(not lib.searching and h.find("book_2"), "the tab does not lead back")
-        h.tap("search"); h.idle(); h.type("moby"); h.idle()
+        h.tap("search"); h.idle(); h.type("dune"); h.idle()
         -- The panel takes the keyboard away: the results use the room.
         h.tap("status_bar"); h.wait(1); h.idle()
         h.assert(top() == "quick_panel", h.stack())

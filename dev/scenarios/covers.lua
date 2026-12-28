@@ -1,4 +1,4 @@
--- books: moby
+-- books: dune
 -- 36 distinct covers, 9 a page: no buffer a live Cover holds may be freed.
 return {
     run = function(h)

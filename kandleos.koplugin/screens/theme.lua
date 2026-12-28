@@ -14,10 +14,10 @@ local _ = require("kandle/gettext")
 local TOP, W, H, COLUMN, ROW = 96, 244, 256, 260, 316
 local PAD, WORDS_H = 16, 224 -- the sample's words from the tile's edge, and the room they have
 
---- A passage of a book, so not translated.
-local SAMPLE = "Consider the subtleness of the sea; how its most dreaded creatures glide under water, unapparent "
-    .. "for the most part, and treacherously hidden beneath the loveliest tints of azure. Consider also the "
-    .. "devilish brilliance and beauty of many of its most remorseless tribes."
+--- A page of a book, so not translated. As QUIET in design/lib/kandle.py.
+local SAMPLE = "Consider how patient the sand is; how it keeps its true shape out of sight, and shows the eye only a "
+    .. "soft and golden country where nothing seems to wait. Consider also how still it lies at noon, when the heat "
+    .. "stands over the rocks like a held breath, and the smallest of its creatures rests in the shadow of a stone."
 
 local function sample(t)
     local fit = math.floor(WORDS_H / t.lh)

@@ -1,4 +1,4 @@
--- books: moby fieldnotes spiritual mongol
+-- books: dune fieldnotes spiritual mongol
 -- portable: yes
 -- Our Contents and Type over an EPUB and a PDF, opened from the reader controls under the supervisor's
 -- environment: go to a chapter, nested, long, hundreds and none; each text setting, kept for the book.
@@ -9,7 +9,7 @@ return {
     setup = function(h)
         ffi.C.setenv("KANDLEOS_SUPERVISED", "1", 1)
         ffi.C.setenv("KANDLEOS_RUN_DIR", "/out", 1)
-        h.seed("moby", { percent = 0.4, ago = 60 })
+        h.seed("dune", { percent = 0.4, ago = 60 })
         h.seed("fieldnotes", { percent = 0.1, ago = 600 })
     end,
     run = function(h)
@@ -62,7 +62,7 @@ return {
         end
 
         h.wait(4); h.idle(40)
-        local reader = enter("moby", "%.epub$")
+        local reader = enter("dune", "%.epub$")
         reader:handleEvent(Event:new("GotoPercent", 40)); h.idle()
 
         -- Contents: opens on the current chapter's page; a tap goes there.
@@ -103,8 +103,8 @@ return {
         -- Hundreds of nested entries with long titles, then none. Same fields as KOReader's.
         local real, many = reader.toc.toc, {}
         local pages = reader.document:getPageCount()
-        local long = "Of the Less Erroneous Pictures of Whales, and the True Pictures of Whaling Scenes, "
-            .. "in Paint; in Teeth; in Wood; in Sheet-Iron; in Stone; in Mountains; in Stars"
+        local long = "Of the Less Unreliable Maps of the Desert, and the True Accounts of Its Crossings, "
+            .. "in Boots; in Bread; in Engines; in Clocks; in Letters; in Mountains; in Stars"
         for i = 1, 320 do
             local p = 1 + math.floor((i - 1) * (pages - 1) / 320)
             many[i] = { page = p, depth = (i - 1) % 6 + 1, xpointer = reader.document:getPageXPointer(p),
@@ -175,6 +175,8 @@ return {
         change("type_size_5", function() return set.font_size == 27 end, "7-type-largest")
         change("type_size_1", function() return set.font_size == 17 end, "8-type-smallest")
         change("type_size_3", function() return set.font_size == 21 end)
+        -- KOReader sets a long book anew part by part, so each step is held against the one before it.
+        normal = reader.document:getPageCount()
         change("type_spacing_3", function() return set.line_spacing == 120 end, "9-type-open")
         h.assert(reader.document:getPageCount() > normal, "Open spacing changed nothing: " .. state())
         change("type_spacing_1", function() return set.line_spacing == 90 end, "10-type-tight")
@@ -235,7 +237,7 @@ return {
 
         -- Kept for the book: out and in again.
         leave()
-        reader = enter("moby", "%.epub$")
+        reader = enter("dune", "%.epub$")
         set = reader.document.configurable
         h.log("reopened", state())
         h.assert(set.font_size == 24 and set.line_spacing == 90 and set.h_page_margins[1] == 24

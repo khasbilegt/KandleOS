@@ -19,7 +19,7 @@ describe("wrap", function()
         eq({ "one two", "three" }, textutil.wrap("one two three", measure, 8))
     end)
     it("breaks after a hyphen without adding a space", function()
-        eq({ "Moby-", "Dick" }, textutil.wrap("Moby-Dick", measure, 6))
+        eq({ "Three-", "Body" }, textutil.wrap("Three-Body", measure, 6))
     end)
     it("leaves the remainder on the last allowed line", function()
         eq({ "aaa", "bbb ccc ddd" }, textutil.wrap("aaa bbb ccc ddd", measure, 3, 2))
@@ -35,7 +35,7 @@ end)
 describe("wrap of a growing text", function()
     local texts = {
         "one two three four five six seven eight nine ten",
-        "a Moby-Dick of well-known half-understood things -- and x-",
+        "a Three-Body of well-known half-understood things -- and x-",
         "Энэ аймшигт далай ногоон газрыг хүрээлдэг шиг хүний сэтгэлд амар амгалан",
         ("這是一個很長的句子。"):rep(8),
         "Ab " .. ("longword"):rep(12) .. "  end  of\tit " .. ("z"):rep(30) .. "-tail",
@@ -83,9 +83,9 @@ describe("wording", function()
         eq("about 7 hours", format.time_left(7 * 3600))
     end)
     it("tidies chapter titles", function()
-        eq("Chapter 58, Brit", format.chapter("CHAPTER 58. Brit."))
+        eq("Chapter 58, Shade", format.chapter("CHAPTER 58. Shade."))
         eq("Chapter 3", format.chapter("Chapter 3."))
-        eq("Loomings", format.chapter("  Loomings. "))
+        eq("First Light", format.chapter("  First Light. "))
         eq(nil, format.chapter(""))
     end)
     it("starts the passage at a sentence", function()
@@ -165,6 +165,6 @@ describe("shelf on a Kindle", function()
         eq({ false, true }, { shelf.isBook("My Clippings.txt"), shelf.isBook("Clippings.txt") })
         eq(false, shelf.isBook("KPPMainAppV2_7266_crash_Dec_23_09.36.23_2026.txt"))
         eq({ true, true, true, false }, { shelf.skipDir("koreader"), shelf.skipDir("Extensions"),
-            shelf.skipDir("Moby.sdr"), shelf.skipDir("documents") })
+            shelf.skipDir("Dune.sdr"), shelf.skipDir("documents") })
     end)
 end)

@@ -3,6 +3,7 @@ local Blitbuffer = require("ffi/blitbuffer")
 local RenderImage = require("ui/renderimage")
 local log = require("kandle/log")
 local root = require("kandle/env").root
+local theme = require("kandle/theme")
 local units = require("kandle/units")
 
 local icons = {}
@@ -31,12 +32,15 @@ function icons.mask(name, size)
     return cache[key], px
 end
 
---- A black and white picture from art/, w x h in units.
+--- A picture from art/, w x h in units: ink on the theme's paper, so white on black under Night.
 function icons.art(name, w, h)
     local pw, ph = units.u(w), units.u(h)
-    local key = "art:" .. name .. ":" .. pw
+    local dark = theme.color("paper").a < 128
+    local key = ("art:%s:%d:%s"):format(name, pw, tostring(dark))
     if cache[key] == nil then
-        cache[key] = render(root .. "/art/" .. name .. ".svg", pw, ph) or false
+        local bb = render(root .. "/art/" .. name .. ".svg", pw, ph)
+        if bb and dark then bb:invertRect(0, 0, pw, ph) end
+        cache[key] = bb or false
     end
     return cache[key]
 end

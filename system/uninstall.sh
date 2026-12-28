@@ -33,7 +33,7 @@ fi
 if [ -f $V/passcode ]; then touch $R/var/local/system/userpasswdenabled || no "could not turn the passcode back on."; fi
 rm -rf $V $U
 D=$R/mnt/us/documents    # what tap.sh and taps/ are called there
-rm -f "$D/Try KandleOS.sh" "$D/KandleOS boot "[123]" - "*.sh "$D/KandleOS boot off.sh"
+rm -f "$D/KandleOS.sh" "$D/Try KandleOS.sh" "$D/KandleOS boot "[123]" - "*.sh "$D/KandleOS boot off.sh"
 rm -f $R/var/tmp/kandleos*
 sync
 echo "KandleOS is removed. Your books are untouched. Restart the Kindle now."

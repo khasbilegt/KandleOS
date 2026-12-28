@@ -1,14 +1,14 @@
--- books: moby about nocover mongol crime
+-- books: dune about nocover mongol crime
 -- portable: yes
 -- The four screens of the bottom tabs, to lay over design/png/nav/bars (TabHome, TabLibrary, TabSearch, BarPanel):
 -- the bar's signs, the tabs, the search in the Library's own row, the panel; and on Home what a book is about,
 -- also for a book whose details an earlier version read.
-local TAHITI = "For as this appalling ocean surrounds the verdant land, so in the soul of man there lies one insular "
-    .. "Tahiti, full of peace and joy, but encompassed by all the horrors of the half known life."
+local PASSAGE = "For as this restless desert surrounds the sheltered cliff, so in every traveler there lies one hidden "
+    .. "sietch, full of water and quiet voices, but encircled by all the weather of a life half understood."
 return {
     setup = function(h)
-        h.seed("moby", { percent = 0.40, ago = 60, data = {
-            v = 1, chapter = "CHAPTER 58. Brit.", passage = TAHITI, seconds_left = 7 * 3600 } })
+        h.seed("dune", { percent = 0.40, ago = 60, data = {
+            v = 1, chapter = "CHAPTER 58. Shade.", passage = PASSAGE, seconds_left = 7 * 3600 } })
         h.seed("about", { ago = 1800 })
         -- the same book again, with its details as version 0.3 kept them
         local older = h.books_dir .. "/older.epub"

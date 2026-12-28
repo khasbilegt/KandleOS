@@ -132,8 +132,8 @@ describe("ai service", function()
 end)
 
 local function request(more)
-    local r = { kind = "explain", text = "insular", before = "An ", after = " Tahiti.", title = "Moby Dick",
-                author = "Herman Melville" }
+    local r = { kind = "explain", text = "hidden", before = "A ", after = " sietch.", title = "Dune",
+                author = "Frank Herbert" }
     for k, v in pairs(more or {}) do r[k] = v end
     return r
 end
@@ -166,7 +166,7 @@ describe("ai prompts", function()
         eq({ "user", "assistant", "user", "assistant", "user" }, roles)
         eq({ "first", "Who?", "second", "Why?" },
            { messages[2].content, messages[3].content, messages[4].content, messages[5].content })
-        eq(true, messages[1].content:find("insular", 1, true) ~= nil)
+        eq(true, messages[1].content:find("hidden", 1, true) ~= nil)
     end)
     it("bounds what it sends and keeps it UTF-8", function()
         local _, messages = prompts.build(request({ text = ("ы"):rep(9000), before = "\255" }), "English", "English")
@@ -319,5 +319,26 @@ describe("ai turns with searches", function()
         eq(true, prompts.build(request(), "English", "English", { web = true }):find("search the web, also when", 1, true) ~= nil)
         eq(prompts.build(request({ kind = "translate" }), "English", "English"),
            (prompts.build(request({ kind = "translate" }), "English", "English", { web = true })))
+    end)
+end)
+
+describe("seal", function()
+    local seal = require("kandle/seal")
+    local secret, nonce = ("s"):rep(32), ("n"):rep(16)
+    it("opens what it closed, of any length", function()
+        for _, n in ipairs({ 1, 31, 32, 33, 512 }) do
+            eq(("k"):rep(n), seal.open(secret, "a", seal.close(secret, "a", nonce, ("k"):rep(n))))
+        end
+    end)
+    it("opens nothing else", function()
+        local data = seal.close(secret, "a", nonce, "a key")
+        eq(nil, seal.open(("t"):rep(32), "a", data))
+        eq(nil, seal.open(secret, "b", data))
+        eq(nil, seal.open(secret, "a", data:sub(1, -2)))
+        eq(nil, seal.open(secret, "a", ""))
+        for i = 1, #data do
+            local other = data:sub(1, i - 1) .. string.char((data:byte(i) + 1) % 256) .. data:sub(i + 1)
+            eq(nil, seal.open(secret, "a", other))
+        end
     end)
 end)

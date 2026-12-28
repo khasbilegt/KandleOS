@@ -127,7 +127,7 @@ def app(port):
     status, body, _ = phone.request("GET", phone.home)
     check("the upload page is served", status == 200 and 'class="send"' in body, status)
     serving("on the screen")
-    for name in ("moby.epub", "fieldnotes.pdf"):
+    for name in ("dune.epub", "fieldnotes.pdf"):
         phone.send(run.FIXTURES / name)
     half = phone.half()
     say("uploaded")
@@ -149,7 +149,7 @@ def app(port):
 
 def main():
     run.fetch(None)
-    for name in ("moby.epub", "fieldnotes.pdf"):
+    for name in ("dune.epub", "fieldnotes.pdf"):
         if not (run.FIXTURES / name).exists():
             sys.exit("no fixtures, run: dev/run.py fixtures")
     shutil.rmtree(OUT, ignore_errors=True)

@@ -123,9 +123,12 @@ function Settings:build(canvas)
     local seconds = sleep.current()
     if seconds then opens("sleep_after", _("Sleep after"), sleep.label(seconds), "sleep_after") end
     row_of("time_zone", _("Time zone"), "kandle/clock")
+    if require("kandle/system").supervised() then row_of("start_up", _("Start-up"), "kandle/startup") end
     local number, development = version()
     local installed = number and (_("Version %1"):gsub("%%1", function() return number end))
         or development and _("Development") or nil
+    local found, newer = pcall(function() return require("kandle/releases").newer() end)
+    if found and newer then installed = _("%1 is ready"):gsub("%%1", function() return newer.version end) end
     if router.registered("software_update") then
         opens("software_update", _("Software update"), installed, "software_update")
     elseif installed then
@@ -147,7 +150,8 @@ function Settings:build(canvas)
     if way_out then
         canvas:add(m, y + 8, rule(w))
         y = y + 16
-        add(leader_row{ id = "leave", title = _("Restart or turn off"), h = ROW, on_tap = function()
+        local app = require("kandle/startup").app()
+        add(leader_row{ id = "leave", title = app and _("Close or turn off") or _("Restart or turn off"), h = ROW, on_tap = function()
             if not router.open("leave") then router.leave(way_out) end
         end })
     end

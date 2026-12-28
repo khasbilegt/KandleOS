@@ -31,7 +31,7 @@ for name, h in files.items():
         if t.bad or t.stack[:1] != []: problems.append(f'{name}: tags {t.bad} {t.stack}')
     links[name] = [x[:-8] for x in re.findall(r'href="([^"]+\.dc\.html)"', body)]
     problems += [f'{name}: no screen {x}' for x in links[name] if x not in files]
-    for bad in ('{{', 'opacity', 'shadow', 'gradient', 'blur', '\u2014'):
+    for bad in ('{{', 'opacity', 'shadow:', 'gradient', 'blur', '\u2014'):
         if bad in body: problems.append(f'{name}: {bad!r}')
     problems += [f'{name}: grey {c}' for c in set(re.findall(r'#[0-9a-f]{3}\b', body)) if c not in RAMP]
     problems += [f'{name}: font {s}' for s in re.findall(r'font-size[:=]"?([0-9.]+)', body)

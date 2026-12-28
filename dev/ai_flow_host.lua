@@ -1,10 +1,10 @@
--- books: moby fieldnotes
+-- books: dune fieldnotes
 -- portable: yes
 -- The KOReader half of dev/ai_flow_test.py; it does nothing alone. The real screens, kandle/ai, kandle/receive
 -- and key store: only Wi-Fi is stood in for, and kandle/ai is pointed at the test's own server. The two
 -- halves take turns through files in /out.
 return {
-    setup = function(h) h.seed("moby", { percent = 0.4, ago = 60 }) end,
+    setup = function(h) h.seed("dune", { percent = 0.4, ago = 60 }) end,
     run = function(h)
         local UIManager = require("ui/uimanager")
         local Event = require("ui/event")
@@ -69,9 +69,9 @@ return {
         end
 
         h.wait(3); h.idle(40)
-        require("kandle/library").open(h.book("moby")); h.idle(40)
+        require("kandle/library").open(h.book("dune")); h.idle(40)
         local reader = h.assert(h.reader(), "no book: " .. h.stack())
-        local found = reader.document:findAllText("insular Tahiti", true, 1, 5, false, 0x00FF)
+        local found = reader.document:findAllText("hidden sietch", true, 1, 5, false, 0x00FF)
         h.assert(found and found[1], "no sample passage")
         reader:handleEvent(Event:new("GotoXPointer", found[1].start)); h.idle()
 
@@ -190,7 +190,7 @@ return {
         local notes = reader.annotation.annotations
         h.assert(screen() == nil and #notes == 1, "not saved: " .. h.stack())
         h.assert(notes[1].note == q2 .. "\n\n" .. text, "the note: " .. tostring(notes[1].note))
-        h.assert(notes[1].text:find("insular Tahiti", 1, true), "the words: " .. notes[1].text)
+        h.assert(notes[1].text:find("hidden sietch", 1, true), "the words: " .. notes[1].text)
         h.shot("06-noted")
 
         -- Cancel while the server says nothing.
@@ -228,7 +228,7 @@ return {
         -- Where the screen ends, taken without the plugin's own measure of it.
         local edge = document:getPageXPointer(page_now() + document:getVisiblePageCount())
         local earlier, later = 0, 0
-        for _, hit in ipairs(document:findAllText("Queequeg", true, 0, 2000, false, 0x00FF)) do
+        for _, hit in ipairs(document:findAllText("Stilgar", true, 0, 2000, false, 0x00FF)) do
             if document:compareXPointers(hit["end"], edge) == 1 then earlier = earlier + 1 else later = later + 1 end
         end
         h.assert(earlier > 0 and later > 0, "the word is not on both sides: " .. earlier .. " " .. later)
@@ -299,7 +299,7 @@ return {
         h.assert(reader:getCurrentPage() <= 3, "a place beyond the page")
         reader:onHome(); h.idle(40)
         store.setWebSearch(true)
-        require("kandle/library").open(h.book("moby")); h.idle(40)
+        require("kandle/library").open(h.book("dune")); h.idle(40)
         reader = h.assert(h.reader(), "no book again: " .. h.stack())
         reader:handleEvent(Event:new("GotoXPointer", found[1].start)); h.idle()
 

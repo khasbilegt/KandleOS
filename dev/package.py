@@ -4,7 +4,7 @@ import hashlib, sys, tarfile, time, zipfile
 from pathlib import Path, PurePosixPath
 
 ROOT = Path(__file__).resolve().parent.parent
-VERSION = "0.5.2"
+VERSION = "1.0.0"
 # KOReader for Kindle firmware 5.16.3 and later (hard float). Put the file in .dev/kindle/.
 KOREADER = "koreader-kindlehf-v2026.07.2-439-g7bf98a8_2026-12-22.tar.xz"
 URL = f"https://build.koreader.rocks/download/nightly/2026.07.2-439-g7bf98a8/{KOREADER}"
@@ -22,25 +22,33 @@ SETTINGS = """return {
 
 README = """KandleOS {version}
 
-Copy the "kandleos" folder to the top of the Kindle's storage, then copy "Try KandleOS.sh" from it into the
+Copy the "kandleos" folder to the top of the Kindle's storage, then copy "KandleOS.sh" from it into the
 documents folder. Do not replace the documents folder: your books are in it.
 With a kandleos folder already there, delete kandleos/a first (a file of the old version left in it would still
 run), then copy the files into kandleos and overwrite the old ones. Do not let the computer replace the kandleos
 folder itself: that removes data, where your settings are.
-If the old version still opens after that, delete kandleos/b and tap "KandleOS boot 3 - every start" again.
-The Kindle must be a jailbroken Paperwhite 11 or 12 with Amazon's updates blocked.
-Steps 1 to 3 have worked on a real Paperwhite 11. Go through them in order.
+If the old version still opens after that, delete kandleos/b as well. Then open KandleOS the way you did before:
+tap "KandleOS", or, only if the Kindle already started with it, "KandleOS boot 3 - every start".
+The Kindle must be a jailbroken Paperwhite 11 or 12 with firmware 5.16.3 or later, Amazon's updates blocked and
+no passcode set.
+
+App mode: KandleOS when you want it. Nothing on the system is changed. Close KOReader, then tap "KandleOS" in
+Amazon's library. If it does not open, the reason is on the screen and in kandleos/data/try.log. In KandleOS,
+Settings > Close or turn off leads back to Amazon's library.
+The same over SSH: sh /mnt/us/kandleos/try.sh
+
+Full mode: the Kindle starts with KandleOS. Go through these steps in order.
 The files to tap are in the "taps" folder: copy the one you need into the documents folder.
 
-1. Try it. Nothing on the system is changed. Close KOReader, then tap "Try KandleOS" in Amazon's library.
-   The same over SSH: sh /mnt/us/kandleos/try.sh
+1. Use app mode first, and see that reading, sleep and Wi-Fi work.
 2. Check the way back. The next restart waits a minute: connect the cable and see whether the
    computer shows the Kindle. Then Amazon's system starts. Tap "KandleOS boot 1 - USB test".
 3. Start it once. The next restart opens KandleOS; the one after opens Amazon's system.
    Tap "KandleOS boot 2 - start once", unplug the cable, then restart.
 4. Keep it, only when everything works. Tap "KandleOS boot 3 - every start". "KandleOS boot off" undoes it.
+   From then on, Settings > Start-up in KandleOS switches between the two.
 
-Getting back to Amazon's system:
+Getting back to Amazon's system from full mode:
   - in KandleOS: Settings, Restart or turn off, Restart into Amazon's system;
   - tap the screen while it says "Starting KandleOS";
   - to stay on Amazon's system, put an empty file named SAFE in the kandleos folder;
@@ -88,6 +96,8 @@ def release_files(version, build):
             files.append((f"koreader/plugins/kandleos.koplugin/{relative.as_posix()}", file.read_bytes(), 0o644, False))
     for name in ("session.sh", "picture.sh"):
         files.append((name, (ROOT / "system" / name).read_bytes(), 0o755, False))
+    # session.sh puts these beside the slots once the release has had a good start.
+    files += [(f"top/{name}", data, 0o644, False) for name, data in top_files() if "/" not in name]
     files.append(("release", f"{version}\n{build}\n".encode(), 0o644, False))
     seen = set()
     for path, *_ in files:
@@ -98,11 +108,11 @@ def release_files(version, build):
 
 
 def top_files():
-    """What sits beside the slots and only a USB package changes: (name, bytes)."""
+    """What sits beside the slots: (name, bytes)."""
     system = ROOT / "system"
     return ([(name, (system / name).read_bytes()) for name in SCRIPTS]
             + [("settings.default.lua", SETTINGS.encode())]    # session.sh copies it on a first start
-            + [("Try KandleOS.sh", (system / "tap.sh").read_bytes())]
+            + [("KandleOS.sh", (system / "tap.sh").read_bytes())]
             + [(f"taps/{tap.name}", tap.read_bytes()) for tap in sorted((system / "taps").glob("*.sh"))])
 
 
@@ -134,9 +144,10 @@ def build(dist=ROOT / ".dev/dist"):
 def key_warning():
     """Why a Kindle with this package could not be updated over Wi-Fi from this computer, or None."""
     import release
-    if not release.KEY.is_file():
-        return f"There is no signing key ({release.KEY})."
-    if release.public_in(release.PUBLIC) != release.public_of(release.KEY):
+    private = release.signing_key()
+    if private is None:
+        return f"There is no signing key ({release.KEY or '1Password'})."
+    if release.public_in(release.PUBLIC) != release.public_of(private):
         return f"{release.PUBLIC.name} is not the public half of this computer's signing key."
 
 

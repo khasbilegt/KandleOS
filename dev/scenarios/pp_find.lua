@@ -1,4 +1,4 @@
--- books: moby mongol fieldnotes
+-- books: dune mongol fieldnotes
 -- Search and Bookmarks over a book, under the supervisor's environment: search, cancel, pages, go to a
 -- hit, nothing found, a Mongolian book; list, hold, remove and go to bookmarks, highlights and notes.
 local ffi = require("ffi")
@@ -8,7 +8,7 @@ return {
     setup = function(h)
         ffi.C.setenv("KANDLEOS_SUPERVISED", "1", 1)
         ffi.C.setenv("KANDLEOS_RUN_DIR", "/out", 1)
-        h.seed("moby", { percent = 0.4, ago = 60 })
+        h.seed("dune", { percent = 0.4, ago = 60 })
         h.seed("mongol", { percent = 0.1, ago = 600 })
     end,
     run = function(h)
@@ -42,7 +42,7 @@ return {
         end
 
         h.wait(4); h.idle(40)
-        local reader = enter("moby")
+        local reader = enter("dune")
         reader:handleEvent(Event:new("GotoPercent", 40)); h.idle()
 
         open("search")
@@ -50,16 +50,16 @@ return {
         h.assert(router.current().field:keyboardVisible(), "no keyboard on an empty search")
         h.shot("1-search-empty")
 
-        submit("whale")
+        submit("sand")
         h.tap("search_cancel"); h.idle()
         h.assert(not router.current().busy and not router.current().results, "Cancel left it searching")
         h.shot("2-search-cancelled")
 
-        submit("brit")
+        submit("shade")
         h.shot("3-searching")
         local search = searched()
-        h.assert(search.results and #search.results > 4, "brit: " .. tostring(search.results and #search.results))
-        h.log("brit results", #search.results)
+        h.assert(search.results and #search.results > 4, "shade: " .. tostring(search.results and #search.results))
+        h.log("shade results", #search.results)
         h.shot("4-results")
         h.tap("page_next"); h.idle()
         h.assert(search.page == 2 and h.find("search_hit_5"), "no second page")
@@ -75,7 +75,7 @@ return {
 
         open("search")
         search = router.current()
-        h.assert(search.query == "brit" and search.results and search.page == 2, "the search was not kept")
+        h.assert(search.query == "shade" and search.results and search.page == 2, "the search was not kept")
         h.tap("search_clear"); h.idle()
         h.assert(not search.results and search.field:getText() == "", "Clear left something")
         submit("qzxqzx"); searched()
@@ -87,7 +87,7 @@ return {
         h.assert(screen() == nil and h.reader() == reader, "Back: " .. h.stack())
 
         -- KOReader's own entry points arrive at ours.
-        reader:handleEvent(Event:new("ShowFulltextSearchInput", "Ishmael")); h.idle(40)
+        reader:handleEvent(Event:new("ShowFulltextSearchInput", "Arrakis")); h.idle(40)
         h.assert(screen() == "reader_search", "stock search opened: " .. h.stack())
         searched()
         h.shot("10-from-event")
@@ -114,7 +114,7 @@ return {
         end
         save(nil)
         reader:handleEvent(Event:new("GotoPercent", 52)); h.idle()
-        save("The calm inside, and the sea all round it.")
+        save("The calm inside, and the sand all round it.")
         h.idle()
         open("bookmarks")
         local list = router.current()

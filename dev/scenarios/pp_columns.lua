@@ -1,4 +1,4 @@
--- books: moby
+-- books: dune
 -- Selecting in a table of two columns with lines of different heights, and beside a large first letter: the finger
 -- takes the word it is on, by the first drag and by a handle. Try also --size 1264x1680.
 return {

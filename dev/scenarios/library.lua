@@ -1,5 +1,5 @@
 -- books: all
--- The Library: none, one or many books (--books empty | moby | all), metadata updating only its cells,
+-- The Library: none, one or many books (--books empty | dune | all), metadata updating only its cells,
 -- the touch answer, pages, and back to Home after a book.
 return {
     setup = function(h)

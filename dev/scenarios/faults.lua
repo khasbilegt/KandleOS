@@ -1,4 +1,4 @@
--- books: moby pride
+-- books: dune pride
 -- portable: yes
 -- What goes wrong on a real device: a font that does not load, a sidecar with wrong types, sleep while a
 -- cover is made, a cover cache that cannot be written, a confirm sheet that cannot be built, double taps.
@@ -56,7 +56,7 @@ return {
         local function add(name)
             local path = h.books_dir .. "/" .. name
             -- Once: a second copy may get a new time, and with it a new key.
-            if not lfs.attributes(path) then os.execute(("cp '%s' '%s'"):format(h.book("moby"), path)) end
+            if not lfs.attributes(path) then os.execute(("cp '%s' '%s'"):format(h.book("dune"), path)) end
             library.refresh()
             for _, book in ipairs(library.books()) do
                 if book.path == path then return book end

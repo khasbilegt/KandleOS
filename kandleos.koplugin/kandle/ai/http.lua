@@ -1,5 +1,6 @@
---- HTTPS as far as one streamed answer needs it: a TLS connection whose peer is checked before anything is
---- sent, and readers for HTTP/1.1 and server-sent events that take their bytes in pieces cut anywhere.
+--- HTTPS as far as one streamed answer, or a file (kandle/fetch), needs it: a TLS connection whose peer is
+--- checked before anything is sent, and readers for HTTP/1.1 and server-sent events that take their bytes in
+--- pieces cut anywhere.
 local http = {}
 
 local HEAD_LIMIT, BODY_LIMIT, LINE_LIMIT = 32 * 1024, 12 * 1024 * 1024, 3 * 1024 * 1024 -- what a web search found comes as one line
@@ -33,13 +34,14 @@ end
 
 --- One response. r:feed(bytes) returns false on what is not HTTP or too much of it. r.status and
 --- r.headers (names in lower case) are set before the first on_body(piece); r.done when all has come.
-function http.response(on_body)
+--- `limit`: the most bytes of body taken.
+function http.response(on_body, limit)
     local r = {}
     local rest, total, left, state = "", 0, 0, "head"
 
     local function body(piece)
         total = total + #piece
-        if total > BODY_LIMIT then return false end
+        if total > (limit or BODY_LIMIT) then return false end
         if piece ~= "" then on_body(piece) end
         return true
     end

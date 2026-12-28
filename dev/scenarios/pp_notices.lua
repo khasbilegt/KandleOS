@@ -1,4 +1,4 @@
--- books: moby
+-- books: dune
 -- KOReader's pop-ups in our design: each one as real callers make it, with its callbacks, timeouts
 -- and dismissal.
 local TITLE = "Монгол улсын нууц товчоо: эртний үлгэр домгуудын цуглуулга, нэмэн засварласан хоёрдугаар хэвлэл"
@@ -67,7 +67,7 @@ return {
 
         -- The dictionary's progress message gets its dismiss_callback after it is shown.
         local Trapper = require("ui/trapper")
-        local progress, completed = InfoMessage:new{ text = "Searching dictionary for:\nwhale", show_delay = 0.5 }, nil
+        local progress, completed = InfoMessage:new{ text = "Searching dictionary for:\nsand", show_delay = 0.5 }, nil
         UIManager:show(progress)
         Trapper:wrap(function() completed = Trapper:dismissablePopen("sleep 5; echo done", progress) end)
         h.wait(4)
@@ -223,7 +223,7 @@ return {
 
         local Menu = require("ui/widget/menu")
         local menu = show(Menu:new{ title = "Bookmarks", width = W - 100, height = H - 400,
-            item_table = { { text = TITLE, mandatory = "12" }, { text = "Chapter 58, Brit", mandatory = "301" } } })
+            item_table = { { text = TITLE, mandatory = "12" }, { text = "Chapter 58, Shade", mandatory = "301" } } })
         h.shot("menu")
         close(menu)
 
@@ -341,7 +341,7 @@ return {
         h.assert(not h.reader() and router.current(), "not back in the Library: " .. h.stack())
 
         -- In a book: the tap that sends the strip away turns the page too.
-        require("kandle/library").open(h.book("moby"))
+        require("kandle/library").open(h.book("dune"))
         h.wait(2)
         h.idle()
         h.assert(h.reader(), "no reader")

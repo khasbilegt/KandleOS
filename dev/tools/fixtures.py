@@ -1,9 +1,12 @@
-"""Fixture books for the emulator: three from Project Gutenberg, the rest generated."""
+"""Fixture books for the emulator: two from Project Gutenberg, the rest generated."""
 import hashlib, struct, sys, urllib.request, zipfile, zlib
 from html import escape
 from pathlib import Path
 
-DOWNLOADS = {"moby": 2701, "pride": 1342, "spiritual": 14741}
+import sample_book
+
+ART = Path(__file__).resolve().parents[1] / "art"    # the sample books' covers: dev/tools/export_art.py
+DOWNLOADS = {"pride": 1342, "spiritual": 14741}
 
 
 def epub(path, title, author, lang, chapters, about=""):
@@ -31,6 +34,64 @@ def epub(path, title, author, lang, chapters, about=""):
         z.writestr("nav.xhtml", nav)
         for i, (t, paragraphs) in enumerate(chapters):
             z.writestr(f"c{i}.xhtml", page(t, f"<h2>{escape(t)}</h2>" + "".join(f"<p>{escape(p)}</p>" for p in paragraphs)))
+
+
+def covered(path, title, author, files, contents, cover, note, about=""):
+    """An EPUB 3 with a cover, its own small style and a contents page of links, as books from a shop have.
+    files = [xhtml bodies]; contents = [(title, "f0.xhtml#c1")]."""
+    page = lambda t, body: ('<?xml version="1.0" encoding="utf-8"?><html xmlns="http://www.w3.org/1999/xhtml" '
+                            f'xmlns:epub="http://www.idpf.org/2007/ops" lang="en"><head><title>{escape(t)}</title>'
+                            f'<link rel="stylesheet" type="text/css" href="book.css"/></head><body>{body}</body></html>')
+    links = "".join(f'<li><a href="{href}">{escape(t)}</a></li>' for t, href in contents)
+    parts = {
+        "book.css": "h1, h2 { text-align: center; margin: 2em 0 1em; }\n.chapter { page-break-before: always; }\n"
+                    "p { margin: 0.25em 0; text-indent: 1em; text-align: justify; }\n.title p { text-align: center; }\n"
+                    "ul { list-style: none; }\n",
+        "wrap.xhtml": page("Cover", f'<div style="text-align:center"><img src="cover.png" alt="{escape(title)}"/></div>'),
+        "title.xhtml": page(title, f'<div class="title"><h1>{escape(title)}</h1><p>{escape(author)}</p><p>{escape(note)}</p></div>'),
+        "contents.xhtml": page("Contents", f'<div class="chapter"><h2>Contents</h2><ul>{links}</ul></div>'),
+        "nav.xhtml": page("Contents", f'<nav epub:type="toc"><ol>{links}</ol></nav>'),
+        **{f"f{i}.xhtml": page(title, body) for i, body in enumerate(files)}}
+    spine = ["wrap", "title", "contents", *(f"f{i}" for i in range(len(files)))]
+    opf = ('<?xml version="1.0" encoding="utf-8"?><package xmlns="http://www.idpf.org/2007/opf" version="3.0" unique-identifier="id">'
+           '<metadata xmlns:dc="http://purl.org/dc/elements/1.1/">'
+           f'<dc:identifier id="id">kandleos-sample-{path.stem}</dc:identifier><dc:title>{escape(title)}</dc:title>'
+           f'<dc:creator>{escape(author)}</dc:creator>' + (f'<dc:description>{escape(about)}</dc:description>' if about else '')
+           + '<dc:language>en</dc:language><meta name="cover" content="cover"/></metadata><manifest>'
+           '<item id="cover" href="cover.png" media-type="image/png" properties="cover-image"/>'
+           '<item id="css" href="book.css" media-type="text/css"/>'
+           '<item id="nav" href="nav.xhtml" properties="nav" media-type="application/xhtml+xml"/>'
+           + "".join(f'<item id="{n}" href="{n}.xhtml" media-type="application/xhtml+xml"/>' for n in spine)
+           + '</manifest><spine>' + "".join(f'<itemref idref="{n}"/>' for n in spine) + '</spine></package>')
+    with zipfile.ZipFile(path, "w", zipfile.ZIP_DEFLATED) as z:
+        z.writestr("mimetype", "application/epub+zip", zipfile.ZIP_STORED)
+        z.writestr("META-INF/container.xml", '<?xml version="1.0"?><container version="1.0" '
+                   'xmlns="urn:oasis:names:tc:opendocument:xmlns:container"><rootfiles><rootfile full-path="content.opf" '
+                   'media-type="application/oebps-package+xml"/></rootfiles></container>')
+        z.writestr("content.opf", opf)
+        for name, text in parts.items():
+            z.writestr(name, text)
+        z.write(ART / f"{cover}.png", "cover.png")
+
+
+def dune(path, in_file=12):
+    """The long book most scenarios read: chapters of dev/tools/sample_book.py, twelve in a file."""
+    files, contents = [], []
+    for n in range(1, sample_book.CHAPTERS + 1):
+        if (n - 1) % in_file == 0:
+            files.append("")
+        name = f"CHAPTER {n}. {sample_book.title(n)}."
+        contents.append((name, f"f{len(files) - 1}.xhtml#c{n}"))
+        files[-1] += (f'<div class="chapter"><h2 id="c{n}">{escape(name)}</h2>'
+                      + "".join(f"<p>{escape(p)}</p>" for p in sample_book.chapter(n)) + "</div>")
+    covered(path, "Dune", "Frank Herbert", files, contents, "dune", sample_book.NOTE)
+
+
+def short(path, title, author, cover, first, count=8):
+    """A small book with a cover, for a Library that looks like one. Its text is ours too, from chapter `first` on."""
+    body = "".join(f'<div class="chapter"><h2 id="c{n}">Chapter {n}</h2>'
+                   + "".join(f"<p>{escape(p)}</p>" for p in sample_book.chapter(first + n)) + "</div>" for n in range(1, count + 1))
+    covered(path, title, author, [body], [(f"Chapter {n}", f"f0.xhtml#c{n}") for n in range(1, count + 1)], cover, sample_book.NOTE)
 
 
 def pdf(path, pages=12):
@@ -121,7 +182,7 @@ ABOUT = ("<p>A keeper on a <i>nameless</i> rock writes down the weather for fort
 
 def stock(folder: Path):
     """What brings up KOReader's own windows (dev/scenarios/pp_stock.lua): links, a footnote, a picture, comics,
-    a locked and a damaged file; and a book that says what it is about (pp_tabs.lua)."""
+    a locked and a damaged file; a book that says what it is about (pp_tabs.lua); and two more sample books with covers."""
     folder.mkdir(parents=True, exist_ok=True)
     filler = "<p>" + "The quiet reader turned another page and found the same patient words waiting there. " * 12 + "</p>"
     links = ('<h1>Links</h1><p><a href="http://example.com/a/rather/long/address?with=a&amp;query=in+it">An outside web address</a></p>'
@@ -150,6 +211,8 @@ def stock(folder: Path):
             z.writestr(f"{i}.png", png(800, 1100))
     locked_pdf(folder / "locked.pdf")
     blank_epub(folder / "blank.epub")
+    short(folder / "threebody.epub", "The Three-Body Problem", "Liu Cixin", "three_body", 20)
+    short(folder / "guide.epub", "The Hitchhiker’s Guide to the Galaxy", "Douglas Adams", "guide", 80)
     epub(folder / "about.epub", "The Lighthouse Keeper’s Almanac", "Ines Marchetti", "en", [("One", ["The lamp was lit."])], ABOUT)
 
 
@@ -162,6 +225,7 @@ def build(folder: Path):
             print("downloading", url)
             request = urllib.request.Request(url, headers={"User-Agent": "dev-fixtures/1.0"})
             target.write_bytes(urllib.request.urlopen(request, timeout=60).read())
+    dune(folder / "dune.epub")
     epub(folder / "nocover.epub", "A Quiet Harbour", "M. Lindqvist", "en", chapters(EN, "Chapter"))
     epub(folder / "longtitle.epub", "Путешествие по Северной Монголии и пустыне Гоби с описанием нравов, обычаев и преданий местных жителей",
          "Константин Константинопольский-Заречный и Екатерина Преображенская", "ru", chapters(RU, "Глава"))

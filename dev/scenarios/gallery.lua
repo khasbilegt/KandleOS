@@ -1,4 +1,4 @@
--- books: moby pride
+-- books: dune pride
 -- Every kit widget that Home does not use, with taps.
 return {
     run = function(h)
@@ -73,7 +73,7 @@ return {
         for _, name in ipairs({ "reader_menu", "reader_config", "highlight_menu", "highlight_tap", "define" }) do
             require("kandle/hooks").set(name, function() hits[name] = true return true end)
         end
-        require("kandle/library").open(h.book("moby"))
+        require("kandle/library").open(h.book("dune"))
         h.wait(2)
         h.idle()
         local reader = h.assert(h.reader(), "no reader")
@@ -83,7 +83,7 @@ return {
         h.swipe("south", 618, 150) -- under the strip that is the quick panel's
         reader.highlight:onShowHighlightMenu(1)
         reader.highlight:showHighlightNoteOrDialog(1)
-        reader.dictionary:showDict("whale", {}, nil, nil, nil)
+        reader.dictionary:showDict("sand", {}, nil, nil, nil)
         for _, name in ipairs({ "reader_menu", "reader_config", "highlight_menu", "highlight_tap", "define" }) do
             h.assert(hits[name], "hook not reached: " .. name)
         end

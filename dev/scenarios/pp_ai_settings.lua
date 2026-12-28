@@ -1,4 +1,4 @@
--- books: moby
+-- books: dune
 -- portable: yes
 -- Settings, Theme, Restart or turn off, AI, Web search, the key page and the languages, to compare with
 -- design/png/ai (13-ai-saved: AiSettings; 13b-web-on: AiWebSearch).
@@ -253,7 +253,7 @@ return {
 
         -- Over a book turned to landscape: upright before either screen is laid out.
         local Device = require("device")
-        require("kandle/library").open(h.book("moby")); h.wait(2); h.idle(40)
+        require("kandle/library").open(h.book("dune")); h.wait(2); h.idle(40)
         for _, case in ipairs({ { "ai_key", { back = "Back" } }, { "ai_language", { which = "answer", back = "Back" } } }) do
             h.reader():handleEvent(require("ui/event"):new("SetRotationMode", Device.screen.DEVICE_ROTATED_CLOCKWISE))
             h.idle(40)

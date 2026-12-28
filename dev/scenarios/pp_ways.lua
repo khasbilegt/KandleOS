@@ -1,4 +1,4 @@
--- books: moby
+-- books: dune
 -- portable: yes
 -- The ways through, as one reader takes them: the Settings rows in their order, a new network with its
 -- password, Add books with the real server before and after a change of network (two loopback addresses stand
@@ -124,7 +124,8 @@ return {
             return { url = "http://" .. address .. "/abc/", address = address, code = "1234" }
         end
         router.tab("settings"); h.idle()
-        h.tap("software_update"); until_("receiver", 30, function() return screen().server end)
+        h.tap("software_update"); h.idle()
+        h.tap("update_computer"); until_("receiver", 30, function() return screen().server end)
         local updater = screen()
         h.assert(updater.server.address == "198.51.100.4:8780", updater.server.address)
         h.tap("network"); h.wait(0.5)

@@ -39,7 +39,7 @@ end
 
 --- The chapter's number, if its title has one, and what to call it beside that number.
 local function split(title)
-    local whole = format.chapter(title) -- untranslated: "Chapter 58, Brit"
+    local whole = format.chapter(title) -- untranslated: "Chapter 58, Shade"
     if not whole then return nil, "\u{2013}" end
     local number, name = whole:match("^Chapter (%d+), (.+)$")
     if number then return number, name end

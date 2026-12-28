@@ -6,9 +6,9 @@ from nav2 import *
 ARCS = 'M3 11c6-6 16-6 22 0M7.500 16c4-4 9-4 13 0'
 register_icon('wifi_off', lambda c: stroke(ARCS, 2.4, c) + f'<circle cx="14" cy="21.500" r="2.600" fill="{c}"/>' + stroke('M5 25L23 4', 2.6, c))
 register_icon('wifi_none', lambda c: stroke(ARCS, 2.4, c) + stroke('M10.500 18.500l7 7M17.500 18.500l-7 7', 2.4, c))
-SHELL = 'M2 8h21v12H2Z'
 def cell(level):
-    return lambda c: stroke(SHELL, 2.2, c) + path(f'M4.800 10.800h{15.4 * level:.1f}v6.400H4.800Z', c) + path('M24.500 11.500h2.300v5h-2.300Z', c)
+    """The battery, filled as far as it is charged."""
+    return lambda c: (drawn.ICONS['battery'] + f'<rect x="4.7" y="10.7" width="{16.6 * level:.1f}" height="6.6" fill="#000"/>').replace('#000', c)
 register_icon('bat76', cell(.76)); register_icon('bat9', cell(.12))
 register_icon('charging', lambda c: stroke('M9 8H2v12h6M17 8h6v12h-7', 2.2, c) + path('M24.500 11.500h2.300v5h-2.300Z', c) + path('M14 4l-7 11h5l-1.500 9 7.500-12h-5Z', c))
 
@@ -70,7 +70,7 @@ def progress():
         b += box(M, y + 14, CW, 24, row([text(name, 17, SANS, 600, lh=24), text(note, 15, SANS, color=SOFT, lh=24)], 12))
         cells = [column([sign(r, 32), text(n, 15, SANS, color=SOFT, lh=20)], 6, 'width:72px;align-items:center') for r, n in zip(steps, names)]
         b += box(M, y + 54, CW, 60, row(cells, 0))
-        titles = [row([text(COVERS[k][0], 17, SERIF, lh=22), sign(r, 20)], 8, 'align-items:center') for k, r in (('moby', .4), ('pride', 0), ('anna', 1))]
+        titles = [row([text(COVERS[k][0], 17, SERIF, lh=22), sign(r, 20)], 8, 'align-items:center') for k, r in (('dune', .4), ('three', 0), ('anna', 1))]
         b += box(M, y + 140, CW, 32, row(titles, 24, 'justify-content:space-between;align-items:center'))
     return shell('KandleOS Reading progress', b)
 

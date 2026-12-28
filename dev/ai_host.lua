@@ -75,7 +75,7 @@ function commands.key(c)
         local old = C.umask(c.umask or 18)
         ok, reason = store.saveKey(c.key)
         C.umask(old)
-    else
+    elseif not c.look then
         store.removeKey()
     end
     local lfs = require("libs/libkoreader-lfs")

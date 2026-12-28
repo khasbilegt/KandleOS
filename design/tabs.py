@@ -58,8 +58,8 @@ def tab_library(mark=None):
                  + box(M, 680, CW, 48, pager(1, 3)) + tabs_b('Library'))
 
 def tab_search():
-    found = [shelf_cell(k, r, None, 144, CHOICE) for k, r in BOOKS if k in ('walden', 'pride')]
-    b = status() + search_row(('de', 22)) + box(M, 112, CW, 24, text('2 books', 17, SANS, 600, lh=24))
+    found = [shelf_cell(k, r, None, 144, CHOICE) for k, r in BOOKS if k in ('three', 'guide')]
+    b = status() + search_row(('th', 22)) + box(M, 112, CW, 24, text('2 books', 17, SANS, 600, lh=24))
     b += box(M, 146, CW, 266, row(found, 36))
     b += rule(0, 536, W) + box(37, 552, 526, 234, keyboard('Done', 'TabLibrary.dc.html'))
     return shell('KandleOS Library, searching', b)
@@ -92,7 +92,7 @@ def all_icons():
         y = 72 + i * 180
         b += rule(M, y, CW) + box(M, y + 8, CW, 24, row([text(name, 17, SANS, 600, lh=24), text(note, 15, SANS, color=SOFT, lh=24)], 12))
         b += box(M, y + 42, CW, 72, row([column([sign(r, 40), text(n, 15, SANS, color=SOFT, lh=20)], 6, 'width:72px;align-items:center') for r, n in states], 0))
-        b += box(M, y + 130, CW, 28, row([row([text(COVERS[k][0], 17, SERIF, lh=22), sign(r, 20)], 8, 'align-items:center') for k, r in (('moby', .4), ('pride', 0), ('anna', 1))],
+        b += box(M, y + 130, CW, 28, row([row([text(COVERS[k][0], 17, SERIF, lh=22), sign(r, 20)], 8, 'align-items:center') for k, r in (('dune', .4), ('three', 0), ('anna', 1))],
                                          0, 'justify-content:space-between;align-items:center'))
     return shell('KandleOS Icons for how much is read', b)
 
@@ -104,7 +104,7 @@ def new_signs():
         y = 100 + i * 168
         b += rule(M, y, CW) + box(M, y + 14, CW, 24, row([text(name, 17, SANS, 600, lh=24), text(note, 15, SANS, color=SOFT, lh=24)], 12))
         b += box(M, y + 58, 96, 88, sign(44), 'display:flex;align-items:center')
-        for j, (k, s) in enumerate((('moby', pie(.4)), ('pride', sign(20)), ('anna', pie(1)))):
+        for j, (k, s) in enumerate((('dune', pie(.4)), ('three', sign(20)), ('anna', pie(1)))):
             b += box(M + 144, y + 50 + j * 34, CW - 144, 30, row([text(COVERS[k][0], 19, SERIF, lh=30), s], 0, 'justify-content:space-between;align-items:center'))
     return shell('KandleOS New book signs', b)
 

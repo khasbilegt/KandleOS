@@ -131,8 +131,8 @@ end
 
 --- Where the covers would be, when there are none (design Empty.png). Home and Library.
 function Cover.emptyShelf(canvas, title)
-    local shelf = icons.art("shelf", 264, 184)
-    if shelf then canvas:add(168, 144, Art:new{ bb = shelf }) end
+    local candle = icons.art("empty", 264, 184)
+    if candle then canvas:add(168, 144, Art:new{ bb = candle }) end
     local function center(y, o)
         o.family, o.width, o.align = "serif", o.width or 504, "center"
         canvas:add((600 - o.width) / 2, y, Text:new(o))

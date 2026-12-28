@@ -1,12 +1,14 @@
 #!/bin/sh
 # KandleOS supervisor. Runs from a copy in /var/tmp.
-#   session.sh a|b [hand]  run KandleOS from that release until it hands back to Amazon's system; hand: not at boot
-#   session.sh restore   put Amazon's things back after a supervisor that was killed
+#   session.sh a|b        full mode: run KandleOS from that release, before Amazon's interface has started
+#   session.sh a|b app    app mode: the same beside Amazon's interface, which waits (try.sh)
+#   session.sh a|b hand   what try.sh did before 1.0.0: Amazon's interface was stopped, not at boot
+#   session.sh restore [app]   put Amazon's things back after a supervisor that was killed
 # The KANDLE_* variables exist for the tests only.
 R=${KANDLE_ROOT:-}
 PATH=${KANDLE_PATH:-/usr/sbin:/usr/bin:/sbin:/bin}
 PROC=${KANDLE_PROC:-/proc}
-V=$R/var/local/kandleos; U=$R/mnt/us/kandleos; T=$R/var/tmp/kandleos
+V=$R/var/local/kandleos; U=$R/mnt/us/kandleos; T=$R/var/tmp/kandleos; D=$R/mnt/us/documents
 FLAG=$R/var/local/system/userpasswdenabled
 TICK=${KANDLE_TICK:-2}                 # seconds between checks
 HANG=${KANDLE_HANG:-90}                # checks without a new beat: hung (about 3 minutes awake)
@@ -14,6 +16,10 @@ BEATS=${KANDLE_BEATS:-6}               # beats, and one tap, make a start good
 KILL_WAIT=${KANDLE_KILL_WAIT:-10}
 HOLD=${KANDLE_HOLD:-120}
 WAKE=${KANDLE_WAKE:-2}
+READ=${KANDLE_READ:-4}
+# What KOReader's own start script stops beside Amazon's interface: the status bar draws over us, the rest is memory.
+JOBS="statusbar stored webreader kfxreader kfxview todo tmd rcm archive scanner"
+APP=; [ "$2" = app ] && APP=1
 pid=
 down=    # set when the device may be shutting down, or a signal wants us gone quickly
 
@@ -33,7 +39,14 @@ save() { echo "$2" > $V/$1.tmp && sync && mv -f $V/$1.tmp $V/$1 && sync; }
 
 give_back() {
     killall -CONT volumd awesome 2>/dev/null
-    lipc-set-prop com.lab126.blanket load screensaver
+    if [ -n "$APP" ]; then
+        for job in $(cat $T.jobs 2>/dev/null); do start $job; done; rm -f $T.jobs
+        lipc-set-prop com.lab126.pillow disableEnablePillow enable
+        # Not on the way down: only the library, drawn afresh, covers our last page.
+        [ -n "$down" ] || lipc-set-prop com.lab126.appmgrd start app://com.lab126.booklet.home
+    else
+        lipc-set-prop com.lab126.blanket load screensaver
+    fi
     if [ -f $V/passcode ]; then touch $FLAG && rm -f $V/passcode; fi
     rm -f $R/var/tmp/fbink $R/var/tmp/koreader.sh
 }
@@ -76,12 +89,20 @@ stop_reader() {
 # In the background: a drawing that hangs must not hold up Amazon's system.
 # By hand no start-up counts failures, so a release on trial that gives up is undone here.
 untry() {
-    [ "$HAND" = hand ] && [ "$(cat $V/slot 2>/dev/null)" = "$SLOT" ] || return
+    [ -n "$HAND" ] && [ "$(cat $V/slot 2>/dev/null)" = "$SLOT" ] || return
     old=$(cat $V/trial 2>/dev/null)
     case "$old" in a|b) [ -f $U/$old/session.sh ] && [ -f $U/$old/koreader/reader.lua ] && save slot $old && rm -f $V/trial && step "release $SLOT did not work: back to $old" ;; esac
 }
 # With a reason: KandleOS failed. Without: the person asked.
-stock() { [ -z "$1" ] || untry; ( sh $U/$SLOT/picture.sh amazon "Starting Amazon system." -f; [ -n "$1" ] && eips 1 1 "$(printf '%-64s' "$1")" ) & exit 0; }
+stock() {
+    [ -z "$1" ] || untry
+    if [ -n "$APP" ]; then    # the library is there at once; a reason needs time to be read
+        [ -z "$1" ] || { eips 1 1 "$(printf '%-64s' "$1")" & sleep $READ; }
+        exit 0
+    fi
+    ( sh $U/$SLOT/picture.sh amazon "Starting Amazon system." -f; [ -n "$1" ] && eips 1 1 "$(printf '%-64s' "$1")" ) &
+    exit 0
+}
 # The other slot, unpacked and checked by the app: start it on trial. Each write leaves a release that starts.
 # "switched" in the slot tells the app that this release has had its turn (kandle/update.lua).
 switch() {
@@ -93,9 +114,21 @@ switch() {
     true > $N/switched; sync    # "true", not ":": a shell may end on a failed redirection of ":"
     return 0
 }
+# The scripts beside the slots become this release's, once it has proved itself. The start-up hook is not touched.
+refresh() {
+    for f in $U/$SLOT/top/*; do
+        n=$U/${f##*/}
+        [ -f "$f" ] && [ "$(cat "$f")" != "$(cat "$n" 2>/dev/null)" ] || continue
+        cp "$f" "$n.new" && sync && mv -f "$n.new" "$n" && step "new ${f##*/}"
+    done
+    # What is tapped in Amazon's library, under its name before 1.0.0.
+    if [ -f "$D/Try KandleOS.sh" ] && [ -f $U/KandleOS.sh ]; then
+        cp $U/KandleOS.sh $D/KandleOS.sh && rm -f "$D/Try KandleOS.sh"
+    fi
+}
 good() {
     save fails 0; step "good start"
-    [ "$(cat $V/slot 2>/dev/null)" = "$SLOT" ] && rm -f $V/trial
+    [ "$(cat $V/slot 2>/dev/null)" = "$SLOT" ] && rm -f $V/trial && [ -z "$ok" ] && refresh
     ok=1
 }
 # A second signal must not cut the cleanup short.
@@ -104,6 +137,7 @@ trap 'down=1; exit 0' TERM INT HUP
 
 export LC_ALL=en_US.UTF-8 KOREADER_DIR=$U/$SLOT/koreader KO_HOME=$U/data KANDLEOS_SUPERVISED=1
 export STOP_FRAMEWORK=yes AWESOME_STOPPED=yes VOLUMD_STOPPED=yes EIPS_NO_SLEEP=yes
+[ -z "$APP" ] || export STOP_FRAMEWORK=no KANDLEOS_APP=1
 export EXT_FONT_DIR="/usr/java/lib/fonts;/mnt/us/fonts;/var/local/font/mnt;/mnt/us/linkfonts/fonts"
 # The clock runs in UTC; Amazon writes the chosen zone here. Without this KOReader stamps and logs in UTC.
 [ -s $R/var/local/system/tz ] && export TZ=:$R/var/local/system/tz
@@ -123,13 +157,21 @@ cd $KOREADER_DIR && [ -x reader.lua ] || stock "KandleOS is incomplete."
 # Never run: KOReader compares this copy with the original, and without it reports an update at every start.
 [ -f koreader.sh ] && cp koreader.sh $R/var/tmp/koreader.sh
 
-if [ "$2" != hand ]; then    # what Amazon's framework_setup does at boot, so the power button works
+if [ -z "$HAND" ]; then    # what Amazon's framework_setup does at boot, so the power button works
     lipc-set-prop com.lab126.bootactions stop 1
     i=0; while status bootactions | grep -q running && [ $i -lt 20 ]; do usleep 100000; i=$((i + 1)); done
     lipc-send-event -r 5 com.lab126.hal bootSplashCleanup
 fi
-for m in splash screensaver; do lipc-set-prop com.lab126.blanket unload $m; done
-stop statusbar; stop kb
+if [ -n "$APP" ]; then
+    lipc-set-prop com.lab126.pillow disableEnablePillow disable
+    : > $T.jobs
+    for job in $JOBS; do
+        status $job 2>/dev/null | grep -q running && echo $job >> $T.jobs && stop $job
+    done
+else
+    for m in splash screensaver; do lipc-set-prop com.lab126.blanket unload $m; done
+    stop statusbar; stop kb
+fi
 awake "Amazon's parts stopped"
 
 if [ -f $FLAG ]; then : > $V/passcode && sync && rm -f $FLAG; fi
@@ -162,6 +204,8 @@ while :; do
     if [ "$action" = update ] && [ $beats -gt 0 ]; then
         if switch; then
             step "update: release $new is next"
+            # Beside Amazon's interface no restart is needed: try.sh starts it.
+            [ -z "$APP" ] || { echo again > $T.action; exit 0; }
             action=reboot; echo reboot > $T.action    # try.sh reads it
         else
             step "update: not switched"

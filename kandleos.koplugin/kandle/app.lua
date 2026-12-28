@@ -25,6 +25,10 @@ function app.start(root)
         log.try("defaults", require("kandle/defaults"))
         require("kandle/compat").install()
         assert(screens and features, "some files did not load")
+        -- Reading a key that version 0.5 left open seals it.
+        require("ui/uimanager"):scheduleIn(5, function()
+            log.try("stored key", function() require("kandle/ai/store").key() end)
+        end)
     end)
     -- Supervised, half a KandleOS is a failed start, not something to run.
     if not ok and require("kandle/system").supervised() then require("kandle/app_state").failed() end

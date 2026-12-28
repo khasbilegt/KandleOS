@@ -1,4 +1,4 @@
--- books: moby
+-- books: dune
 -- With two strikes recorded the plugin must change nothing.
 return {
     setup = function()

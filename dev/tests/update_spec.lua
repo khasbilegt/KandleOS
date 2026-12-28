@@ -48,7 +48,7 @@ local function run(k, package, o)
     o = o or {}
     return install.run{
         package = k.package, running = k.running, other = k.other, build = o.build or 100, trial = k.trial,
-        key = o.key or key.public, report = o.report, alive = o.alive, free = o.free, at = o.at,
+        key = o.key or key.public, report = o.report, alive = o.alive, free = o.free, at = o.at, expected = o.expected,
     }
 end
 
@@ -169,6 +169,7 @@ describe("update install", function()
     it("refuses a build that is not newer, and any while on trial", function()
         refused("old", good(), { build = 200 })
         refused("old", good(), { build = 300 })
+        refused("damaged", good(), { expected = 201 }) -- another release under the announced one's name
         local k = kindle()
         make.write(k.trial, "b\n")
         refused("trial", good(), nil, k)

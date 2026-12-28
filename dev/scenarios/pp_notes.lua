@@ -1,4 +1,4 @@
--- books: moby fieldnotes
+-- books: dune fieldnotes
 -- Highlights and notes on words that are highlighted already (one highlight, no note lost), a tap where two
 -- highlights overlap, a long note scrolled while it is edited, and a finger still down when the book closes.
 return {
@@ -37,49 +37,49 @@ return {
             at(nil, "saved")
         end
 
-        open_book("moby")
-        local hit = reader.document:findAllText("Call me Ishmael", true, 1, 5, false, 0x00FF)[1]
+        open_book("dune")
+        local hit = reader.document:findAllText("Call it Arrakis", true, 1, 5, false, 0x00FF)[1]
         reader:handleEvent(Event:new("GotoXPointer", hit.start)); h.idle(60)
 
         -- The same word twice: one highlight.
-        hold(centre("Ishmael")); h.tap("select_highlight"); h.idle()
+        hold(centre("Arrakis")); h.tap("select_highlight"); h.idle()
         h.assert(#annotations() == 1, "not highlighted")
-        hold(centre("Ishmael")); h.tap("select_highlight"); h.idle()
+        hold(centre("Arrakis")); h.tap("select_highlight"); h.idle()
         at(nil, "highlighted again")
         h.assert(#annotations() == 1 and not reader.highlight.selected_text, "a second highlight")
 
         -- A note goes on the highlight that is there, and is found by a tap.
-        hold(centre("Ishmael")); h.tap("select_note"); h.wait(1)
+        hold(centre("Arrakis")); h.tap("select_note"); h.wait(1)
         write("my own note")
         h.assert(#annotations() == 1 and annotations()[1].note == "my own note", "the note is not on the highlight")
-        h.tap(centre("Ishmael")); h.idle()
+        h.tap(centre("Arrakis")); h.idle()
         at("reader_note_view", "the noted word")
         h.tap("note_close"); h.idle()
         -- Note again: the one there is, to go on with. Cancel and Highlight leave it.
-        hold(centre("Ishmael")); h.tap("select_note"); h.wait(1)
+        hold(centre("Arrakis")); h.tap("select_note"); h.wait(1)
         h.assert(router.current().field:getText() == "my own note", "not the note that is there")
         h.tap("note_cancel"); h.idle()
-        hold(centre("Ishmael")); h.tap("select_highlight"); h.idle()
+        hold(centre("Arrakis")); h.tap("select_highlight"); h.idle()
         h.assert(#annotations() == 1 and annotations()[1].note == "my own note", "the note went")
         h.shot("1-one-highlight")
 
         -- A longer highlight over it, without a note: a tap on both opens the note.
         local x1, y1 = centre("Call")
-        local x2, y2 = centre("Ishmael")
+        local x2, y2 = centre("Arrakis")
         h.gesture("hold", x1, y1); h.gesture("hold_pan", x2, y2); h.gesture("hold_release", x2, y2); h.idle()
         at("selection_bar", "three words")
         h.tap("select_highlight"); h.idle()
         h.assert(#annotations() == 2, "other words are another highlight: " .. #annotations())
-        h.tap(centre("Ishmael")); h.idle()
+        h.tap(centre("Arrakis")); h.idle()
         at("reader_note_view", "two highlights, one with a note")
         h.tap("note_close"); h.idle()
         while #annotations() > 0 do reader.highlight:deleteHighlight(1) end
 
         -- A long note moves under a finger, keeps every word, and shows no marks for bold in Bookmarks.
         local long = "**First** line. " .. ("Words of a long note, one after another. "):rep(20) .. "\n\nThe end."
-        hold(centre("Ishmael")); h.tap("select_note"); h.wait(1)
+        hold(centre("Arrakis")); h.tap("select_note"); h.wait(1)
         write(long)
-        h.tap(centre("Ishmael")); h.idle()
+        h.tap(centre("Arrakis")); h.idle()
         h.tap("note_edit"); h.wait(1.5)
         local field = router.current().field
         local box = function() return field.input.text_widget.virtual_line_num end
@@ -106,7 +106,7 @@ return {
         -- A finger that stays in the corner while the book closes.
         local drag = require("kandle/selection_drag")
         local highlighter = reader.highlight
-        h.hold(centre("Ishmael")); h.idle()
+        h.hold(centre("Arrakis")); h.idle()
         highlighter.kandle_out = true
         highlighter.hold_pos = highlighter.hold_pos or Geom:new{ x = 1, y = 1 }
         drag.moved(highlighter, { x = Screen:getWidth() - 5, y = Screen:getHeight() - 5 }, function() end)

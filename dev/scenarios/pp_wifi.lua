@@ -1,4 +1,4 @@
--- books: moby
+-- books: dune
 -- portable: yes
 -- Wi-Fi: the screen and kandle/wifi.lua for real, down to the process that calls lipc, against stand-ins
 -- for the Kindle's two lipc libraries (dev/tests/lipc_fake). On and off, the list and its pages, joining
@@ -44,7 +44,7 @@ start_world()
 
 return {
     setup = function(h)
-        h.seed("moby", { percent = 0.4, ago = 60 })
+        h.seed("dune", { percent = 0.4, ago = 60 })
     end,
     run = function(h)
         local NetworkMgr = require("ui/network/manager")
@@ -457,13 +457,13 @@ return {
             return { url = "http://192.0.2.17:8780/abc/", address = "192.0.2." .. starts .. ":8780", code = "1234" }
         end
         update.stop = function() stops = stops + 1 end
-        router.open("software_update"); h.wait(3)
+        router.open("update_computer"); h.wait(3)
         h.assert(view() == "waiting" and h.find("network"), "waiting: " .. tostring(view()))
         h.shot("19-software-update")
         h.tap("network"); h.wait(1)
         h.assert(top() == "wifi" and stops == 1, "change: " .. h.stack())
         h.tap("back"); h.wait(2.5)
-        h.assert(top() == "software_update" and view() == "waiting" and starts == 2, "back: " .. h.stack())
+        h.assert(top() == "update_computer" and view() == "waiting" and starts == 2, "back: " .. h.stack())
         -- Turned off over there: said here, with the way to it, and not turned on again behind their back.
         h.tap("network"); h.wait(1)
         h.tap("wifi_off"); h.wait(1.5)

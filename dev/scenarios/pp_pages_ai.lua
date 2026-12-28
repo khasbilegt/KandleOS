@@ -1,4 +1,4 @@
--- books: moby
+-- books: dune
 -- portable: yes
 -- Explain over a selection that goes over the page's end, wherever a swipe has left the book: what would be sent
 -- and what the search of the book finds stop at the screen, the sheet cuts no line, the words stay grey, and the
@@ -6,7 +6,7 @@
 return {
     setup = function(h)
         G_reader_settings:saveSetting("cre_partial_rerendering", false)
-        h.seed("moby", { percent = 0.4, ago = 60 })
+        h.seed("dune", { percent = 0.4, ago = 60 })
     end,
     run = function(h)
         local UIManager = require("ui/uimanager")
@@ -31,7 +31,7 @@ return {
         radio.on, radio.connected = function() return true end, function() return true end
 
         h.wait(4); h.idle(40)
-        require("kandle/library").open(h.books_dir .. "/moby.epub"); h.idle(40)
+        require("kandle/library").open(h.books_dir .. "/dune.epub"); h.idle(40)
         local reader = h.assert(h.reader(), "did not open: " .. h.stack())
         local doc = reader.document
         local function find(text) return h.assert(doc:findAllText(text, true, 1, 5, false, 0x00FF), "not in the book: " .. text) end
@@ -55,7 +55,7 @@ return {
             return h.assert(b and b[1], "no place on the screen").y + require("kandle/units").u(16)
         end
 
-        reader:handleEvent(Event:new("GotoXPointer", find("insular Tahiti")[1].start)); h.idle()
+        reader:handleEvent(Event:new("GotoXPointer", find("hidden sietch")[1].start)); h.idle()
         local home = reader:getCurrentPage() - 1
 
         --- A selection from the foot of the home page into the next one; long: more than the screen holds.
@@ -140,7 +140,7 @@ return {
 
             -- The search, asked now as the forked child asks it.
             local furthest = 0
-            for _, query in ipairs({ "the", "Tahiti", "sea", "Squid", "Pequod" }) do
+            for _, query in ipairs({ "the", "sietch", "sand", "Footprints", "caravan" }) do
                 local found = asked.search(query)
                 for _, place in ipairs(found.places) do
                     h.assert(bottom(place["end"]) <= H, ("%s: %q found below the screen"):format(name, query))
@@ -164,7 +164,7 @@ return {
             placed(name .. ", asking")
             local n = grey_seen(name .. ", asking")
             h.shot(i .. "-" .. name .. "-asking")
-            asked.on_done({ ok = true, text = "Ishmael turns the map of the world inward. The calm island stands for a small safe place inside a person." })
+            asked.on_done({ ok = true, text = "The passage turns the desert inward. The sietch stands for a small calm place inside a person." })
             h.idle(40)
             placed(name)
             grey_seen(name)
@@ -186,8 +186,8 @@ return {
         -- To a page that the answer used: there, and not back where the selection began.
         over_the_end(true); swipe("south")
         h.tap("select_explain"); h.idle(40)
-        local place = h.assert(asked.search("Ishmael").places[1], "Ishmael is not found")
-        asked.on_done({ ok = true, text = "Ishmael tells it.", used = { book = true, web = false }, places = { place }, sources = {} })
+        local place = h.assert(asked.search("Arrakis").places[1], "Arrakis is not found")
+        asked.on_done({ ok = true, text = "The traveler tells it.", used = { book = true, web = false }, places = { place }, sources = {} })
         h.idle(40)
         h.tap("ai_used"); h.idle(40)
         h.tap("ai_place_1"); h.idle(40)

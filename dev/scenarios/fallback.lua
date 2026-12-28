@@ -1,4 +1,4 @@
--- books: moby
+-- books: dune
 -- A start screen that throws while it is built must leave the stock file manager.
 return {
     setup = function()

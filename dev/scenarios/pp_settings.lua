@@ -1,9 +1,9 @@
--- books: moby mongol
+-- books: dune mongol
 -- portable: yes
 -- Screens to compare with design/png Settings, SleepAfter and Remove, in Paper and Night. The drawings of
 -- Settings, Theme and the choice of leaving are design/png/ai, and pp_ai_settings.lua's.
 return {
-    setup = function(h) h.seed("moby", { percent = 0.4, ago = 60 }) end,
+    setup = function(h) h.seed("dune", { percent = 0.4, ago = 60 }) end,
     run = function(h)
         local system = require("kandle/system")
         system.can = function() return true end
@@ -44,8 +44,8 @@ return {
         -- The book under each theme.
         for i, id in ipairs({ "paper", "large", "modern", "night" }) do
             set_theme(id)
-            require("kandle/library").open(h.book("moby")); h.wait(2); h.idle(40)
-            h.assert(h.reader() and h.reader().document.file:match("moby"), "the book did not open: " .. h.stack())
+            require("kandle/library").open(h.book("dune")); h.wait(2); h.idle(40)
+            h.assert(h.reader() and h.reader().document.file:match("dune"), "the book did not open: " .. h.stack())
             -- Past the cover, to a page of text.
             if i == 1 then h.reader():handleEvent(require("ui/event"):new("GotoPage", 40)); h.idle(40) end
             h.shot("10-book-" .. i .. "-" .. id)

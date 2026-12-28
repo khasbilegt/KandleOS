@@ -1,4 +1,4 @@
--- books: moby
+-- books: dune
 -- "Exit" from the Library with a sheet open must empty the window stack.
 return {
     run = function(h)

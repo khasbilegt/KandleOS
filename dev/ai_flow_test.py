@@ -21,9 +21,9 @@ KEYS = {step: "sk-test-" + uuid.uuid4().hex for step in ("first", "second", "thi
 Q1, Q2, Q3, Q4, Q5 = ("question" + uuid.uuid4().hex[:8] for _ in range(5))
 ANSWERS = {step: f"answer{uuid.uuid4().hex[:8]} for {step}."
            for step in ("first", "translate", "ask", "more", "second", "book", "web", "pdf")}
-QUERY = {"book": "Queequeg", "pdf": "tide tables"}
-SOURCES = [("Right whale", "https://en.wikipedia.org/wiki/Right_whale"),
-           ("Copepod", "https://en.wikipedia.org/wiki/Copepod")]
+QUERY = {"book": "Stilgar", "pdf": "tide tables"}
+SOURCES = [("Dune", "https://en.wikipedia.org/wiki/Dune"),
+           ("Barchan", "https://en.wikipedia.org/wiki/Barchan")]
 failures, secrets = [], []
 
 
@@ -115,8 +115,8 @@ class Turn:
         check(f"{what}: one request, with the saved key", len(self.server.seen) == 1 and headers["x-api-key"] == key)
         check(f"{what}: the words, the sentences around them, the title and the author",
               all(re.search(rf"<{tag}>\s*[^<]*{word}", first) for tag, word in
-                  (("selection", "insular Tahiti"), ("before", r"\w"), ("after", r"\w"), ("title", "Moby"),
-                   ("author", "Melville"))), first[:300])
+                  (("selection", "hidden sietch"), ("before", r"\w"), ("after", r"\w"), ("title", "Dune"),
+                   ("author", "Herbert"))), first[:300])
         check(f"{what}: in {language}", language in body["system"], body["system"][-200:])
         check(f"{what}: the turns", [m["role"] for m in body["messages"]] == list(roles),
               [m["role"] for m in body["messages"]])
@@ -239,7 +239,7 @@ def app(server, port):
     searched(server, "book", "book")
 
     Turn(server, "web", service.turn(
-        service.web_call("s1", "what right whales eat"), service.web_result("s1", *SOURCES),
+        service.web_call("s1", "how dunes move"), service.web_result("s1", *SOURCES),
         service.said(ANSWERS["web"], *[service.from_web(url, title) for title, url in SOURCES])))
     got = hear("got-web")
     check("web: the sheet shows what the server said", got["text"] == ANSWERS["web"], got)
@@ -261,7 +261,7 @@ def app(server, port):
                               "cat /proc/[0-9]*/cmdline /proc/[0-9]*/environ 2>/dev/null | tr '\\0' '\\n'; "
                               "grep -r -a -h -e sk-test- -e question -e answer -e Queeque[g] /tmp /var/tmp 2>/dev/null"],
                              capture_output=True, text=True, errors="replace").stdout
-    found = [s for s in (*KEYS.values(), Q1, Q2, Q3, Q4, Q5, *ANSWERS.values(), "Queequeg") if s in listing]
+    found = [s for s in (*KEYS.values(), Q1, Q2, Q3, Q4, Q5, *ANSWERS.values(), "Stilgar") if s in listing]
     check("no key, question, search word or answer in an argument, the environment or a temporary file", not found,
           [listing[max(0, listing.find(s) - 80):listing.find(s) + 80] for s in found][:2])
     say("checked-done")
@@ -281,7 +281,7 @@ def leaks(log):
     check("the saved note is in the book's own data", all(s in held for s in noted), held)
     check("no other question or answer is kept",
           set(held) == noted and all(".sdr/" in f for files in held.values() for f in files), held)
-    private = (*KEYS.values(), Q1, Q2, Q3, Q4, Q5, *ANSWERS.values(), *secrets, "insular Tahiti", "Queequeg",
+    private = (*KEYS.values(), Q1, Q2, Q3, Q4, Q5, *ANSWERS.values(), *secrets, "hidden sietch", "Stilgar",
                SOURCES[0][1])
     check("nothing private in the log", not any(s in log for s in private))
     check("no Lua error in the log", "stack traceback" not in log and "error in subprocess" not in log)
@@ -289,13 +289,13 @@ def leaks(log):
 
 def main():
     run.fetch(None)
-    if not (run.FIXTURES / "moby.epub").exists():
+    if not (run.FIXTURES / "dune.epub").exists():
         sys.exit("no fixtures, run: dev/run.py fixtures")
     if not phone_.ENGINES:
         sys.exit("needs node or osascript to run the key page")
     shutil.rmtree(OUT, ignore_errors=True)
     OUT.mkdir(parents=True)
-    home, config = run.make_home(WORK, "moby fieldnotes", "paper", True, {})
+    home, config = run.make_home(WORK, "dune fieldnotes", "paper", True, {})
     service.WORK = phone_.WORK = WORK
     pki = service.certificates()
     shutil.copy(pki / "ca.pem", OUT / "ca.pem")

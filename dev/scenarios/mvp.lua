@@ -1,4 +1,4 @@
--- books: moby
+-- books: dune
 -- portable: yes
 -- The whole MVP under the supervisor, by taps: Library with one book, read, sleep, wake, close, progress,
 -- Settings, restart into Amazon's system. The supervisor's files land in the --out directory.

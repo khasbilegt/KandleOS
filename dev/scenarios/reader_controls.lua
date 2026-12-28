@@ -1,4 +1,4 @@
--- books: moby fieldnotes
+-- books: dune fieldnotes
 -- portable: yes
 -- Our controls over an EPUB and a PDF, by gestures, under the supervisor's environment: one sheet, never
 -- KOReader's menus; scrub, bookmark, keys, a broken build, the way out, and on to Amazon's system.
@@ -19,7 +19,7 @@ return {
         ffi.C.setenv("KANDLEOS_SUPERVISED", "1", 1)
         ffi.C.setenv("KANDLEOS_RUN_DIR", RUN, 1)
         for _, name in ipairs({ "beat", "touched", "action" }) do os.remove(RUN .. "/kandleos." .. name) end
-        h.seed("moby", { percent = 0.4, ago = 60 })
+        h.seed("dune", { percent = 0.4, ago = 60 })
         h.seed("fieldnotes", { percent = 0.1, ago = 600 })
         -- The corner actions as a Kindle has them saved, the light's among them (no light in the emulator).
         local DataStorage = require("datastorage")
@@ -183,7 +183,7 @@ return {
             h.assert(h.reader() == reader, "left the book")
         end
 
-        through("epub", "moby", 40)
+        through("epub", "dune", 40)
         open("tap top")
         h.tap("reader_leave"); h.wait(2); h.idle(40)
         h.assert(not h.reader() and screen() == router.START and sheets() == 0, "not at the start screen: " .. h.stack())

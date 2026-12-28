@@ -1,4 +1,4 @@
--- books: moby
+-- books: dune
 -- Long translations: tabs and keys must not overlap.
 local MN = {
     Home = "Нүүр хуудас", Library = "Номын сан", Settings = "Тохиргоо",

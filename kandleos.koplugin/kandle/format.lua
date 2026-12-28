@@ -29,7 +29,7 @@ function format.time_left(seconds, _)
     return (s:gsub("%%1", tostring(n)))
 end
 
---- "CHAPTER 58. Brit." -> "Chapter 58, Brit". Other titles are kept, trimmed.
+--- "CHAPTER 58. Shade." -> "Chapter 58, Shade". Other titles are kept, trimmed.
 function format.chapter(title, _)
     _ = _ or id
     if not title then return end

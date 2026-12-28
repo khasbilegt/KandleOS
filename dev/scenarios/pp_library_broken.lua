@@ -1,9 +1,9 @@
--- books: moby
+-- books: dune
 -- Files with an engine that still fail to open: they are not offered again.
 local names = { "junk.pdf", "cut.epub" }
 return {
     setup = function(h)
-        local whole = assert(io.open(h.books_dir .. "/moby.epub", "rb")):read("*a")
+        local whole = assert(io.open(h.books_dir .. "/dune.epub", "rb")):read("*a")
         local bytes = { string.rep("x", 3000), whole:sub(1, 4000) }
         for i, name in ipairs(names) do
             local f = assert(io.open(h.books_dir .. "/" .. name, "wb"))

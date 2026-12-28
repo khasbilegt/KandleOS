@@ -1,4 +1,4 @@
--- books: moby
+-- books: dune
 -- Contents rows, marked text, the scrubber's gestures and the text field with KOReader's keyboard.
 return {
     run = function(h)
@@ -8,11 +8,11 @@ return {
 
         -- Contents.png
         local rows = {
-            { 51, "The Spirit-Spout", 161 }, { 52, "The Albatross", 169 }, { 53, "The Gam", 173 },
-            { 54, "The Town-Ho\226\128\153s Story", 181 }, { 55, "Of the Monstrous Pictures of Whales", 223 },
-            { 56, "Of the Less Erroneous Pictures of Whales, and the True Pictures of Whaling Scenes", 233 },
-            { 57, "Of Whales in Paint; in Teeth; in Wood; in Sheet-Iron; in Stone; in Mountains; in Stars", 240 },
-            { 58, "Brit", 245 }, { 59, "Squid", 251 }, { 60, "The Line", 256 },
+            { 51, "The Night Wind", 161 }, { 52, "The Hawk", 169 }, { 53, "A Meeting", 173 },
+            { 54, "The Smuggler\226\128\153s Story", 181 }, { 55, "Of the Unreliable Maps of the Desert", 223 },
+            { 56, "Of the Less Unreliable Maps of the Desert, and the True Accounts of Its Crossings", 233 },
+            { 57, "Of Sand in Boots; in Bread; in Engines; in Clocks; in Letters; in Mountains; in Stars", 240 },
+            { 58, "Shade", 245 }, { 59, "Footprints", 251 }, { 60, "The Rope", 256 },
         }
         local Contents = kit.screen:extend{}
         function Contents:build(c)
@@ -36,11 +36,11 @@ return {
         function Edges:build(c)
             local y = 24
             local titles = {
-                "Containing a minute Description of the Accommodations of the Spouter Inn, with Portraits of its "
-                    .. "Landlord and of a Harpooneer, and Sundry Other Matters of Consequence to the Whaleman",
-                "Of the Less Erroneous Pictures of Whales and True Ones Too",
+                "Containing a minute Description of the Accommodations of the Watch House, with Portraits of its "
+                    .. "Keeper and of a Smuggler, and Sundry Other Matters of Consequence to the Traveler",
+                "Of the Less Unreliable Maps of the Desert and True Ones",
                 -- Fits one line, but not with leader and page.
-                "Of the Monstrous Pictures of Whales, and Such",
+                "Of the Unreliable Maps of the Desert, and Such",
             }
             self.rows = {}
             for i, t in ipairs(titles) do
@@ -48,9 +48,9 @@ return {
                 self.rows[i] = c:add(48, y, row)
                 y = y + row.h
             end
-            local long = "Slowly wading through the meadows of yellow substance the Pequod still held on her way "
-                .. "north-eastward towards the island of Java, a gentle air impelling her keel through the brit and on."
-            for i, word in ipairs({ "north", "eastward", "Java" }) do
+            local long = "Slowly walking through the shallows of yellow dust the caravan still held on its way "
+                .. "north-eastward towards the wells of Arrakeen, a gentle air moving the cloths over the shade and on."
+            for i, word in ipairs({ "north", "eastward", "Arrakeen" }) do
                 local from, to = long:find(word, 1, true)
                 c:add(48, y + 20 + (i - 1) * 70, kit.text:new{ text = long, family = "serif", size = 19, lh = 28,
                     width = 468, lines = 2, marks = { { from, to } } })
@@ -75,17 +75,17 @@ return {
             c:add(504, 88, kit.key{ id = "clear", w = 48, h = 56, lead = "close", on_tap = function()
                 self.field:setText(""); typed = ""
             end })
-            c:add(48, 160, kit.text:new{ text = "9 results in Moby-Dick", weight = 600, lh = 22 })
+            c:add(48, 160, kit.text:new{ text = "9 results in Dune", weight = 600, lh = 22 })
             local hits = {
-                "\226\128\166caused by the vast drifts of brit continually floating in those latitudes, where the Right Whale\226\128\166",
-                "\226\128\166the sound they made as they parted the brit which at all reminded one of mowers.",
-                "Slowly wading through the meadows of brit, the Pequod still held on her way north-eastward\226\128\166",
-                "\226\128\166by its occasional patches of yellow brit, gave unusual tokens of the vicinity of Right Whales\226\128\166",
+                "\226\128\166where the cliff leaned out far enough to keep a strip of shade over the path until the middle of the day\226\128\166",
+                "\226\128\166and they rested in the shade without speaking, because speaking costs water.",
+                "They went from shade to shade, and where there was none they went quickly\226\128\166",
+                "\226\128\166the only shade for a day\226\128\153s walk in any direction, and somebody was sitting in it\226\128\166",
             }
             for i, text in ipairs(hits) do
                 local y = 193 + (i - 1) * 132
-                local from, to = text:find("brit", 1, true)
-                c:add(48, y + 24, kit.text:new{ text = "Chapter 58, Brit", family = "serif", italic = true, lh = 22 })
+                local from, to = text:find("shade", 1, true)
+                c:add(48, y + 24, kit.text:new{ text = "Chapter 58, Shade", family = "serif", italic = true, lh = 22 })
                 c:add(48, y + 54, kit.text:new{ text = text, family = "serif", size = 19, lh = 28, width = 468, lines = 2,
                                                 marks = { { from, to } } })
                 c:add(537, y + 56, kit.icon:new{ name = "open", size = 20 })
@@ -100,9 +100,9 @@ return {
         local function keyboardUp() return router.current().field:keyboardVisible() end
         h.tap("query"); h.idle()
         h.assert(keyboardUp(), "no keyboard")
-        h.key("b"); h.key("r"); h.idle()
-        h.type("it"); h.idle()
-        h.assert(typed == "brit", "typed " .. tostring(typed))
+        h.key("s"); h.key("h"); h.idle()
+        h.type("ade"); h.idle()
+        h.assert(typed == "shade", "typed " .. tostring(typed))
         h.shot("3-typing")
         h.hold("query"); h.idle()
         h.log("after hold", h.stack())
@@ -158,7 +158,7 @@ return {
         -- Night: the field turns over with the theme.
         theme.set("night")
         router.tab("search"); h.idle(); h.type("x")
-        h.tap("query"); h.idle(); h.type("brit"); h.idle()
+        h.tap("query"); h.idle(); h.type("shade"); h.idle()
         h.shot("7-night")
         theme.set("paper"); h.idle()
 

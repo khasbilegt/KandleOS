@@ -1,4 +1,4 @@
--- books: moby
+-- books: dune
 -- portable: yes
 -- The lockscreen is upright for a book read in landscape, and a gesture lock still locks.
 return {
@@ -19,7 +19,7 @@ return {
             end
             return false
         end
-        require("kandle/library").open(h.book("moby"))
+        require("kandle/library").open(h.book("dune"))
         h.wait(2); h.idle()
         h.reader():handleEvent(require("ui/event"):new("SetRotationMode", 1))
         h.wait(2); h.idle()

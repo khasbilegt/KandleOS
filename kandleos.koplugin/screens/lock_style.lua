@@ -95,7 +95,6 @@ local Picture = Widget:extend{ bb = nil }
 
 function Picture:paintTo(bb, x, y)
     bb:blitFrom(self.bb, x, y, 0, 0, self.bb:getWidth(), self.bb:getHeight())
-    if theme.compensate() then bb:invertRect(x, y, self.bb:getWidth(), self.bb:getHeight()) end
 end
 
 local Picker = Screen:extend{}
@@ -108,11 +107,6 @@ function Picker:tile(style, on)
     if drawn then tap:add(0, 0, Picture:new{ bb = drawn }) end
     tap:add(0, 0, Box:new{ w = TILE_W, h = TILE_H, radius = theme.size.radius, border = on and 4 or 1.5,
                            border_color = theme.color("ink") })
-    -- Under Night the frame is white on the miniature's white card: a dark line inside sets it off.
-    if on then
-        tap:add(4, 4, Box:new{ w = TILE_W - 8, h = TILE_H - 8, radius = 4, border = 3,
-                               border_color = theme.color("paper") })
-    end
     local label = Text:new{ text = name, size = 17, weight = on and 700 or 400, lh = 22 }
     local w = label.natural / units.scale()
     if w > TILE_W then

@@ -1,4 +1,4 @@
--- books: moby
+-- books: dune
 -- The supervisor's side, played here. KANDLE_CASE picks how KandleOS is left (run each):
 --   stock (default): beat, tap, request from a book;  exit: KOReader's "Exit";  restart: "Restart KOReader";
 --   page: only a page turned by tapping;  tap: a tap throws in a book;  build: the start screen throws;  load: a feature file does not load.
@@ -39,7 +39,7 @@ return {
         local exit = os.exit
         os.exit = function(code, close) -- luacheck: ignore
             local DocSettings = require("docsettings")
-            local percent = DocSettings:open(h.book("moby")):readSetting("percent_finished")
+            local percent = DocSettings:open(h.book("dune")):readSetting("percent_finished")
             local got = ("code %s, action %s, percent %s"):format(tostring(code), tostring(read("action")), tostring(percent))
             h.log("leaving:", got)
             local good = code == CODE[case] and read("action") == WORD[case]
@@ -83,7 +83,7 @@ return {
         function S:build(canvas)
             local Tap = require("kandle/ui/tap")
             canvas:add(0, 0, Tap:new{ id = "open", w = 600, h = 100, on_tap = function()
-                require("kandle/library").open(h.book("moby"))
+                require("kandle/library").open(h.book("dune"))
             end })
             canvas:add(0, 100, Tap:new{ id = "throw", w = 600, h = 100, on_tap = function()
                 thrown = true
@@ -96,7 +96,7 @@ return {
 
         -- A tap that throws is no proof of a working screen.
         if case == "tap" or case == "page" then
-            require("kandle/library").open(h.book("moby"))
+            require("kandle/library").open(h.book("dune"))
         else
             h.tap("open")
             h.assert(read("touched"), "no mark after a tap")

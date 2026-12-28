@@ -46,7 +46,7 @@ def home_body():
                     text(f"{t['left_text']}, {t['hours']}", 17, lh=24)], 6, 'min-height:0')
     hero = column([words, key('Continue reading', 312, 56, 'Reader.dc.html', True, size=19)], 0,
                   'height:100%;justify-content:space-between')
-    b = box(M, 96 + d, CW, 256, row([cover('moby', 168, titled=False),
+    b = box(M, 96 + d, CW, 256, row([cover('dune', 168, titled=False),
                                      f'<div style="width:312px;height:256px;margin-top:-4px">{hero}</div>'], 24))
     stopped = (column([text('Where you stopped', 17, SANS, 600, lh=22),
                        text('&#8220;' + PICKED + '&#8221;', 20, SERIF, italic=True, lh=30,
@@ -67,8 +67,8 @@ def library():
                                  '<div style="flex:1"></div>',
                                  key('Add books', 132, 48, 'AddBooks.dc.html', lead='add'),
                                  key('', 48, 48, 'LibrarySearch.dc.html', lead='search', aria='Search the library')], 12))
-    books = (('moby', '60% left', 'Reader.dc.html'), ('secret', '25% left', None), ('pride', 'New', None),
-             ('crime', 'New', None), ('walden', '88% left', None), ('anna', '97% left', None))
+    books = (('dune', '60% left', 'Reader.dc.html'), ('three', '25% left', None), ('guide', 'New', None),
+             ('secret', '88% left', None), ('crime', 'New', None), ('anna', '97% left', None))
     b += box(M, 90, CW, 558, grid([book_cell(*x) for x in books], 3, 132, 54, 14))
     b += box(M, 668, CW, 48, pager(1, 3))
     return shell('KandleOS Library, bottom tabs', b + bottom_tabs('Library'))

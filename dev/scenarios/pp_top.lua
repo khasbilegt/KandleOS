@@ -1,16 +1,16 @@
--- books: moby
+-- books: dune
 -- The bar over a book: its rule right under the keys at every type size, the arrow and the bookmark by taps
 -- on their edges, and titles from short to far too long, which never touch the keys.
 return {
-    setup = function(h) h.seed("moby", { percent = 0.4, ago = 60 }) end,
+    setup = function(h) h.seed("dune", { percent = 0.4, ago = 60 }) end,
     run = function(h)
         local router = require("kandle/router")
         local units = require("kandle/units")
         local Screen = require("device").screen
         h.wait(4); h.idle(40)
-        require("kandle/library").open(h.books_dir .. "/moby.epub"); h.idle(40)
+        require("kandle/library").open(h.books_dir .. "/dune.epub"); h.idle(40)
         local reader = h.assert(h.reader(), "did not open: " .. h.stack())
-        local found = reader.document:findAllText("insular Tahiti", true, 1, 5, false, 0x00FF)
+        local found = reader.document:findAllText("hidden sietch", true, 1, 5, false, 0x00FF)
         reader:handleEvent(require("ui/event"):new("GotoXPointer", found[1].start)); h.idle()
         local night = require("kandle/theme").current().id == "night"
         local function sheet() return router.current() and router.current().kandle_screen == "reader_controls" and router.current() end

@@ -80,15 +80,15 @@ describe("the marks of selected words", function()
     it("a word KOReader cut in two", function()
         eq("really don’t", taken("I really don’t know", "really", "don"))
         eq("don’t know", taken("I don’t know", "t", "know"))
-        eq("a sperm-whale's", taken("a sperm-whale's tail, sir", "a", "sperm"))
+        eq("a sand-walker's", taken("a sand-walker's step, sir", "a", "sand"))
         eq("the dogs’", taken("the dogs’ tails", "the", "dogs"))
         eq("don’t", taken("I don’t, no", "don", "don", true))
         eq("Stop", taken("Stop, now", "Stop", "Stop", true))
     end)
     it("elements and paragraphs", function()
-        local nodes = { { P, "He saw the " }, { P .. "/i[1]", "Pequod" }, { P .. "/b[2]", ".”" },
+        local nodes = { { P, "He saw the " }, { P .. "/i[1]", "caravan" }, { P .. "/b[2]", ".”" },
                         { "/body[1]/DocFragment[2]/body[1]/p[2]", "“Next one" } }
-        eq("He saw the Pequod.”", taken(nodes, "He", "Pequod"))
+        eq("He saw the caravan.”", taken(nodes, "He", "caravan"))
         eq("“Next one", taken(nodes, "Next", "one"))
         -- Spaces KOReader took along beyond the line's end.
         eq("the end.", taken("the end. Next", "the", "end. "))

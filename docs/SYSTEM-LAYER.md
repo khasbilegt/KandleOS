@@ -1,6 +1,9 @@
 # System layer
 
 How KandleOS starts and runs the Kindle (Paperwhite 11 and 12, already jailbroken). **On a device, the start by hand (stage 1), the USB test of the hook (stage 2: the start was held for a minute, the storage was visible on the computer meanwhile, Amazon's home screen followed) and one start by the hook (stage 3: Library, reading, sleep and wake, then the hand-over to Amazon's home screen in about 2 minutes) have run, all on 2026-12-23.** By hand: KandleOS worked, but after Exit Amazon's sleep wallpaper showed instead of its home screen ([Handing back](#handing-back)). Since 2026-12-24 the hook starts KandleOS at every start (stage 4), and updates come over Wi-Fi. The scripts in [`system/`](../system) are tested against a fake Kindle with stub commands (`python3 dev/system_test.py`, needs Docker; it uses dash, not the Kindle's busybox sh).
+
+There are two ways to run it, from one package and with the same data: **full mode** (the hook starts KandleOS in place of Amazon's interface) and **app mode** (tapped in Amazon's library, beside its interface). App mode as described here is new in 1.0.0 and has not run on a device yet.
+
 Sources: `J/` = Amazon's start-up jobs from the PW5 5.19.2 update (read, not committed; PW6 and other firmware unchecked); `KO/` = KOReader source.
 
 ## Decision
@@ -11,12 +14,31 @@ Sources: `J/` = Amazon's start-up jobs from the PW5 5.19.2 update (read, not com
 - Amazon's boot logo and progress animation still show before KandleOS. If holding the job fails on a device, the alternative (start beside `lab126_gui`, then stop `framework` and `kppmainapp`) may flash Amazon's screens. That needs the owner's decision.
 - Boot order: bootloader, kernel, Amazon's services, storage, touch, power, X (`J/ekart_setup.conf:1`), then `starting lab126_gui`, where the hook runs.
 
+- App mode does what KOReader's own start script does without `--framework_stop`: Amazon's interface keeps running and is only kept from drawing. Closing KandleOS needs no restart.
+
+## App mode
+
+[`system/tap.sh`](../system/tap.sh) ("KandleOS" in Amazon's library) runs [`system/try.sh`](../system/try.sh), which chooses the release, copies the supervisor to `/var/tmp` and leaves the tapped script, since the library kills what it started. After 2 seconds (the library draws once more) it runs `session.sh SLOT app`.
+
+| | Full mode | App mode |
+|---|---|---|
+| Amazon's interface (`lab126_gui`) | held, or started when we end | runs all the time |
+| kept from drawing by | not being there; blanket's modules unloaded | `pillow disableEnablePillow disable`, `awesome` paused |
+| stopped, and started again at the end | `statusbar`, `kb` (they start with the interface) | those of `statusbar`, `stored`, `webreader`, `kfxreader`, `kfxview`, `todo`, `tmd`, `rcm`, `archive`, `scanner` that were running (`/var/tmp/kandleos.jobs`) |
+| the reader's environment | `STOP_FRAMEWORK=yes` | `STOP_FRAMEWORK=no`, `KANDLEOS_APP=1` |
+| leaving | Amazon's interface starts, about 2 minutes | `appmgrd start app://com.lab126.booklet.home`: the library at once |
+| an update | restart of the Kindle | the new release is opened the way a tap opens it |
+
+Nothing is written to the system partition, and the Kindle's next start is whatever it was before. Refused while Amazon's passcode is on (nothing would put it back after a power loss) or another KOReader runs. A release from before 1.0.0 cannot be opened this way.
+
+**Settings > Start-up** (`kandle/startup.lua`) writes `mode` (`on`, `off`), which the hook reads. It never installs the hook: the first time, that is the tap on "KandleOS boot 3". Before it writes `off` it makes sure that "KandleOS" is in `documents/`, the way back in.
+
 ## Files
 
 | Where | What |
 |---|---|
 | `/etc/upstart/kandleos.conf` | the hook; written by install, removed by uninstall, never by updates |
-| `/var/local/kandleos/` | `mode` (off, usb, once, on), `slot` (a, b), `trial` (previous slot), `tried-hand` (the release on trial that `try.sh` has started once), `fails`, `last-boot` (the hook has had its turn this boot), `passcode`, `pin-ok`. No logs here |
+| `/var/local/kandleos/` | `mode` (off, usb, once, on), `slot` (a, b), `trial` (previous slot), `tried-hand` (the release on trial that `try.sh` has started once), `fails`, `last-boot` (the hook has had its turn this boot), `passcode`, `pin-ok`, `key-secret` (opens the stored AI key; root only, removed with the key). No logs here |
 | `/mnt/us/kandleos/` | the scripts and a README |
 | `/mnt/us/kandleos/a/`, `b/` | one release each: `koreader/` with the plugin, `session.sh`, `picture.sh`, `release`; after an update also `ready`, and `switched` once it has been switched to |
 | `/mnt/us/kandleos/data/` | settings and logs (`KO_HOME`, `KO/datastorage.lua`), outside the releases; also the updater's `kandleos-update` (what the last one came to) and `kandleos-update-inbox/` |
@@ -46,17 +68,16 @@ Leaving for a reason that is not KandleOS's fault (tap, `SAFE`, missing storage)
 
 ### Handing back
 
-Started by hand, KandleOS ends with a full restart of the Kindle, not with `start lab126_gui`: after such a second start of Amazon's interface the test device showed its wallpaper and later a white screen, and a restart cured it (2026-12-23, cause not proven). `lab126_gui` is still started when the restart does not come within 2 minutes, on a signal, or when the hook is armed (mode `usb`, `once` or `on`), since a restart would then open KandleOS again. From the hook the interface starts for the first time in that boot, so it is left as it was; on the device its home screen came after about 2 minutes.
+Before 1.0.0, `try.sh` stopped `lab126_gui` and had to end with a full restart of the Kindle: after a second start of Amazon's interface in one boot the test device showed its wallpaper and later a white screen, and a restart cured it (2026-12-23, cause not proven). App mode does not stop it, so nothing is started twice. (`session.sh SLOT hand` is still there for a `try.sh` from before.) From the hook the interface starts for the first time in that boot, so it is left as it was; on the device its home screen came after about 2 minutes.
 
 A wallpaper after a restart is not a fault: the test device also showed it after a plain restart from Amazon's own menu. One press of the power button leaves it.
 
 The cause of the wallpaper is not proven. Suspects: powerd was in a sleep state when `lab126_gui` started (Amazon's `framework_setup` is reported to send `goingToScreenSaver` then), or `blanket load screensaver` while giving back. So the supervisor, after giving back and before Amazon's interface starts, presses the power button once if powerd says it is asleep (`screenSaver`, `readyToSuspend`, `suspended`). The press is a toggle: never while awake, never after `lab126_gui` starts. It is skipped on restart, power off and TERM, INT or HUP, since a shutdown arrives as a signal; then nothing is logged before `give_back` either. After a supervisor killed with SIGKILL, `restore` does press.
 
-`data/try.log` holds powerd's state `before give_back`, `after give_back`, `handing back` (after the press, if any), and, by hand only, `after start lab126_gui` and every 15 s for 2 minutes. To read it after a hand-back:
+`data/try.log` holds powerd's state `before give_back`, `after give_back` and `handing back` (after the press, if any). To read it after a hand-back:
 
 - `before give_back` awake and `after give_back` asleep: the blanket line (or something in the same step) put it to sleep.
 - asleep already `before give_back`: the blanket line is not why powerd slept.
-- awake up to `handing back` but asleep after the start: something later. A sleep that the blanket line caused with a delay would look the same.
 - awake in every line and still the wallpaper: powerd's state does not explain it. The blanket line stays a suspect until a run without it shows the difference.
 
 What it needs from the plugin (`kandle/system.lua`, `features/heartbeat.lua`):
@@ -124,15 +145,17 @@ The receiver itself (address, code, firewall rules) works on the test device, wh
 
 ## Updates and rollback
 
-A new release comes over Wi-Fi as a signed package, sent from the computer ([DEVELOPING.md](DEVELOPING.md#sending-an-update)). The test device, a Paperwhite 11, has been updated this way since version 0.3.1. Falling back to the old release has run only in the emulator and against the fake Kindle (`python3 dev/update_test.py` does the whole way: package, screen, install, switch, fall back). The hook and the files at the top of `/mnt/us/kandleos` are never changed by an update; a change to them needs the USB package.
+A new release comes over Wi-Fi as a signed package, sent from the computer ([DEVELOPING.md](DEVELOPING.md#sending-an-update)). The test device, a Paperwhite 11, has been updated this way since version 0.3.1. Falling back to the old release has run only in the emulator and against the fake Kindle (`python3 dev/update_test.py` does the whole way: package, screen, install, switch, fall back). The hook is never changed by an update; a change to it needs the USB package. The scripts at the top of `/mnt/us/kandleos` come along in the release's `top/` folder, and `session.sh` puts them in place, one renamed file at a time, once the release has had a good start and is no longer on trial.
 
-**A release** is one slot: `koreader/` (with the plugin), `session.sh`, `picture.sh` and `release` (the version on line 1, the build, UTC seconds when packed, on line 2).
+**A release** is one slot: `koreader/` (with the plugin), `session.sh`, `picture.sh`, `top/` and `release` (the version on line 1, the build, UTC seconds when packed, on line 2).
 
 **The package** `kandleos-<version>-<build>.kandle` is three lines (`KANDLEOS-UPDATE 1`, an Ed25519 signature in base64, the manifest's length in bytes), the manifest, then the bytes of its `+` files in manifest order. Signed: `KandleOS update 1` and a newline, then the manifest. The manifest is `version X`, `build N` and `<sha256> <size> <+|=> <path>` for every file of the slot; `=` files are copied from the running slot once their checksum matches. The Kindle holds the public key (`kandle/update_key.lua`).
 
 **The app** (`kandle/update.lua`, `kandle/update_install.lua`) checks the signature first, unpacks into the other slot's `.new`, reads every file back, writes `ready` last and renames. The running slot is only read. It takes nothing while the running release is on trial, since the other slot is then the way back.
 
-**The screen** (Settings, Software update; `screens/software_update.lua`) turns Wi-Fi on, shows an address and a code, and takes one `.kandle` file of at most 400 MB through the receiver ([below](#wi-fi-add-books), same token, code and firewall rules; no page for a phone). The package is saved whole before its signature can be checked, so someone holding the code can fill up to 400 MB until it is refused and removed. Checking and copying run in a forked child; leaving or sleep stops it and removes the half slot. Then it offers Restart now, Later, or Send another (the new one takes the waiting one's place). A release is offered until `session.sh` has switched to it (`switched` in its slot), not merely until Restart now was tapped. Where no update can be taken at all, the screen says why without turning Wi-Fi on. A power cut can leave half a slot or package behind until the next try, and one right after the old slot is removed leaves no previous release until the next update.
+**From GitHub** (Settings, Software update; `kandle/releases.lua`, `kandle/fetch.lua`). A child asks `api.github.com` for the releases of `khasbilegt/KandleOS`, over TLS with the certificate checked, and keeps versions, builds, notes and addresses in `data/kandleos-releases.json`. Once a day while Wi-Fi is on already (it is never turned on for this; can be switched off), and when asked. Nothing is downloaded or installed without a tap. Downloads go only to GitHub's own hosts, also after a redirect, and into the same inbox as below: what decides is still the signature, not where the package came from. The small package is taken first, and the full one by itself when an engine file differs.
+
+**From the computer** (Software update, Send from a computer; `screens/software_update.lua`) the screen turns Wi-Fi on, shows an address and a code, and takes one `.kandle` file of at most 400 MB through the receiver ([below](#wi-fi-add-books), same token, code and firewall rules; no page for a phone). The package is saved whole before its signature can be checked, so someone holding the code can fill up to 400 MB until it is refused and removed. Checking and copying run in a forked child; leaving or sleep stops it and removes the half slot. Then it offers Restart now, Later, or Send another (the new one takes the waiting one's place). A release is offered until `session.sh` has switched to it (`switched` in its slot), not merely until Restart now was tapped. Where no update can be taken at all, the screen says why without turning Wi-Fi on. A power cut can leave half a slot or package behind until the next try, and one right after the old slot is removed leaves no previous release until the next update.
 
 **The switch.** The app writes the action `update` and ends. The supervisor checks that no trial is open and that the other slot has `ready`, `release`, `session.sh` and `koreader/reader.lua`; if not, it starts the reader again. Otherwise it writes, each synced and each renamed into place on `/var/local`:
 
@@ -151,9 +174,9 @@ then marks the new slot `switched` and restarts the Kindle. A power cut after an
 
 While a release is on trial and both slots are there, `install.sh` (`usb`, `once`, `on`) leaves `slot`, `trial` and `fails` as they are, so arming the hook keeps the way back. A release that lacks `session.sh` or `koreader/reader.lua` is not gone back to, and with nothing on trial `a` is taken instead of it. With nothing on trial, `install.sh` and `try.sh` also move from `b` to `a` when `a` is a USB package (`usb`) with a later build than `b`.
 
-By hand (`try.sh`) no start counts failures. The supervisor itself goes back to the old release when a release on trial gives up. A release that never gets that far (its `session.sh` does not run, the touch panel is dead, the Kindle had to be forced off) has one start: the next `try.sh` goes back, and so does one that finds files of it missing. Switching the Kindle off during that first start, before six beats and a tap, counts as a failed one.
+In app mode no start counts failures. The supervisor itself goes back to the old release when a release on trial gives up. A release that never gets that far (its `session.sh` does not run, the touch panel is dead, the Kindle had to be forced off) has one start: the next `try.sh` goes back, and so does one that finds files of it missing. Switching the Kindle off during that first start, before six beats and a tap, counts as a failed one.
 
-`try.sh`, `kandleos.conf` and `install.sh` are not in updates: a change to them reaches a Kindle with a USB package (and, for the hook, `install.sh`).
+`kandleos.conf` and the files in `taps/` reach a Kindle only with a USB package (and, for the hook, `install.sh`).
 
 The supervisor already on a Kindle from before updates does not know the action `update` (it would count a crash), so the first release that can update comes over USB. Settings are shared by both slots, so a release must not make them unreadable to the previous one. KOReader's own updater has no effect: only `koreader.sh` applies its downloads.
 
@@ -181,7 +204,7 @@ The supervisor already on a Kindle from before updates does not know the action 
 ## Rollout on the device
 
 0. In [eink-emulator](https://github.com/katadelos/eink-emulator) (modified firmware): holding, fallback, shutdown, Upstart version. It cannot prove sleep or USB.
-1. **By hand, no system write.** Close KOReader, then tap "Try KandleOS" ([`system/tap.sh`](../system/tap.sh), in `documents/`) in Amazon's library, or run [`system/try.sh`](../system/try.sh) over SSH. It stops `lab126_gui`, runs the supervisor, and starts `lab126_gui` again when that ends.
+1. **App mode, no system write.** Close KOReader, then tap "KandleOS" ([`system/tap.sh`](../system/tap.sh), in `documents/`) in Amazon's library, or run [`system/try.sh`](../system/try.sh) over SSH.
 2. **USB test.** `sh install.sh usb`: the next start only waits a minute, then Amazon's system follows. Connect the cable meanwhile: it proves the hold, the fallback, and whether the storage can be reached while the start is held.
 3. **One boot.** `sh install.sh once`. The next reboot is Amazon's again. Repeat until tests pass; splash state differs from stage 1, so retest the power button.
 4. **Permanent.** `sh install.sh on`, only when every test below has passed.
@@ -198,3 +221,5 @@ The supervisor already on a Kindle from before updates does not know the action 
 8. Join a network and reconnect after an hour asleep; low battery to empty; overnight drain against Amazon's system.
 9. Add books: from a phone, by QR code and by typed code, send an EPUB and a PDF, and open both. After leaving, and after sleep, the page no longer answers and both `iptables` rules are gone; Wi-Fi is as it was before.
 10. Software update: send a release, small and `--full`. Note how long receiving, checking and copying take and the free memory meanwhile; restart into it; then send a release that cannot start and see the old one come back. It proves the 32-bit libcrypto, the renames on FAT and the free-space figure, none of which has run on a device.
+11. App mode: tap "KandleOS" in the library; nothing of Amazon's draws over it (status bar, clock, notices) in ten minutes; sleep and wake with the button and the cover, our lockscreen stays; Wi-Fi; Close leads to the library in seconds, which answers taps, sleeps and wakes; the USB cable shows the storage again; open and close it five times in one boot; then the same after Start-up was set to Amazon's system and the Kindle restarted.
+12. An update from GitHub, in full mode and in app mode.

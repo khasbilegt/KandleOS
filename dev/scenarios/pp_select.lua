@@ -1,4 +1,4 @@
--- books: moby fieldnotes
+-- books: dune fieldnotes
 -- Selecting text over a book, under the supervisor's environment: the bar, Highlight, the bar over a
 -- highlight, Note (new, edit, cancel), the note's sheet over a highlight that has one, a word held. What the
 -- AI's keys open is pp_ai's. All of it by default; --env KANDLE_CASE=note runs only the note's sheet, =flow all
@@ -14,14 +14,14 @@ local function note_cases(h, reader, note_view, off, select, screen)
     local Screen = Device.screen
     local router, theme = require("kandle/router"), require("kandle/theme")
 
-    local SHORT = "The calm inside. Compare what Father Mapple says about Jonah."
-    local DRAWN = "Ishmael has just shown that the sea is cruel under a lovely surface. Now he asks you to see the same "
-        .. "shape in yourself: a small island of peace, with deep and unknown water on every side.\nTahiti stood for "
-        .. "paradise to sailors of his time. Calling it \226\128\156insular\226\128\157 says two things at once: it is "
-        .. "an island, and it is cut off. The peace is real, but it is small, and it depends on staying where you "
-        .. "are.\n\nThe horrors of the half known life are not named. They are whatever you sense in yourself and do "
+    local SHORT = "The calm inside. Compare what the keeper of the well says about shade."
+    local DRAWN = "The page has just shown that the desert hides its true shape under a soft surface. Now it asks you to "
+        .. "see the same in yourself: a small place of shade, with open and unknown sand on every side.\nA sietch is "
+        .. "where the Fremen live and store their water. Calling it \226\128\156hidden\226\128\157 says two things at once: it is "
+        .. "safe, and it is hard to find. The calm is real, but it is small, and you have to know the way back to "
+        .. "it.\n\nThe weather of a life half understood is not named. It is whatever you sense in yourself and do "
         .. "not look at for long."
-    local LONG = "Why an island?\n\n**" .. DRAWN .. "**\n" .. DRAWN .. "\n" .. DRAWN
+    local LONG = "Why a sietch?\n\n**" .. DRAWN .. "**\n" .. DRAWN .. "\n" .. DRAWN
     local MONGOLIAN = "\208\173\208\189\209\141 \211\169\208\179\211\169\209\129\208\187\210\175\210\175\209\128 "
         .. "\208\188\208\176\208\189\208\176\208\185 \208\180\208\190\209\130\208\190\209\128\208\187\208\190\208\189 "
         .. "\208\187 \208\180\208\176\208\187\208\176\208\185\208\189 \209\130\209\131\209\133\208\176\208\185 "
@@ -62,15 +62,15 @@ local function note_cases(h, reader, note_view, off, select, screen)
     end
     local function open(note, what, dock)
         annotations()[1].note = note
-        h.tap(centre("Tahiti")); h.idle()
+        h.tap(centre("sietch")); h.idle()
         return note_view(what, dock)
     end
 
     -- As drawn, the sentence low on the screen: scrolled, so that the page can start where the drawing does.
     reader:handleEvent(Event:new("SetViewMode", "scroll")); h.idle(40)
-    reader:handleEvent(Event:new("GotoXPointer", show("dainty embellished").start)); h.idle(40)
+    reader:handleEvent(Event:new("GotoXPointer", show("smallest of its").start)); h.idle(40)
     reader.rolling:_gotoPos(reader.document:getCurrentPos() - math.floor(Screen:getHeight() * 0.36)); h.idle(40)
-    highlight("appalling", "Tahiti")
+    highlight("restless", "sietch")
     h.shot("30-the-page")
     local view = open(SHORT, "short", "top")
     h.assert(#view.pages == 1 and #view.pages[1] == 2, "short: " .. #view.pages[1] .. " lines")
@@ -141,14 +141,14 @@ local function note_cases(h, reader, note_view, off, select, screen)
     local build = require("kandle/ui/text_sheet").pages_of
     require("kandle/ui/text_sheet").pages_of = function() error("no sheet today") end
     annotations()[1].note = SHORT
-    h.tap(centre("Tahiti")); h.idle()
+    h.tap(centre("sietch")); h.idle()
     h.assert(screen() == "selection_bar" and h.find("highlight_note") and h.find("highlight_remove"),
              "no bar in its place: " .. h.stack())
     h.shot("37-fallback")
     h.tap("highlight_remove"); h.idle()
     h.assert(screen() == "reader_bookmark_remove" and #annotations() == 1, "removed unasked: " .. h.stack())
     h.tap("remove_cancel"); h.idle()
-    h.tap(centre("Tahiti")); h.idle()
+    h.tap(centre("sietch")); h.idle()
     h.tap("highlight_note"); h.idle()
     h.assert(screen() == "reader_note" and router.current().field:getText() == SHORT, "no edit in its place")
     h.tap("note_cancel"); h.idle()
@@ -156,7 +156,7 @@ local function note_cases(h, reader, note_view, off, select, screen)
 
     -- A highlight at the top of the page: the sheet goes to the bottom.
     reader.highlight:deleteHighlight(1); h.idle()
-    reader:handleEvent(Event:new("GotoXPointer", show("insular Tahiti").start)); h.idle()
+    reader:handleEvent(Event:new("GotoXPointer", show("hidden sietch").start)); h.idle()
     local x, y = Screen:getWidth() * 0.3, Screen:getHeight() * 0.07
     select(x, y, Screen:getWidth() * 0.7, y)
     h.tap("select_highlight"); h.idle()
@@ -218,7 +218,7 @@ local function note_cases(h, reader, note_view, off, select, screen)
     reopened()
 
     -- What the AI's sheets are given: the book's search, and a note saved from an answer is read here.
-    reader:handleEvent(Event:new("GotoXPointer", show("dainty embellished").start)); h.idle()
+    reader:handleEvent(Event:new("GotoXPointer", show("smallest of its").start)); h.idle()
     local store = require("kandle/ai/store")
     local enabled = store.enabled
     store.enabled = function() return true end
@@ -228,19 +228,19 @@ local function note_cases(h, reader, note_view, off, select, screen)
         if name == "reader_ai" then session = params.session; return true end
         return open_route(name, params)
     end
-    local x1, y1 = centre("appalling")
-    local x2, y2 = centre("Tahiti")
+    local x1, y1 = centre("restless")
+    local x2, y2 = centre("sietch")
     select(x1, y1, x2, y2)
     h.tap("select_explain"); h.idle()
     router.open = open_route
     h.assert(session and session.search, "no search in the session")
-    local hits = session.search("Tahiti")
-    h.assert(hits.total >= 1 and hits.places[#hits.places].match == "Tahiti", "not the book's search")
-    session.save("Is it real?\n\nYes. **Tahiti** is an island.")
+    local hits = session.search("sietch")
+    h.assert(hits.total >= 1 and hits.places[#hits.places].match == "sietch", "not the book's search")
+    session.save("Is it real?\n\nYes. **Sietch** is a word of the book.")
     h.idle()
     store.enabled = enabled
     h.assert(#annotations() == 1, "the answer was not saved")
-    h.tap(centre("Tahiti")); h.idle()
+    h.tap(centre("sietch")); h.idle()
     view = note_view("a note saved from an answer")
     h.assert(#view.pages[1] == 2 and view.pages[1][2].indent > 0, "not two paragraphs")
     h.shot("42-saved-answer")
@@ -248,14 +248,14 @@ local function note_cases(h, reader, note_view, off, select, screen)
     h.tap("remove_yes"); h.idle()
     -- The themes last.
     reopened()
-    reader:handleEvent(Event:new("GotoXPointer", show("dainty embellished").start)); h.idle(40)
-    local x1, y1 = centre("appalling")
-    local x2, y2 = centre("Tahiti")
+    reader:handleEvent(Event:new("GotoXPointer", show("smallest of its").start)); h.idle(40)
+    local x1, y1 = centre("restless")
+    local x2, y2 = centre("sietch")
     select(x1, y1, x2, y2)
     h.tap("select_highlight"); h.idle()
     theme.set("night"); h.idle()
     annotations()[1].note = LONG
-    h.tap(centre("Tahiti")); h.idle()
+    h.tap(centre("sietch")); h.idle()
     note_view("night")
     h.shot("36-night")
     h.tap("note_remove"); h.idle()
@@ -264,7 +264,7 @@ local function note_cases(h, reader, note_view, off, select, screen)
     off()
     theme.set("large"); h.idle()
     annotations()[1].note = SHORT
-    h.tap(centre("Tahiti")); h.idle()
+    h.tap(centre("sietch")); h.idle()
     note_view("large")
     h.shot("36c-large")
     off()
@@ -279,7 +279,7 @@ return {
         ffi.C.setenv("KANDLEOS_RUN_DIR", "/out", 1)
         -- Else KOReader opens the book again by itself a while after a turn or a theme, under the run's feet.
         G_reader_settings:saveSetting("cre_partial_rerendering", false)
-        h.seed("moby", { percent = 0.4, ago = 60 })
+        h.seed("dune", { percent = 0.4, ago = 60 })
     end,
     run = function(h)
         local UIManager = require("ui/uimanager")
@@ -291,9 +291,9 @@ return {
         local function screen() return router.current() and router.current().kandle_screen end
 
         h.wait(4); h.idle(40)
-        require("kandle/library").open(h.books_dir .. "/moby.epub"); h.idle(40)
+        require("kandle/library").open(h.books_dir .. "/dune.epub"); h.idle(40)
         local reader = h.assert(h.reader(), "did not open: " .. h.stack())
-        local found = reader.document:findAllText("insular Tahiti", true, 1, 5, false, 0x00FF)
+        local found = reader.document:findAllText("hidden sietch", true, 1, 5, false, 0x00FF)
         h.assert(found and found[1], "no sample passage")
         reader:handleEvent(Event:new("GotoXPointer", found[1].start)); h.idle()
 
@@ -324,8 +324,8 @@ return {
             h.idle()
         end
         local function selection()
-            local x1, y1 = centre("appalling")
-            local x2, y2 = centre("Tahiti")
+            local x1, y1 = centre("restless")
+            local x2, y2 = centre("sietch")
             select(x1, y1, x2, y2)
         end
         local function annotations() return reader.annotation.annotations end
@@ -391,7 +391,7 @@ return {
         end
         five("a phrase")
         h.shot("1-select")
-        pill("selection", { "appalling", "Tahiti" })
+        pill("selection", { "restless", "sietch" })
         h.assert(math.abs(h.find("select_note").dimen.h - require("kandle/units").u(45)) <= 1, "not the highlight's look")
         h.tap(W / 2, H - 20); h.idle()
         h.assert(screen() == nil and not reader.highlight.selected_text, "tap outside: " .. h.stack())
@@ -407,10 +407,10 @@ return {
         h.assert(screen() == nil and #annotations() == 1, "not highlighted: " .. h.stack())
         h.assert(annotations()[1].drawer == "underscore", "not underlined")
         h.shot("4-highlighted")
-        h.tap(centre("Tahiti")); h.idle()
+        h.tap(centre("sietch")); h.idle()
         h.assert(screen() == "selection_bar" and h.find("highlight_remove"), "no bar on a highlight: " .. h.stack())
         h.shot("5-on-highlight")
-        pill("highlight", { "appalling", "Tahiti" })
+        pill("highlight", { "restless", "sietch" })
 
         h.tap("highlight_note"); h.idle()
         h.assert(screen() == "reader_note", "no note sheet: " .. h.stack())
@@ -437,7 +437,7 @@ return {
         h.assert(screen() == nil and annotations()[1].note == "The calm inside", "not saved: " .. tostring(annotations()[1].note))
         h.shot("8-noted")
         -- A highlight with a note opens the note, not the bar.
-        h.tap(centre("Tahiti")); h.idle()
+        h.tap(centre("sietch")); h.idle()
         note_view("noted")
         h.shot("9-note-view")
         h.tap("note_remove"); h.idle()
@@ -452,11 +452,11 @@ return {
         h.assert(screen() == "reader_note_view" and #annotations() == 1, "beside the question: " .. h.stack())
         h.tap("note_close"); h.idle()
         h.assert(screen() == nil and #annotations() == 1, "Close: " .. h.stack())
-        h.tap(centre("Tahiti")); h.idle()
+        h.tap(centre("sietch")); h.idle()
         off()
         h.assert(screen() == nil and #annotations() == 1, "tap outside: " .. h.stack())
 
-        h.tap(centre("Tahiti")); h.idle()
+        h.tap(centre("sietch")); h.idle()
         h.tap("note_edit"); h.idle()
         h.assert(screen() == "reader_note" and router.current().field:getText() == "The calm inside",
                  "not the note to edit: " .. h.stack())
@@ -464,32 +464,32 @@ return {
         h.type(" and more")
         h.tap("note_cancel"); h.idle()
         h.assert(screen() == nil and annotations()[1].note == "The calm inside", "Cancel wrote")
-        h.tap(centre("Tahiti")); h.idle()
+        h.tap(centre("sietch")); h.idle()
         h.tap("note_edit"); h.idle()
         h.type(" and more")
         h.type("\n"); h.idle()
         h.assert(screen() == nil and annotations()[1].note == "The calm inside and more", "not edited")
         -- An empty text removes the note and leaves the highlight, with nothing open.
-        h.tap(centre("Tahiti")); h.idle()
+        h.tap(centre("sietch")); h.idle()
         h.tap("note_edit"); h.idle()
         router.current().field.input:setText("")
         h.type("\n"); h.idle()
         h.assert(screen() == nil and #annotations() == 1 and annotations()[1].note == nil,
                  "the empty note: " .. h.stack())
-        h.tap(centre("Tahiti")); h.idle()
+        h.tap(centre("sietch")); h.idle()
         h.assert(screen() == "selection_bar" and h.find("highlight_note") and h.find("highlight_remove"),
                  "no bar once the note is gone: " .. h.stack())
         h.tap("highlight_note"); h.idle()
         h.type("Again")
         h.type("\n"); h.idle()
-        h.tap(centre("Tahiti")); h.idle()
+        h.tap(centre("sietch")); h.idle()
         h.tap("note_remove"); h.idle()
         h.tap("remove_yes"); h.idle()
         h.assert(#annotations() == 0 and screen() == nil, "not removed: " .. h.stack())
         h.shot("10-removed")
 
         -- One word dragged over: the same five.
-        local wx, wy = centre("verdant")
+        local wx, wy = centre("sheltered")
         select(wx, wy, wx + 2, wy)
         five("one word")
         h.shot("10b-select-word")
@@ -502,12 +502,12 @@ return {
             for i, icon in ipairs({ "explain", "translate", "ask", "highlight", "note" }) do
                 list[i] = { id = "try_" .. icon, icon = icon, label = labels[i], run = function(bar) bar:close() end }
             end
-            router.open("selection_bar", { reader = reader, boxes = boxes("Tahiti"), actions = list }); h.idle()
+            router.open("selection_bar", { reader = reader, boxes = boxes("sietch"), actions = list }); h.idle()
             local first, last = h.find("try_explain").dimen, h.find("try_note").dimen
             h.assert(first.y == last.y and math.abs(first.h - units.u(height)) <= 1, name .. ": not one row of " .. height)
             h.assert(height ~= 45 or math.abs(last.x + last.w - first.x - units.u(501)) <= 3, name .. ": not the text's width")
             h.assert(math.abs(router.current().ground.h - units.u(64)) <= units.u(33), name .. ": ground")
-            pill(name, { "Tahiti" })
+            pill(name, { "sietch" })
             h.shot(name)
             h.tap("try_ask"); h.idle()
             h.assert(screen() == nil, name .. ": still open")
@@ -528,24 +528,24 @@ return {
         h.type("\n"); h.idle()
         h.assert(#annotations() == 1 and annotations()[1].note:match("^A longer note"), "new note not saved")
         local words = annotations()[1].text
-        h.assert(words:match("^appalling") and words:match("Tahiti,$"), "the note marks: " .. words)
+        h.assert(words:match("^restless") and words:match("sietch,$"), "the note marks: " .. words)
         h.shot("13-note-saved")
         reader.highlight:deleteHighlight(1); h.idle()
 
         -- A word held: the pill around it, no dictionary; Highlight and Note keep the word.
-        h.hold(centre("insular")); h.idle(40)
+        h.hold(centre("hidden")); h.idle(40)
         five("a held word")
         h.shot("14-word")
-        pill("a held word", { "insular" })
+        pill("a held word", { "hidden" })
         h.tap("select_highlight"); h.idle()
-        h.assert(#annotations() == 1 and annotations()[1].text == "insular", "the word: " .. h.stack())
+        h.assert(#annotations() == 1 and annotations()[1].text == "hidden", "the word: " .. h.stack())
         h.shot("15-word-highlighted")
         reader.highlight:deleteHighlight(1); h.idle()
-        h.hold(centre("ocean")); h.idle(40)
+        h.hold(centre("desert")); h.idle(40)
         h.tap("select_note"); h.idle()
-        h.type("Salt water")
+        h.type("Dry water")
         h.type("\n"); h.idle()
-        h.assert(#annotations() == 1 and annotations()[1].text == "ocean" and annotations()[1].note == "Salt water",
+        h.assert(#annotations() == 1 and annotations()[1].text == "desert" and annotations()[1].note == "Dry water",
                  "no note on a word")
         reader.highlight:deleteHighlight(1); h.idle()
 
@@ -610,7 +610,7 @@ return {
 
         -- The note's sheet by itself, on the EPUB again.
         reader:onHome(); h.idle(40)
-        require("kandle/library").open(h.books_dir .. "/moby.epub"); h.idle(40)
+        require("kandle/library").open(h.books_dir .. "/dune.epub"); h.idle(40)
         reader = h.assert(h.reader(), "did not open again: " .. h.stack())
         h.assert(#annotations() == 0, "the run above left highlights")
         reader:handleEvent(Event:new("GotoXPointer", found[1].start)); h.idle()

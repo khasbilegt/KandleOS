@@ -16,7 +16,7 @@ Needs Python 3.12 or newer, Docker with an arm64 Debian image, and an `openssl` 
     dev/run.py fetch                       # pinned KOReader (linux-arm64) into .dev/koreader
     dev/run.py fixtures                    # test books into .dev/fixtures
     dev/run.py shoot dev/scenarios/home.lua [--out DIR] [--size 1264x1680] [--theme night]
-                                           [--books "moby pride" | all | empty] [--portable] [--keep]
+                                           [--books "dune pride" | all | empty] [--portable] [--keep]
                                            [--env K=V]
     dev/run.py test                        # dev/tests/*_spec.lua on the bundled luajit
     dev/system_test.py                     # boot scripts against stub commands
@@ -25,6 +25,7 @@ Needs Python 3.12 or newer, Docker with an arm64 Debian image, and an `openssl` 
     dev/add_books_test.py                  # send books to the real app: Library, open, server stopped
     dev/ai_test.py                         # kandle/ai against a TLS stand-in for the service
     dev/ai_flow_test.py                    # a key from the phone, then Explain, Translate, Ask, searches over a book
+    dev/releases_test.py                   # Updates from a stand-in for GitHub: look, notes, download, install
     dev/update_test.py                     # Software update: package, screen, install, switch, fall back
     dev/package.py                         # .dev/dist/kandleos-<version>.zip for the Kindle
     dev/release.py keygen | pack | push    # signed updates over Wi-Fi, see "Sending an update"
@@ -47,7 +48,7 @@ Scenarios in `dev/scenarios` (run them all before handing over):
 | scenario | checks |
 |---|---|
 | mvp | the whole MVP under the supervisor: Home, Library, read, sleep, wake, progress, Settings, back to Amazon's system |
-| library | Library grid and pager (`--books empty`, `moby`, `all`; also `--size 1264x1680`) |
+| library | Library grid and pager (`--books empty`, `dune`, `all`; also `--size 1264x1680`) |
 | faults | a font that does not load, a sidecar with wrong types, sleep while a cover is made, a cover cache that cannot be written, a confirm sheet that cannot be built, input held after a screen changes |
 | pp_library, pp_library_broken | the Library's choices, search, protected books, Cyrillic; files that fail to open |
 | settings | portable layout: Settings rows, Restart or turn off, confirm sheets, themes, Sleep after |
@@ -79,7 +80,8 @@ Scenarios in `dev/scenarios` (run them all before handing over):
 | system | the supervisor's side: beat, first tap, requests, Exit/Restart, failed starts; run each `--env KANDLE_CASE=` stock, exit, restart, page, tap, build, load |
 | design | Home with the design's words, to compare |
 | add_books | every state of Add books with stand-ins for Wi-Fi and the server, the server ending by itself, Back to Home, Library or Settings; also `--books empty`, `--theme night` and `--env KANDLEOS_SUPERVISED=1`; takes over two minutes, so `--timeout 300` |
-| software_update | every state of Software update with the real server and installer, two made-up slots and a test key |
+| software_update | every state of Send from a computer with the real server and installer, two made-up slots and a test key |
+| start_up | Start-up and app mode: the hook there or not, what is written, the tile in Amazon's library, the words for leaving |
 | receive | the server inside the real KOReader, over loopback: books, photos, a sealed key |
 | boot_pictures | draws the start-up pictures; copy them from its shots to `art/boot` |
 | home, states, gallery, flow | Home, its states, widgets and reader hooks, Home-book-Home and suspend |
@@ -112,24 +114,37 @@ child, and the way to a page) and from the web; it checks that no request holds 
 Shots and the log land in `.dev/shots/ai_flow_test/`. Neither test calls the real service; `ai_test.py` also
 runs the rounds of the tool loop (searches, limits, pauses, fallback, web search switched off).
 
-`dev/update_test.py` is the joined check of Software update: a temporary key and a whole release in a temporary
+`dev/releases_test.py` is the joined check of updates from GitHub: a TLS stand-in lists releases and sends downloads
+on to another address, as GitHub does; the real screens look, show the notes, download and install. Every way it
+can go wrong, leaving, sleep, the full package when the engine differs, and the daily look.
+
+`dev/update_test.py` is the joined check of Send from a computer: a temporary key and a whole release in a temporary
 slot, the real screen, packages sent with `release.py`, every refusal, leaving in each phase, too little space,
 then `system/`'s hook and `session.sh` over the slots that came out. It prints the time and memory of checking
 and copying (emulator figures, not a Kindle's). It needs the engine in `.dev/kindle/`. `dev/tests/update_spec.lua`
 holds the format and installer cases, power cuts among them.
 
+## Publishing a release
+
+1. Set `VERSION` in `dev/package.py` and write what changed at the top of `kandleos.koplugin/CHANGELOG.md`: `## 1.1.0 (2027-01-31)`, then plain one-line bullets. The Kindle shows that text, and GitHub gets it as the notes.
+2. Commit and push `main`.
+3. `dev/release.py publish` packs three files, shows the notes and asks. After "yes" it makes a draft with the tag `v<version>`, uploads, and only then makes it public: the update (`kandleos-<version>-<build>.kandle`), the same with the engine (`…-full.kandle`, which the Kindle fetches by itself when its engine differs) and the USB package (`kandleos-<version>.zip`).
+
+Kindles find the release by the files' names. A draft or a pre-release is not offered to anyone. To withdraw a release, make it a draft again: a Kindle asks once more right before it downloads.
+
 ## Sending an update
 
-Over Wi-Fi, to a Kindle that already runs a release with updates ([SYSTEM-LAYER.md](SYSTEM-LAYER.md#updates-and-rollback)).
+Without GitHub, over Wi-Fi, to a Kindle that already runs a release with updates ([SYSTEM-LAYER.md](SYSTEM-LAYER.md#updates-and-rollback)): Settings > Software update > Send from a computer.
 
     dev/release.py keygen                       # once
     dev/release.py pack [--version 0.2.0]       # .dev/dist/kandleos-<version>-<build>.kandle
     dev/release.py push 192.168.1.5:8780 1234   # address and code from the Kindle's Software update screen
 
-- `keygen` makes `~/.config/kandleos/update-key.pem` if there is none (never replaced) and writes the public half to `kandle/update_key.lua`. Keep a copy of the private key: without it only USB can update the Kindle. It stays out of the repo, packages and logs. Signing uses `/opt/homebrew/bin/openssl`, or `openssl` on the PATH; it must know Ed25519.
+- The private key is the document "KandleOS release signing key" in 1Password (vault Private). `release.py` reads it with `op`, which asks for approval, and hands it to `openssl` through a pipe: it is in no file, argument or log. With `KANDLEOS_KEY` set, it is the file named there instead.
+- `keygen` makes a key if there is none (never replaced) and writes the public half to `kandle/update_key.lua`. Without the private key only USB can update the Kindle. Signing uses `/opt/homebrew/bin/openssl`, or `openssl` on the PATH; it must know Ed25519.
 - `pack` carries our own files (about 3 MB); the engine is copied on the Kindle from the running release. After changing the engine pin in `dev/package.py`, or when the Kindle says "Needs the full update", use `pack --full` (about 91 MB). `package.py` and `release.py` build a release from one list, so a USB package and an update are the same release.
 - The build number is the time of packing; the Kindle takes only a newer one than it runs.
-- `pack` warns when the files beside the slots (the hook, the scripts, the taps) differ from the newest USB package in `.dev/dist`: an update does not carry them. It cannot know which package the Kindle actually has.
+- `pack` warns when the start-up hook or the files in `taps/` differ from the newest USB package in `.dev/dist`: an update does not carry those two. It cannot know which package the Kindle actually has.
 - `push` sends the newest package in `.dev/dist`, or the file named after the code. Restart from the Kindle's screen afterwards.
 - The Kindle answers a file of another key, a changed or cut file, or an older build with a short reason, and changes nothing.
 - A USB package unpacks into slot `a`. If the Kindle runs `b` after an update, `install.sh` and `try.sh` switch to `a` by themselves when the package there is newer (a higher build). Delete `kandleos/b` only to go back to a package older than `b`.
@@ -140,9 +155,9 @@ No test runs `system/check.sh` (the read-only device report) or the scripts of `
 
 ## Scenarios
 
-    -- books: moby pride        (header lines: books, theme, size, portable: yes)
+    -- books: dune pride        (header lines: books, theme, size, portable: yes)
     return {
-        setup = function(h) h.seed("moby", { percent = 0.4, ago = 60 }) end,  -- before KOReader's UI
+        setup = function(h) h.seed("dune", { percent = 0.4, ago = 60 }) end,  -- before KOReader's UI
         run = function(h) h.tap("book_1"); h.idle(); h.shot("book") end,     -- a coroutine
     }
 
@@ -151,7 +166,7 @@ Helpers: `h.tap(id | x,y)`, `h.hold(id | x,y)`, `h.swipe("west"[,x,y])`, `h.idle
 `h.seed(name, {percent, pages, ago, data, status})`, `h.suspend()`, `h.resume()`, `h.reader()`, `h.log(...)`,
 `h.type(text)`, `h.key(char)` (on-screen keyboard), `h.watchRefreshes()` (list of `{mode, whole, region}`),
 `h.quits(fn)` (passes if `fn` ends KOReader).
-`h.suspend` needs `--portable` (the default device has no suspend). Fixtures: moby, pride, spiritual
+`h.suspend` needs `--portable` (the default device has no suspend). Fixtures: dune, pride, spiritual
 (Russian), nocover, longtitle, mongol, crime, fieldnotes (PDF). `--books` also takes, by name only, the files in
 `.dev/fixtures/stock/` (not part of `all`): rich (links, footnote, picture), damaged, comic (CBZ), locked (PDF,
 password `secret`), blank (EPUB with nothing in it). `h.gesture(kind, x, y, fields)` sends a gesture as KOReader would see it. Actions that
@@ -309,6 +324,8 @@ drawn one (about 320 units against 234 at default settings): lay sheets out abov
 tap outside a sheet only puts it away. Holding the field does nothing (no clipboard dialog).
 
 `dev/scenarios/gallery.lua` and `kit.lua` show the widgets Home does not use, plus a sheet and the reader hooks.
+`readme.lua` makes the README's pictures (`dev/tools/readme_images.py` puts them into `docs/images`), `boot_pictures.lua`
+the start-up pictures, the cover in Amazon's library and the sample books' covers (`dev/tools/export_art.py`).
 
 Theme: `theme.current()`, `theme.list`, `theme.set(id)` (saves, rebuilds screens), `theme.toggleNight()`,
 `theme.color("ink"|"soft"|"mid"|"faint"|"sel"|"tint"|"paper" [, t])`, `theme.hex`, `theme.size`.
@@ -393,8 +410,10 @@ no others. When where the screen ends cannot be told it finds nothing. `go(place
 `row_text(place)` and `snippet(item)` show what was found. `ai.configure` is for the tests only. `ai/prompts.lua`
 builds what is sent and tidies what comes back. `ai/store` holds the languages (`answerIn()`,
 `translateInto()`, in the reader's settings) and the key: `key()`, `saveKey(str)`, `removeKey()`, in
-`settings/kandleos-claude-key` of the data directory, created with mode 0600. On a Kindle that directory is
-on the FAT partition, where the mode does not hold: a computer on the USB cable can read the file. The key,
+`settings/kandleos-claude-key` of the data directory, sealed by `kandle/seal`. The secret that opens it is 32 random
+bytes in `/var/local/kandleos/key-secret` (mode 0600), a partition that USB never shows: a copy of the
+USB drive has only the sealed file. Root on the Kindle can read both, and so can a changed KandleOS. A plain key from before 1.0.0 is
+sealed when it is first read. The key,
 the question, the selected text and the answers go into no log, argument, environment or other file, except
 what Save note writes into the book's own data.
 

@@ -19,9 +19,9 @@ return {
         h.idle()
         library.ensureMetadata(books())
         h.idle()
-        only({ "moby.epub", "pride.epub", "nocover.epub", "crime.epub", "spiritual.epub", "fieldnotes.pdf" }, "new")
+        only({ "dune.epub", "pride.epub", "nocover.epub", "crime.epub", "spiritual.epub", "fieldnotes.pdf" }, "new")
         only({ "nocover.epub", "longtitle.epub", "mongol.epub", "pride.epub" }, "nocover")
-        only({ "longtitle.epub", "nocover.epub", "moby.epub" }, "longtitle")
+        only({ "longtitle.epub", "nocover.epub", "dune.epub" }, "longtitle")
         only({ "mongol.epub" }, "one")
         only({}, "empty")
         library.books = books

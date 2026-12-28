@@ -65,8 +65,8 @@ function Signs:compose()
         canvas:add(right, (HEIGHT - 24) / 2 + 0.8, Icon:new{ name = charging and "charging" or "battery", size = 24 })
         if not charging then -- the level, inside the icon's 28 grid
             local k = 24 / 28
-            canvas:add(right + 4.8 * k, (HEIGHT - 24) / 2 + 0.8 + 10.8 * k,
-                       Box:new{ w = math.max(1, 15.4 * k * percent / 100), h = 6.4 * k, fill = theme.color("ink") })
+            canvas:add(right + 4.7 * k, (HEIGHT - 24) / 2 + 0.8 + 10.7 * k,
+                       Box:new{ w = math.max(1, 16.6 * k * percent / 100), h = 6.6 * k, fill = theme.color("ink") })
         end
         local words = Text:new{ text = self.battery, weight = percent <= LOW and 700 or 400, lh = LH }
         right = right - 6 - words.natural / units.scale()

@@ -140,7 +140,7 @@ def home_body(title=S['title'], author=S['author'], chapter=S['chapter']):
     big = width(title, 54) <= 276              # only if the whole title fits one line
     size, lh = (54, 62) if big else (34, 40)
     b = status_head()
-    b += cell(0, 72, 300, 360, cover('moby', 232), 'RuledReader.dc.html', label=f'Read {title}', right=0, justify='flex-start')
+    b += cell(0, 72, 300, 360, cover('dune', 232), 'RuledReader.dc.html', label=f'Read {title}', right=0, justify='flex-start')
     b += cell(300, 72, 300, 360, '<span style="display:block">'
               + serif(title, size, 600, lh=lh, style=K.clamp(3) + ';overflow-wrap:anywhere')
               + serif(author, 22, lh=30, style=K.ELLIPSIS + ';margin-top:4px') + '</span><span style="display:block;margin:28px 0 5px">'
@@ -153,7 +153,7 @@ def home_body(title=S['title'], author=S['author'], chapter=S['chapter']):
 
 def next_books():
     b = ''
-    for i, (name, status, lang) in enumerate((('Монголын нууц товчоо', '25% left', 'mn'), ('Pride and Prejudice', 'New', 'en'))):
+    for i, (name, status, lang) in enumerate((('Монголын нууц товчоо', '25% left', 'mn'), ('The Three-Body Problem', 'New', 'en'))):
         b += cell(i*300, 648, 300, 72, serif(f'<span lang="{lang}">{name}</span>', 20, 500, lh=26, style=K.ELLIPSIS)
                   + t(go(status), 17, 500, lh=21), tap=True, at=C2[i], right=48 if i == 0 else 24)
     return b
@@ -172,18 +172,18 @@ def library_top():
 
 def library():
     b = library_top()
-    books = (('moby', '60% left'), ('secret', '25% left'), ('pride', 'New'), ('crime', 'New'), ('walden', '88% left'), ('anna', '97% left'))
+    books = (('dune', '60% left'), ('three', '25% left'), ('guide', 'New'), ('secret', '88% left'), ('crime', 'New'), ('anna', '97% left'))
     for i, (kind, status) in enumerate(books):
         name = K.COVERS[kind][0]
-        if kind == 'pride':                    # stands for a file with no cover; its title is on the cover only
-            art, caption = typo_cover(name, 'Jane Austen'), ''
+        if kind == 'guide':                    # stands for a file with no cover; its title is on the cover only
+            art, caption = typo_cover(name, K.COVERS[kind][1]), ''
         else:
             art, caption = cover(kind, BAR), t(name, 18, 500, face=SERIF, lh=20, style=K.clamp(2) + ';overflow-wrap:anywhere;margin-top:2px')
         # what is left comes first, so it stands at one height whatever the title needs
         words = f'<span style="display:block;width:{BAR}px;margin-top:8px">{t(status, 17, 500, lh=20)}{caption}</span>'
         # a book is touchable by its form; the one with a type cover is a cover too
-        inner = art + words + (f'<!-- {COVER} -->' if kind == 'pride' else '')
-        b += cell(i % 3 * 200, 72 + i//3*288, 200, 288, inner, 'RuledReader.dc.html' if kind == 'moby' else None, tap=True,
+        inner = art + words + (f'<!-- {COVER} -->' if kind == 'guide' else '')
+        b += cell(i % 3 * 200, 72 + i//3*288, 200, 288, inner, 'RuledReader.dc.html' if kind == 'dune' else None, tap=True,
                   label=f'{name}, {status}', at=C3[i % 3], right=0, justify='flex-start', top=16)
     b += (f'<button type="button" disabled="disabled" aria-label="Previous page" style="position:absolute;left:0;top:648px;width:100px;'
           f'height:72px;box-sizing:border-box;margin:0;padding:0 0 0 20px;border:0;border-radius:0;background:{PAPER};display:flex;'
@@ -205,7 +205,7 @@ def mark(s):
 
 def page(sel=None, foot=True):
     """21 lines from 32 to 704: the text ends above the bottom row, so that row never covers a word."""
-    paras = [K.TIGRESS.split('Panting ', 1)[1], K.SUBTLE, K.ALL_A + K.PICKED + K.ALL_B]
+    paras = [K.RIDGES.split('long. ', 1)[1], K.QUIET, K.ALL_A + K.PICKED + K.ALL_B]
     if sel:
         paras[2] = paras[2].replace(sel, mark(sel))
     return K.page_text(paras, 21) + (K.page_foot() if foot else '')
@@ -259,12 +259,12 @@ def explain():
     b += cell(0, 0, 400, 72, heading('Explain'))
     b += cell(400, 0, 200, 72, inline('ask', 'Ask your own', end=True), tap=True, at=400, top=7)
     ans = K.paragraphs([
-        'Ishmael turns the map of the world inward. Tahiti, a lush island in the Pacific, stands for a small calm place '
-        'inside a person. Around it lies everything frightening that we only half understand, as the ocean lies around the land.',
+        'The passage turns the desert inward. A sietch, a Fremen settlement cut into the rock, stands for a small calm place '
+        'inside a person. Around it lies everything we only half understand, as the open sand lies around the cliff.',
         'His warning is to stay close to that calm. Leave it, and you may not find the way back.'])
     b += cell(0, 72, 600, 288, serif(ans, 20, lh=30) + t('Claude. Uses nothing past this page.', 17, 500, style='margin-top:14px'),
               justify='flex-start', top=8)
-    for i, q in enumerate(('What does &#8220;insular&#8221; mean here?', 'Why does he choose Tahiti?')):
+    for i, q in enumerate(('What is a sietch?', 'Why is it hidden?')):
         head, last = q.rsplit(' ', 1)
         b += cell(i*300, 360, 300, 72, serif(head + ' ' + go(last), 19, italic=True, lh=25), tap=True, at=C2[i],
                   right=48 if i == 0 else 24, justify='flex-start', top=10)

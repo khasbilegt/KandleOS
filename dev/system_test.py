@@ -13,7 +13,7 @@ ROOT = Path(__file__).resolve().parent.parent
 LIB = r'''
 R=$(mktemp -d /tmp/root.XXXXXX)
 export KANDLE_ROOT=$R KANDLE_PATH=$R/bin:/usr/sbin:/usr/bin:/sbin:/bin KANDLE_PROC=$R/proc
-export KANDLE_TICK=0.1 KANDLE_HANG=30 KANDLE_BEATS=3 KANDLE_KILL_WAIT=2 KANDLE_HOLD=1 KANDLE_WAKE=0 KANDLE_LATER=1
+export KANDLE_TICK=0.1 KANDLE_HANG=30 KANDLE_BEATS=3 KANDLE_KILL_WAIT=2 KANDLE_HOLD=1 KANDLE_WAKE=0 KANDLE_READ=0
 export KANDLE_TAP=1 KANDLE_STORAGE_WAIT=1 KANDLE_SETTLE=0
 V=$R/var/local/kandleos; U=$R/mnt/us/kandleos; FLAG=$R/var/local/system/userpasswdenabled
 HOOK=$R/etc/upstart/kandleos.conf
@@ -42,7 +42,7 @@ mkdir -p $R/bin $V $R/var/local/system $R/var/tmp $R/etc/upstart $R/usr/bin $R/l
     $R/proc/sys/kernel/random $U/data
 : > $R/calls
 for c in start stop eips reboot poweroff; do stub $c </dev/null; done
-echo 'echo "bootactions stop/waiting"' | stub status
+echo 'case $1 in statusbar|scanner) echo "$1 start/running, process 9" ;; *) echo "$1 stop/waiting" ;; esac' | stub status
 echo 'exit 0' | stub initctl
 echo active > $R/powerd
 echo 'cat $KANDLE_ROOT/powerd' | stub lipc-get-prop
@@ -127,6 +127,9 @@ presses() { is "wake presses" "$(grep -c 'powerButton 1' $R/calls)" $1; }
 logged() { grep -q -e "session: powerd: $1 ($2)" $U/data/try.log || die "log lacks '$1 ($2)': $(cat $U/data/try.log)"; }
 running() { PATH=$KANDLE_PATH pidof reader.lua >/dev/null; }
 until_() { i=0; while ! eval "$1"; do i=$((i + 1)); [ $i -lt 100 ] || die "never true: $1"; sleep 0.1; done; }
+HOME_='^lipc-set-prop com.lab126.appmgrd start app://com.lab126.booklet.home'
+free() { until_ '[ -z "$(ls -d $R/var/tmp/*.lock 2>/dev/null)" ]'; }
+untouched() { quiet lab126_gui; quiet '^reboot'; quiet mntroot; quiet 'com.lab126.blanket'; }    # Amazon's interface only waited
 gone() { ! running || die "a reader is still running"; }
 '''
 
@@ -325,7 +328,7 @@ reboot_ 2; hook; launches 1; state mode off
 all() { find $R/etc $R/var $R/mnt | sort; }
 D=$R/mnt/us/documents; mkdir -p $D; : > "$D/KandleOS notes.epub"; : > "$D/other.sh"
 before=$(all | grep -v -e $U -e $V)
-cp /repo/system/tap.sh "$D/Try KandleOS.sh"; cp /repo/system/taps/* $D/
+cp /repo/system/tap.sh "$D/Try KandleOS.sh"; cp /repo/system/tap.sh $D/KandleOS.sh; cp /repo/system/taps/* $D/
 sh $U/install.sh on >/dev/null; reboot_ 2; hook
 : > $V/passcode; : > $HOOK.new
 out=$(KANDLEOS_SUPERVISED=1 sh $U/uninstall.sh) && die "removed from inside KandleOS"
@@ -351,21 +354,41 @@ rm $U/a/koreader/reader.lua; sh $U/install.sh usb >/dev/null && die "installed w
     "a second tap does nothing": r'''
 export KANDLE_SHOW=0; mkdir $R/var/tmp/kandleos-tap-$(cat $R/proc/sys/kernel/random/boot_id).lock
 sh $U/boot-tap.sh once >/dev/null; [ ! -e $HOOK ] || die "installed twice"; called 'already working' ''',
-    "try beside a hook that is off restarts": r'''
-sh $U/install.sh once >/dev/null || die install; sh $U/install.sh off >/dev/null; plan "action stock"
-sh $U/try.sh >/dev/null || die failed; until_ "grep -q '^reboot' $R/calls"; until_ "grep -q 'done$' $U/data/try.log"''',
     "uninstall after try only": r'''
 sh $U/uninstall.sh >/dev/null || die failed; [ ! -e $U ] && [ ! -e $V ] || die "left behind"; quiet mntroot''',
-    "try": r'''
+    "app mode": r'''
 plan "action stock"; : > $V/mode
 sh $U/try.sh > $R/out || die "$(cat $R/out)"
-until_ "grep -q '^start lab126_gui' $R/calls"
-launches 1; [ ! -e $HOOK ] || die "system written"; quiet mntroot
-# this restart never comes, so after the wait Amazon's interface is started instead
-is order "$(grep -E '^(stop lab126_gui|reader|reboot|start lab126_gui)' $R/calls | tr '\n' ,)" \
-    "stop lab126_gui,reader action stock,reboot ,start lab126_gui,"
-state last-boot boot-1; until_ "grep -q 'done$' $U/data/try.log"
-for s in "user 0" "stopping Amazon" "reader started" "action stock"; do grep -q "$s" $U/data/try.log || die "log lacks $s: $(cat $U/data/try.log)"; done''',
+free; launches 1; [ ! -e $HOOK ] || die "system written"; untouched
+is order "$(grep -E '^(stop|start|reader|killall|lipc-set-prop)' $R/calls | grep -v wireless | sed 's/com.lab126.//' | tr '\n' ,)" \
+    "lipc-set-prop pillow disableEnablePillow disable,stop statusbar,stop scanner,killall -STOP volumd awesome,reader action stock,killall -CONT volumd awesome,start statusbar,start scanner,lipc-set-prop pillow disableEnablePillow enable,lipc-set-prop appmgrd start app://com.lab126.booklet.home,"
+for v in KANDLEOS_SUPERVISED=1 KANDLEOS_APP=1 STOP_FRAMEWORK=no AWESOME_STOPPED=yes; do
+    grep -qx "$v" $R/reader.env || die "reader environment lacks $v"
+done
+[ ! -e $R/var/tmp/kandleos.jobs ] || die "list of jobs left"
+for s in "user 0" "reader started" "action stock" "done"; do grep -q "$s" $U/data/try.log || die "log lacks $s: $(cat $U/data/try.log)"; done''',
+    "app mode: crashes lead to the library": r'''
+plan "exit 1"; sh $U/try.sh >/dev/null || die failed; free; launches 3; called "crashed three times"; called "$HOME_"; untouched; gone''',
+    "app mode: shutdown while running": r'''
+plan run; sh $U/try.sh >/dev/null || die failed; until_ running
+kill -TERM $(pgrep -f "^/bin/sh $R/var/tmp/kandleos-session.sh a"); free; gone
+called 'killall -CONT'; quiet "$HOME_"''',
+    "app mode: an older release": r'''
+export KANDLE_SHOW=0; echo 'exit 0' > $U/a/session.sh; out=$(sh $U/try.sh) && die started
+case "$out" in *"as an app"*) ;; *) die "$out" ;; esac
+[ -z "$(ls -d $R/var/tmp/*.lock 2>/dev/null)" ] || die "lock left"''',
+    "started by the starter from before 1.0.0": r'''
+cd /; plan "action stock"; sh $U/a/session.sh a hand; launches 1
+called 'blanket load screensaver'; quiet pillow; quiet "$HOME_"; quiet bootSplashCleanup; grep -qx STOP_FRAMEWORK=yes $R/reader.env || die env
+release b; echo b > $V/slot; echo a > $V/trial; broken b; sh $U/b/session.sh b hand; state slot a; no_trial
+unpacked b; plan "action update"; sh $U/a/session.sh a hand; reboots 1; state slot b''',
+    "the scripts beside the slots follow a good release": r'''
+D=$R/mnt/us/documents; mkdir -p $U/a/top "$D"; : > "$D/Try KandleOS.sh"; echo mine > "$D/book.epub"
+echo new > $U/a/top/try.sh; echo tile > $U/a/top/KandleOS.sh; cp $U/install.sh $U/a/top/
+plan "exit 1"; hook; ! grep -qx new $U/try.sh || die "replaced by a release that never worked"
+reboot_ 2; echo 0 > $V/fails; plan "action stock"; hook
+is try.sh "$(cat $U/try.sh)" new; is tile "$(cat $D/KandleOS.sh)" tile
+is documents "$(ls $D | tr '\n' ,)" "KandleOS.sh,book.epub,"; [ ! -e $U/try.sh.new ] || die "half file left"''',
     "pictures": r'''
 art=$U/a/koreader/plugins/kandleos.koplugin/art/boot; mkdir -p $art; for n in tap opening amazon; do echo x > $art/$n.png; done
 printf '#!/bin/sh\necho "fbink $*" >> %s\n' $R/calls > $U/a/koreader/fbink; chmod +x $U/a/koreader/fbink
@@ -382,20 +405,13 @@ is "row width" "$(grep -m1 '^eips 1 1 ' $R/calls | cut -c10- | awk '{ print leng
 # a drawing that hangs holds nothing up
 printf '#!/bin/sh\nsleep 30\n' > $U/a/koreader/fbink; reboot_ 2; : > $R/calls; plan "action stock"
 t=$(date +%s); hook; [ $(($(date +%s) - t)) -lt 15 ] || die "waited for a drawing"; launches 1''',
-    "a restart from try starts nothing": r'''
-stub reboot <<'E'
-echo reboot >> $KANDLE_ROOT/calls
-kill $(pgrep -f "sh $KANDLE_ROOT/var/tmp/kandleos-try.sh run")
-E
-export KANDLE_HOLD=2; plan "action stock"; sh $U/try.sh >/dev/null || die failed
-until_ "grep -q '^reboot' $R/calls"; sleep 3; quiet '^start lab126_gui' ''',
-    "try beside the hook does not restart": r'''
-sh $U/install.sh once >/dev/null || die install; plan "action stock"
-sh $U/try.sh >/dev/null || die failed; until_ "grep -q 'done$' $U/data/try.log"
-quiet '^reboot'; called '^start lab126_gui' ''',
-    "power off from try does not restart": r'''
-plan "action off"; sh $U/try.sh >/dev/null || die failed
-until_ "grep -q 'done$' $U/data/try.log"; called '^poweroff'; quiet '^reboot' ''',
+    "app mode beside the hook": r'''
+sh $U/install.sh on >/dev/null || die install; : > $R/calls; plan "action stock"
+sh $U/try.sh >/dev/null || die failed; free; launches 1; called "$HOME_"; untouched; state mode on
+# and the next start is the hook's
+reboot_ 2; hook; launches 2''',
+    "power off from app mode": r'''
+plan "action off"; sh $U/try.sh >/dev/null || die failed; free; called '^poweroff'; quiet '^reboot'; quiet "$HOME_"''',
     "wakes a sleeping powerd": r'''
 echo screenSaver > $R/powerd; hook; launches 1; is "wake presses" "$(grep -c 'powerButton 1' $R/calls)" 1
 # the boot signal itself puts it to sleep
@@ -403,30 +419,17 @@ reboot_ 2; : > $R/calls; : > $R/cleanup-sleeps; hook; is "wake presses" "$(grep 
 is "powerd at the end" "$(cat $R/powerd)" active
 # never pressed while awake: that would put it to sleep
 reboot_ 3; rm $R/cleanup-sleeps; : > $R/calls; hook; quiet powerButton''',
-    "by hand sends no boot signals": r'''
+    "app mode sends no boot signals": r'''
 : > $R/cleanup-sleeps; sh $U/try.sh >/dev/null || die failed
 until_ "grep -q 'done$' $U/data/try.log"; launches 1; quiet bootSplashCleanup; quiet bootactions; quiet powerButton
 grep -q "powerd: active" $U/data/try.log || die "state not logged"''',
     "asleep at hand-back": r'''
-plan "sleepy stock"; sh $U/try.sh >/dev/null || die failed
-until_ "grep -q 'done$' $U/data/try.log"; until_ "grep -q '1 s after start lab126_gui' $U/data/try.log"
-presses 1; is "powerd at the end" "$(cat $R/powerd)" active
-is order "$(grep -E '(blanket load|powerButton|^start lab126_gui)' $R/calls | sed 's/.* //' | tr '\n' ,)" \
-    "screensaver,1,lab126_gui,"
-logged screenSaver "before give_back"; logged screenSaver "after give_back"; logged active "handing back"
-for s in "after start lab126_gui" "1 s after start lab126_gui"; do
-    grep -q "powerd: active ($s)" $U/data/try.log || die "log lacks $s: $(cat $U/data/try.log)"
-done
-[ -z "$(ls -d $R/var/tmp/*.lock 2>/dev/null)" ] || die "lock left"''',
+plan "sleepy stock"; sh $U/try.sh >/dev/null || die failed; free
+presses 1; is "powerd at the end" "$(cat $R/powerd)" active; called "$HOME_"
+logged screenSaver "before give_back"; logged screenSaver "after give_back"; logged active "handing back"''',
     "active at hand-back": r'''
-sh $U/try.sh >/dev/null || die failed
-until_ "grep -q 'done$' $U/data/try.log"; until_ "grep -q '1 s after start lab126_gui' $U/data/try.log"
+sh $U/try.sh >/dev/null || die failed; free
 presses 0; logged active "before give_back"; logged active "after give_back"; logged active "handing back"''',
-    "the late look holds nothing up": r'''
-export KANDLE_LATER=30; sh $U/try.sh >/dev/null || die failed
-until_ "grep -q 'done$' $U/data/try.log"; until_ '[ -z "$(ls -d $R/var/tmp/*.lock 2>/dev/null)" ]'
-grep -q "(after start lab126_gui)" $U/data/try.log || die "state after the start not logged"
-! grep -q "30 s after" $U/data/try.log || die "did not wait"''',
     "asleep from the hand-back itself": r'''
 : > $R/blanket-sleeps; hook; presses 1; is "powerd at the end" "$(cat $R/powerd)" active
 logged active "before give_back"; logged screenSaver "after give_back"''',
@@ -470,22 +473,23 @@ super=$(pgrep -f "^/bin/sh $R/var/tmp/kandleos-session.sh a")
 kill -HUP $super; sleep 0.5; running || die "stopped by HUP"
 sh $U/uninstall.sh >/dev/null && die "removed while running"; [ -e $U/a/session.sh ] || die "release deleted"
 kill -9 $super
-until_ "grep -q '^start lab126_gui' $R/calls"; gone; called 'killall -CONT'
+until_ "grep -q '$HOME_' $R/calls"; free; gone; called 'killall -CONT'; called 'start statusbar'; untouched
 ''',
     "try twice": r'''
 plan run; export KANDLE_SETTLE=1
 sh $U/try.sh >/dev/null || die failed
 sh $U/try.sh >/dev/null && die "second start accepted"    # no reader exists yet
-until_ running; sleep 0.5
-is "stops" "$(grep -c '^stop lab126_gui' $R/calls)" 1; quiet '^start lab126_gui'; launches 1
+until_ running; sleep 0.5; launches 1; quiet "$HOME_"
 kill -9 $(pgrep -f "^/bin/sh $R/var/tmp/kandleos-session.sh a")
-until_ "grep -q '^start lab126_gui' $R/calls"; gone
+until_ "grep -q '$HOME_' $R/calls"; gone
 # once it has ended, it can be started again
 plan "action stock"; export KANDLE_SETTLE=0
 until_ 'sh $U/try.sh >/dev/null'
-until_ '[ $(grep -c "^start lab126_gui" $R/calls) = 2 ]'; launches 2''',
+until_ '[ $(grep -c "$HOME_" $R/calls) = 2 ]'; launches 2''',
     "try refusals": r'''
+export KANDLE_SHOW=0
 : > $FLAG; sh $U/try.sh >/dev/null && die "started with passcode"; rm $FLAG
+called '^eips 1 1 KandleOS: not started'; called '^eips 1 2 Turn off the passcode'; grep -q passcode $U/data/try.log || die "not in the log"
 plan run; (cd $U/a/koreader && exec ./reader.lua) & other=$!
 until_ running
 sh $U/try.sh >/dev/null && die "started beside KOReader"
@@ -530,39 +534,33 @@ hook; reboots 1; state slot b; state trial a; state mode off
 reboot_ 2; hook; launches 1; state trial a
 reboot_ 3; echo usb > $V/mode; export KANDLE_USB=1; hook; launches 1; state slot b; state trial a
 sh $U/try.sh >/dev/null || die failed; until_ "grep -q 'done$' $U/data/try.log"; launches 2; ran b; no_trial''',
-    "update by hand": r'''
-unpacked b; : > $V/mode; plan "action update"
-sh $U/try.sh >/dev/null || die failed; until_ "grep -q 'done$' $U/data/try.log"
-reboots 1; state slot b; state trial a; launches 1
-# the restart never came, so Amazon's interface was started; only then
-is order "$(grep -E '^(reboot|start lab126_gui)' $R/calls | tr '\n' ,)" "reboot ,start lab126_gui,"''',
-    "update by hand: a release that works stays": r'''
+    "update in app mode": r'''
+unpacked b; printf '0.2.0\n1800000000\n' > $V/tried-hand; : > $V/mode; plan "action update" "action stock"
+sh $U/try.sh >/dev/null || die failed; until_ '[ $(grep -c "^reader " $R/calls) = 2 ]'; free
+# the new release opens by itself, and has its start although it was tried once before
+untouched; ran b; state slot b; no_trial; [ -e $U/b/switched ] || die "not marked"''',
+    "update in app mode: a release that works stays": r'''
 unpacked b; echo b > $V/slot; echo a > $V/trial; plan "action stock"
 sh $U/try.sh >/dev/null || die failed; until_ "grep -q 'done$' $U/data/try.log"; ran b; state slot b; no_trial''',
-    "update by hand: a release that fails is undone": r'''
+    "update in app mode: a release that fails is undone": r'''
 unpacked b; broken b; echo b > $V/slot; echo a > $V/trial
 sh $U/try.sh >/dev/null || die failed; until_ "grep -q 'done$' $U/data/try.log"
 launches 3; state slot a; no_trial; grep -q "back to a" $U/data/try.log || die "not logged"''',
     # its supervisor cannot run at all, so it cannot undo itself
-    "update by hand: a release with a broken supervisor has one start": r'''
+    "update in app mode: a release with a broken supervisor has one start": r'''
 unpacked b; echo 'if' > $U/b/session.sh; echo b > $V/slot; echo a > $V/trial
-free() { until_ '[ -z "$(ls -d $R/var/tmp/*.lock 2>/dev/null)" ]'; }
 sh $U/try.sh >/dev/null || die failed; free; launches 0; state slot b; state trial a
 sh $U/try.sh >/dev/null || die failed; free; launches 1; ran a; state slot a; no_trial
 grep -q "back to a" $U/data/try.log || die "not logged"''',
-    "update by hand: a release that lost a file is undone": r'''
+    "update in app mode: a release that lost a file is undone": r'''
 unpacked b; rm $U/b/koreader/reader.lua; echo b > $V/slot; echo a > $V/trial
 sh $U/try.sh >/dev/null || die failed; until_ "grep -q 'done$' $U/data/try.log"; launches 1; ran a; state slot a; no_trial''',
-    "update by hand: the same release sent again has its start": r'''
-unpacked b; printf '0.2.0\n1800000000\n' > $V/tried-hand; : > $V/mode; plan "action update" "action stock"
-sh $U/try.sh >/dev/null || die failed; until_ '[ -z "$(ls -d $R/var/tmp/*.lock 2>/dev/null)" ]'; state slot b
-sh $U/try.sh >/dev/null || die failed; until_ "grep -q 'done$' $U/data/try.log"; ran b; state slot b; no_trial''',
-    "update by hand: a second tap does not end the trial": r'''
+    "update in app mode: a second tap does not end the trial": r'''
 unpacked b; echo b > $V/slot; echo a > $V/trial; plan run
 sh $U/try.sh >/dev/null || die failed
 sh $U/try.sh >/dev/null && die "second start accepted"
 state slot b; state trial a; until_ running
-kill -9 $(pgrep -f "^/bin/sh $R/var/tmp/kandleos-session.sh b"); until_ "grep -q '^start lab126_gui' $R/calls"''',
+kill -9 $(pgrep -f "^/bin/sh $R/var/tmp/kandleos-session.sh b"); until_ "grep -q '$HOME_' $R/calls"''',
     "install keeps the way back of a release on trial": r'''
 unpacked b; broken b; echo b > $V/slot; echo a > $V/trial; echo 0 > $V/fails
 sh $U/install.sh once >/dev/null || die install; state trial a; state slot b; state fails 0
@@ -610,7 +608,7 @@ hook; launches 1; ran b; state slot b; no_trial    # its second chance, and it w
 unpacked b; broken b; rm $U/a/session.sh; echo b > $V/slot; echo a > $V/trial; echo 1 > $V/fails
 hook; launches 3; state slot b; state trial a; state fails 2
 reboot_ 2; hook; launches 3; called "did not start twice"''',
-    "update by hand: no way back to a release that lost a file": r'''
+    "update in app mode: no way back to a release that lost a file": r'''
 unpacked b; broken b; rm $U/a/koreader/reader.lua; echo b > $V/slot; echo a > $V/trial
 sh $U/try.sh >/dev/null || die failed; until_ "grep -q 'done$' $U/data/try.log"; launches 3; state slot b; state trial a''',
     "a tapped install that was cut off": r'''
@@ -696,7 +694,7 @@ def check_package(folder):
     target = package.build(folder)
     with zipfile.ZipFile(target) as z:
         names = set(z.namelist())
-        assert "kandleos/Try KandleOS.sh" in names
+        assert "kandleos/KandleOS.sh" in names and "kandleos/a/top/try.sh" in names
         need = ["a/session.sh", "a/picture.sh", "a/release", "a/koreader/fbink",
                 "a/koreader/plugins/kandleos.koplugin/kandle/update_key.lua",
                 *(f"a/koreader/plugins/kandleos.koplugin/art/boot/{n}.png" for n in ("tap", "opening", "amazon")), "a/koreader/reader.lua", "a/koreader/luajit", "a/koreader/plugins/kandleos.koplugin/main.lua",
@@ -761,6 +759,13 @@ def refusal(function, *args, **kwargs):
 
 
 def check_release(folder):
+    # What a release says on GitHub: its own part of the changelog, and the version at hand has one.
+    text = "# C\n\n## 1.0.0 (2026-12-28)\n\n- One.\n- Two.\n\n## 0.9.0 (2026-01-02)\n\n- Old.\n"
+    assert release.changes("1.0.0", text) == ("2026-12-28", "- One.\n- Two.\n")
+    assert release.changes("0.9.0", text)[1] == "- Old.\n"
+    assert "says nothing about 1.0" in refusal(release.changes, "1.0", text)
+    assert release.changes(package.VERSION)[1].startswith("- ")
+
     real = release.PUBLIC.read_bytes()
     keys, dist = folder / "keys", folder / "dist"
     key, public = keys / "update-key.pem", folder / "update_key.lua"
@@ -826,11 +831,11 @@ def check_release(folder):
     assert "does not belong" in refusal(release.pack, dist=dist, key=key, public=other)
     assert "version may hold" in refusal(release.pack, dist=dist, key=key, public=public, version="1 2")
 
-    # Files beside the slots changed since the last USB package: warned, since no update carries them.
+    # The hook and the files to tap changed since the last USB package: warned, since no update carries them.
     with zipfile.ZipFile(dist / "kandleos-9.zip", "w") as z:
         z.writestr("kandleos/try.sh", "older")
     warned = quietly(release.pack, dist=dist, key=key, public=public)[1]
-    assert "try.sh" in warned and "kandleos.conf" in warned, warned
+    assert "kandleos.conf" in warned and "taps/" in warned and "try.sh" not in warned, warned
     assert "no USB package" in quietly(release.pack, dist=folder / "empty", key=key, public=public)[1]
     assert release.PUBLIC.read_bytes() == real, "the test changed the real public key"
 

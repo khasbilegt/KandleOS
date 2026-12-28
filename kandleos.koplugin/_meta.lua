@@ -1,5 +1,5 @@
 return {
     fullname = "KandleOS",
-    version = "0.5.2",
+    version = "1.0.0",
     description = "A complete reading interface for jailbroken Kindles.",
 }

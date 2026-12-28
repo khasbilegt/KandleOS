@@ -48,7 +48,7 @@ local function shows(book, show)
     return (book.status == "new") == (show == "new")
 end
 
---- "Herman Melville" and "Melville, Herman" both sort under Melville.
+--- "Frank Herbert" and "Herbert, Frank" both sort under Herbert.
 local function surname(author)
     if not author then return end
     local first, last = author:match("^(.-)%s+([^%s]+)%s*$")

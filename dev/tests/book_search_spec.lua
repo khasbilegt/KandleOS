@@ -60,13 +60,13 @@ describe("book search: a row", function()
         return book_search.row_text{ before = before, match = match, after = after }
     end
     it("starts at the sentence of the found words", function()
-        eq("Upon waking next morning, I found Queequeg there.",
-            row("The end. Upon waking next morning, I found ", "Queequeg", " there."))
+        eq("Upon waking next morning, I found Stilgar there.",
+            row("The end. Upon waking next morning, I found ", "Stilgar", " there."))
     end)
     it("starts a few words before them when the sentence is long", function()
-        local text = row(("many words go by "):rep(8) .. "until ", "Queequeg", " came.")
+        local text = row(("many words go by "):rep(8) .. "until ", "Stilgar", " came.")
         eq("\226\128\166", text:sub(1, 3))
-        assert(text:find("Queequeg came.", 1, true) and text:find("Queequeg") < 75, text)
+        assert(text:find("Stilgar came.", 1, true) and text:find("Stilgar") < 75, text)
     end)
     it("says when it goes on, and keeps a word found in its middle whole", function()
         eq("\226\128\166xx чононы\226\128\166", row("xx чо", "но", "ны"))

@@ -6,9 +6,9 @@ from kandle import *
 import ai
 
 PAGE_ALL = ALL_A + PICKED + ALL_B
-ROUGH = 'appalling ocean surrounds the verdant land, so in the soul of man there lies one insular Tahiti, full'   # what the first drag caught
-HALF = 'appalling ocean surrounds the verdant land, so in the soul of man there lies one insular Tahiti, full of peace and joy, but encompassed by all the horrors'
-TO_END = PICKED[PICKED.index('appalling'):]
+ROUGH = 'restless desert surrounds the sheltered cliff, so in every traveler there lies one hidden sietch, full'   # what the first drag caught
+HALF = 'restless desert surrounds the sheltered cliff, so in every traveler there lies one hidden sietch, full of water and quiet voices, but encircled by all the weather'
+TO_END = PICKED[PICKED.index('restless'):]
 
 def at(inner):
     """Hangs inner on this very place in the text, without moving a letter."""
@@ -42,7 +42,7 @@ def page(sel, ends=None, touch=None, touch_at=(0, 0)):
         # between the letters of the word, so that the ring stands over it
         i = para.index(touch) + len(touch) // 2
         para = para[:i] + finger(*touch_at) + para[i:]
-    return page_text([TIGRESS, SUBTLE, para]) + page_foot()
+    return page_text([RIDGES, QUIET, para]) + page_foot()
 
 def below(line, inner, h=64):
     """A second bar under the selection, on white that ends between two lines."""
@@ -68,7 +68,7 @@ def loupe(before, after, y=ABOVE):
 def drag1():
     return frame('Selected', page(ROUGH, 'dot') + ai.pill(ABOVE))
 def drag2():
-    return frame('Dragging the end', page(HALF[:-4], 'dot', 'end', (0, 30)) + loupe('ssed by all the hor', 'rors of the half kn'))
+    return frame('Dragging the end', page(HALF[:-4], 'dot', 'end', (0, 30)) + loupe('led by all the wea', 'ther of a life half'))
 def drag3():
     return frame('Both ends moved', page(PICKED, 'dot') + ai.pill(ABOVE))
 
@@ -78,7 +78,7 @@ def tap_bar():
     return below(UNDER, row([words, key('', 48, 48, 'Reader.dc.html', lead='close', aria='Stop selecting')], 16,
                             'justify-content:space-between;align-items:center'))
 def tap1():
-    return frame('Tap where it ends', page(ROUGH, 'bar', 'life.') + ai.pill(ABOVE) + tap_bar())
+    return frame('Tap where it ends', page(ROUGH, 'bar', 'understood.') + ai.pill(ABOVE) + tap_bar())
 def tap2():
     return frame('Tap where it starts', page(TO_END, 'bar', 'For as', (-14, 0)) + ai.pill(ABOVE) + tap_bar())
 def tap3():
@@ -106,7 +106,7 @@ def sizes(on, w=CW, first='Words'):
                        ('Paragraph', 'Whole paragraph', 'font-size:17px')], on, w, 48, 'How much is selected').replace(
                        'box-sizing:border-box;border:1.5px', f'background:{PAPER};box-sizing:border-box;border:1.5px', 1)
 def size1():
-    return frame('Hold a word', page('insular') + ai.pill(line_y(SEL_LINE)) + below(SEL_LINE + 3, sizes(0, first='Word')))
+    return frame('Hold a word', page('sietch') + ai.pill(line_y(SEL_LINE)) + below(SEL_LINE + 3, sizes(0, first='Word')))
 def size2():
     return frame('Sentence', page(PICKED) + ai.pill(ABOVE) + below(UNDER, sizes(1)))
 def size3():
@@ -120,20 +120,19 @@ def all1():
 def all2():
     return frame('Sentence', page(PICKED, 'dot') + ai.pill(ABOVE) + all_bar(UNDER, 1))
 
-NEXT_A = 'soul of man there lies one insular Tahiti, full of peace and joy, but encompassed by all the horrors of the half known life.'
-SQUID = [
-    'Slowly wading through the meadows of brit, the Pequod still held on her way north-eastward towards the island of Java; a gentle air '
-    'impelling her keel, so that in the surrounding serenity her three tall tapering masts mildly waved to that languid breeze, as three '
-    'mild palms on a plain. And still, at wide intervals in the silvery night, the lonely, alluring jet would be seen.',
-    'But one transparent blue morning, when a stillness almost preternatural spread over the sea, however unattended with any stagnant calm; '
-    'when the long burnished sun-glade on the waters seemed a golden finger laid across them, enjoining some secrecy; when the slippered '
-    'waves whispered together as they softly ran on; in this profound hush of the visible sphere a strange spectre was seen by Daggoo '
-    'from the main-mast-head.']
+NEXT_A = 'every traveler there lies one hidden sietch, full of water and quiet voices, but encircled by all the weather of a life half understood.'
+FOOTPRINTS = [
+    'They went from shade to shade, and where there was none they went quickly and did not look back. The guide walked first and put her '
+    'feet down unevenly, a long step and two short ones, so that nothing under the sand would take them for something that belongs there. '
+    'Behind her the line of small marks was already filling in.',
+    'But late on the second morning, when the air had gone so still that the dust they raised hung beside them like a second company; when '
+    'the light on the far ridge seemed a gate left open, asking them to hurry; when even the straps of the packs had stopped creaking; in '
+    'this deep hush the boy saw one other set of footprints, coming the other way, and quite fresh.']
 def all3():
     first = selection(NEXT_A) + bar_mark('end', True) + ALL_B
     body = page_text([first]) .replace('height:704px', 'height:160px', 1)
-    head = box(M, line_y(7), CW, 64, text('Chapter 59, Squid', 26, SERIF, 500, italic=True, lh=64, style='text-align:center'))
-    rest = page_text(SQUID, 13).replace(f'top:{PAGE_TOP}px', f'top:{line_y(9)}px', 1)
+    head = box(M, line_y(7), CW, 64, text('Chapter 59, Footprints', 26, SERIF, 500, italic=True, lh=64, style='text-align:center'))
+    rest = page_text(FOOTPRINTS, 13).replace(f'top:{PAGE_TOP}px', f'top:{line_y(9)}px', 1)
     return frame('Next page', body + head + rest + page_foot(page=251)
                  + box(M, 12, CW, 20, text('Starts on page 250', 15, SANS, 600, lh=20))
                  + ai.pill(line_y(3)) + all_bar(5, 1))

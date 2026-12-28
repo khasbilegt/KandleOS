@@ -1,4 +1,4 @@
--- books: moby pride longtitle spiritual mongol nocover
+-- books: dune pride longtitle spiritual mongol nocover
 -- portable: yes
 -- The lockscreen: no book, the last read one from the Library, the open one in landscape, the candle's
 -- ends, and the plain one when the candle cannot be drawn. pp_lock has the other styles.
@@ -46,12 +46,12 @@ return {
         sleep("1-no-book")
 
         G_reader_settings:saveSetting("kandleos_found", "If found, please write to reader@example.com")
-        h.seed("moby", { percent = 0.4, ago = 60 })
+        h.seed("dune", { percent = 0.4, ago = 60 })
         library.refresh(); library.ensureMetadata(library.books()); h.wait(1); h.idle(60)
         timed("library")
         sleep("2-library")
 
-        library.open(h.book("moby"))
+        library.open(h.book("dune"))
         h.wait(2); h.idle()
         h.reader():handleEvent(Event:new("GotoPercent", 40)); h.idle()
         h.reader():handleEvent(Event:new("SetRotationMode", 1)); h.wait(2); h.idle()
@@ -103,17 +103,17 @@ return {
             UIManager:close(page)
         end
         local function sample(title, author, percent)
-            return { path = h.books_dir .. "/moby.epub", title = title, author = author, percent = percent, opened = os.time() }
+            return { path = h.books_dir .. "/dune.epub", title = title, author = author, percent = percent, opened = os.time() }
         end
         local read = snapshot.read
         snapshot.read = function() end
-        only(sample("Moby-Dick", "Herman Melville", 0.4), "7-as-drawn")
-        only(sample("Moby-Dick", "Herman Melville", 0.97), "8-three-left")
+        only(sample("Dune", "Frank Herbert", 0.4), "7-as-drawn")
+        only(sample("Dune", "Frank Herbert", 0.97), "8-three-left")
         only(sample("Монголын нууц товчоо", nil, 0.75), "9-mongolian")
         only(sample("Өөрийгөө үүрд өөрчлөх тухай үлгэр домог ба түүний учир шалтгааны түүх", "Ү. Өлзийбаяр", nil),
              "10-long-mongolian-new")
         theme.set("night")
-        only(sample("Moby-Dick", "Herman Melville", 0.4), "11-night")
+        only(sample("Dune", "Frank Herbert", 0.4), "11-night")
         theme.set("paper")
         snapshot.read = read
         snapshot.latest = latest

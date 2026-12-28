@@ -1,26 +1,33 @@
 #!/bin/sh
-# Stage 1: run KandleOS once from a running Amazon system. Writes nothing to the system partition.
-# From Amazon's library: tap "Try KandleOS" (tap.sh in documents/). Over SSH:  sh /mnt/us/kandleos/try.sh
-# When KandleOS ends, the Kindle restarts into Amazon's system.
+# App mode: opens KandleOS from Amazon's running system, and goes back there when it is closed. Writes nothing
+# to the system partition.
+# From Amazon's library: tap "KandleOS" (tap.sh in documents/). Over SSH:  sh /mnt/us/kandleos/try.sh
 R=${KANDLE_ROOT:-}
 PATH=${KANDLE_PATH:-/usr/sbin:/usr/bin:/sbin:/bin}
 PROC=${KANDLE_PROC:-/proc}
-LATER=${KANDLE_LATER:-15}
 V=$R/var/local/kandleos; U=$R/mnt/us/kandleos; T=$R/var/tmp
 FLAG=$R/var/local/system/userpasswdenabled
 # One start at a time. Named for this boot, so a lock left by a power cut does not count.
 L=$T/kandleos-try-$(cat $PROC/sys/kernel/random/boot_id).lock
 LOG=$U/data/try.log    # on the storage and synced at each step, so a forced restart does not lose it
 step() { echo "$(cut -d ' ' -f 1 $PROC/uptime) $*"; sync; }
-powerd() { step "powerd: $(lipc-get-prop com.lab126.powerd state) ($1)"; }
-no() { echo "Not started: $1"; exit 1; }
+# A tapped script has no terminal: the reason is drawn, over the library, which may draw over the first one.
+line() { eips 1 $1 "$(printf '%-64s' "$2")"; }
+no() {
+    echo "Not started: $1"
+    mkdir -p $U/data; echo "Not started: $1" > $LOG
+    for i in 1 2 3; do line 1 "KandleOS: not started."; line 2 "$1"; sleep ${KANDLE_SHOW:-2}; done
+    exit 1
+}
+busy() { echo "KandleOS is already starting or running. If it is not, restart the Kindle."; exit 1; }
 
 if [ "$1" != run ]; then
     [ "$(id -u)" = 0 ] || no "run this as root."
+    [ ! -d $L ] || busy    # nothing is drawn over it
     pidof reader.lua >/dev/null && no "KOReader is running. Close it first."
     # Without the start-up hook, nothing would put the passcode back after a power loss.
-    [ -f $FLAG ] && no "Amazon's passcode is on. Turn it off in Amazon's settings first."
-    mkdir $L 2>/dev/null || no "KandleOS is already starting or running. If it is not, restart the Kindle."
+    [ -f $FLAG ] && no "Turn off the passcode in Amazon's settings first."
+    mkdir $L 2>/dev/null || busy
     whole() { [ -f $U/$1/session.sh ] && [ -f $U/$1/koreader/reader.lua ]; }
     save() { echo "$2" > $V/$1.tmp && sync && mv -f $V/$1.tmp $V/$1 && sync; }
     slot=$(cat $V/slot 2>/dev/null)
@@ -43,10 +50,12 @@ if [ "$1" != run ]; then
         fi
     fi
     whole $slot || { rmdir $L; no "the KandleOS files are incomplete."; }
+    # An older release that this one gave way to.
+    [ -n "$this" ] || grep -q 'restore \[app\]' $U/$slot/session.sh || { rmdir $L; no "this KandleOS is too old to be opened as an app."; }
     mkdir -p $V && cp $U/$slot/session.sh $T/kandleos-session.sh && cp $U/try.sh $T/kandleos-try.sh &&
         { [ -z "$this" ] || save tried-hand "$this"; } ||
         { rmdir $L; no "could not copy the scripts."; }
-    echo "Starting KandleOS. To come back, choose Amazon's system in KandleOS, or restart the Kindle."
+    echo "Starting KandleOS. To come back, close it in its Settings."
     echo "Log: $LOG"
     # Keep running when the SSH connection drops or Amazon's library closes the tapped script.
     trap '' HUP
@@ -58,28 +67,13 @@ if [ "$1" != run ]; then
     exit 0
 fi
 
-# The late looks (2 minutes: Amazon's interface takes that long to settle) run after the lock is gone, and
-# keep no file open on the storage, so USB can still take it.
-amazon() {
-    step "starting Amazon interface"; start lab126_gui; powerd "after start lab126_gui"; step done; rmdir $L
-    (cd /; for i in 1 2 3 4 5 6 7 8; do sleep $LATER; [ -f $LOG ] && powerd "$((i * LATER)) s after start lab126_gui" >> $LOG; done) >/dev/null 2>&1 &
-}
-trap 'trap "" TERM INT; amazon' EXIT
-# An installed hook must not take over when Amazon's job starts again.
-cat $PROC/sys/kernel/random/boot_id > $V/last-boot; sync
-trap '' TERM    # stopping Amazon's interface must not stop us
-step "stopping Amazon interface, powerd: $(lipc-get-prop com.lab126.powerd state)"
-stop lab126_gui
-sh $U/$2/picture.sh opening "Starting KandleOS." -f &
-step "stopped, powerd: $(lipc-get-prop com.lab126.powerd state)"
-sleep ${KANDLE_SETTLE:-2}
+# Amazon's interface is not stopped: it waits, and is there again at once. Nothing restarts.
+trap 'rmdir $L 2>/dev/null' EXIT
 trap 'exit 0' TERM INT
-/bin/sh $T/kandleos-session.sh $2 hand || /bin/sh $T/kandleos-session.sh restore
-# Amazon's interface started a second time in one boot has left a white screen: restart the whole Kindle.
-# Not with the hook armed, because then a restart would open KandleOS again.
-case "$(cat $T/kandleos.action 2>/dev/null)" in reboot|off) exit 0 ;; esac    # asked for, and it did not happen
-[ -e $R/etc/upstart/kandleos.conf ] && case "$(cat $V/mode 2>/dev/null)" in usb|once|on) exit 0 ;; esac
-trap - EXIT    # the shutdown's signal must not start Amazon's interface
-step "restarting the Kindle"
-reboot && sleep ${KANDLE_HOLD:-120}
-trap '' TERM INT; step "still here"; amazon
+sleep ${KANDLE_SETTLE:-2}    # the library draws once more when the tapped script has ended
+sh $U/$2/picture.sh opening "Starting KandleOS." -f &
+/bin/sh $T/kandleos-session.sh $2 app || /bin/sh $T/kandleos-session.sh restore app
+step done
+rmdir $L
+# Updated from inside: the new release is started the way a tap starts it.
+[ "$(cat $T/kandleos.action 2>/dev/null)" = again ] && exec sh $U/try.sh    # not the copy: it is about to be replaced

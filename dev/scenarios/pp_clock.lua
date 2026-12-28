@@ -1,4 +1,4 @@
--- books: moby
+-- books: dune
 -- portable: yes
 -- The time zone: nothing known, the list over the world, a choice applied at once and kept, every rule read
 -- by the C library, Amazon's two files, Settings and the quick panel's "Set the time zone".
@@ -284,7 +284,7 @@ return {
         G_reader_settings:delSetting(clock.SETTING)
         os.remove(clock.files.tz); os.remove(clock.files.var)
         clock.apply()
-        require("kandle/library").open(h.book("moby")); h.wait(2); h.idle(40)
+        require("kandle/library").open(h.book("dune")); h.wait(2); h.idle(40)
         local reader = h.assert(h.reader(), "no book: " .. h.stack())
         reader:handleEvent(require("ui/event"):new("GotoPage", 40)); h.idle(40)
         router.open("quick_panel"); h.idle()

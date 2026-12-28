@@ -16,7 +16,7 @@ cp -r /ko/lib/koreader $U/a/koreader
 cp -r /plugin $U/a/koreader/plugins/kandleos.koplugin
 cp /repo/system/session.sh /repo/system/picture.sh $U/a/; cp /repo/system/*.sh /repo/system/kandleos.conf $U/
 cp /work/settings.reader.lua $U/data/; cp /repo/dev/harness.lua $U/data/patches/2-kandle-harness.lua
-cp /fixtures/moby.* /mnt/us/documents/; ln -s /mnt/us/documents /root/books
+cp /fixtures/dune.* /mnt/us/documents/; ln -s /mnt/us/documents /root/books
 for c in start stop lipc-set-prop lipc-send-event lipc-get-prop eips reboot poweroff status initctl usleep; do
     printf '#!/bin/sh\necho "%s $*" >> /out/calls\n' $c > /usr/sbin/$c; chmod 755 /usr/sbin/$c
 done
@@ -30,7 +30,7 @@ finish() {
 }
 '''
 CASES = {
-    "tapped in the library": "sh $U/try.sh; wait_end '^start lab126_gui'; finish",
+    "tapped in the library": "sh $U/try.sh; wait_end 'appmgrd start app://'; finish",
     "started by the hook": r'''mkdir -p $V; echo once > $V/mode; echo a > $V/slot
 sed -n '/^script$/,/^end script$/p' $U/kandleos.conf | sed '1d;$d' > /hook.sh
 KANDLE_TAP=1 sh -e /hook.sh; echo "hook=$? mode=$(cat $V/mode)"; finish''',
@@ -60,8 +60,9 @@ def one(item):
     if not (out / "result.txt").exists() or (out / "result.txt").read_text().strip() != "ok":
         wrong.append("scenario: " + ((out / "result.txt").read_text().strip() if (out / "result.txt").exists() else "no result"))
     if "fails=0" not in said: wrong.append("the start was not counted as good")
-    if "boot/amazon.png" not in calls: wrong.append("did not hand back to Amazon's system")
-    if "blanket load screensaver" not in calls: wrong.append("Amazon's lockscreen not put back")
+    back = ("disableEnablePillow enable", "appmgrd start app://") if slug == "tapped" else ("boot/amazon.png", "blanket load screensaver")
+    if not all(b in calls for b in back): wrong.append("did not hand back to Amazon's system")
+    if slug == "tapped" and ("lab126_gui" in calls or "reboot" in calls): wrong.append("Amazon's interface was stopped")
     if "crashed" in calls or "kept restarting" in calls: wrong.append("the supervisor saw a crash")
     if slug == "started" and "hook=0 mode=off" not in said: wrong.append("hook did not end cleanly")
     print(("ok      " if not wrong else "not ok  ") + name)
@@ -71,7 +72,7 @@ def one(item):
 
 if __name__ == "__main__":
     run.fetch(None)
-    if not list(run.FIXTURES.glob("moby.*")):
+    if not list(run.FIXTURES.glob("dune.*")):
         sys.exit("no fixtures, run: dev/run.py fixtures")
     with ThreadPoolExecutor() as pool:
         sys.exit(0 if all(list(pool.map(one, CASES.items()))) else 1)

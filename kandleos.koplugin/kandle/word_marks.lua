@@ -56,7 +56,7 @@ local function step(document, at, forward, paragraph)
     end
 end
 
---- The end of the whole word: KOReader has "don’t" and "sperm-whale" as two.
+--- The end of the whole word: KOReader has "don’t" and "sand-walker" as two.
 local function whole(document, from, forward, paragraph)
     while true do
         local char, at = step(document, from, forward, paragraph)

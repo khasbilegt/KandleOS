@@ -6,6 +6,7 @@ local Text = require("kandle/ui/text")
 local key = require("kandle/ui/key")
 local router = require("kandle/router")
 local log = require("kandle/log")
+local startup = require("kandle/startup")
 local theme = require("kandle/theme")
 local units = require("kandle/units")
 local _ = require("kandle/gettext")
@@ -17,9 +18,12 @@ local CHOICES = {
     { id = "off", name = "Turn off" },
     { id = "stock", name = "Restart into Amazon\226\128\153s system" },
 }
+local APP_CHOICES = { { id = "stock", name = "Close KandleOS" }, CHOICES[1], CHOICES[2] }
 
 local function words(action)
-    if action == "stock" then
+    if action == "stock" and startup.app() then
+        return _("Close KandleOS?"), _("Your place is saved. Amazon\226\128\153s library opens."), _("Close")
+    elseif action == "stock" then
         return _("Restart into Amazon\226\128\153s system?"),
             _("Your place is saved. Amazon\226\128\153s system can take a couple of minutes to appear."), _("Restart")
     elseif action == "reboot" then
@@ -54,7 +58,7 @@ local Choice = Sheet:extend{ dock = "bottom", flash = true }
 
 function Choice:build(canvas)
     local x, w, top = theme.size.margin, theme.size.content, self.edge
-    canvas:add(x, top + 27, Text:new{ text = _("Restart or turn off"), family = "serif", size = 30, weight = 500,
+    canvas:add(x, top + 27, Text:new{ text = startup.app() and _("Close or turn off") or _("Restart or turn off"), family = "serif", size = 30, weight = 500,
                                       italic = true, lh = 48, width = w })
     for i, choice in ipairs(self.choices) do
         canvas:add(x, top + 95 + (i - 1) * 72, key{ id = choice.id, label = _(choice.name), w = w, h = 56,
@@ -79,7 +83,7 @@ end
 
 router.register("leave", function()
     local os_, choices = require("kandle/system"), {}
-    for _i, choice in ipairs(CHOICES) do
+    for _i, choice in ipairs(startup.app() and APP_CHOICES or CHOICES) do
         if os_.can(choice.id) then choices[#choices + 1] = choice end
     end
     assert(#choices > 0, "no way to leave")

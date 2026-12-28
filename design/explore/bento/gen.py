@@ -112,7 +112,7 @@ k.register_cover('plain', 'Walden', 'Henry D. Thoreau', plain_art)
 # ------------------------------------------------------------- Home
 def home_tiles():
     long = long_title(NOW['title'])
-    out = tile(16, 16, 280, 384, cover_fill('moby', 280, 384), 'book', href('Reader'), label=f'{NOW["title"]}, continue reading')
+    out = tile(16, 16, 280, 384, cover_fill('dune', 280, 384), 'book', href('Reader'), label=f'{NOW["title"]}, continue reading')
     out += tile(304, 16, 280, 184,
                 t(NOW['title'], 30 if long else 40, 500, BOOK, italic=True, lh=34 if long else 46,
                   style=k.clamp(2) + ';overflow-wrap:anywhere;padding-bottom:2px;flex:none')
@@ -128,7 +128,7 @@ def home_tiles():
                 + t(f'&#8220;{k.PICKED}&#8221;', 19, 400, BOOK, italic=True, lh=28, style='margin-top:6px;' + k.clamp(3)),
                 'read', style=pad(16, 16))
     out += plain(16, 564, 568, 24, t('Next', 19, 700, lh=24))
-    for x, kind, status in ((16, 'secret', '25% left'), (304, 'pride', 'New')):
+    for x, kind, status in ((16, 'secret', '25% left'), (304, 'three', 'New')):
         name = k.COVERS[kind][0]
         words = (t(name, 19, 500, BOOK, lh=24, style=k.clamp(3)) + t(status, 17, 600, lh=22, style='margin-top:auto'))
         out += tile(x, 592, 280, 120,
@@ -166,11 +166,11 @@ def library():
              + t(NOW['chapter'], 17, lh=22, style=k.clamp(2) + ';margin-top:12px;flex:none')
              + t('60% left', 24, 700, lh=30, style='margin-top:auto'))
     out += tile(16, 80, 424, 276,
-                f'<span style="display:flex;gap:16px;height:276px">{cover("moby", 184)}'
+                f'<span style="display:flex;gap:16px;height:276px">{cover("dune", 184)}'
                 f'<span style="display:flex;flex-direction:column;flex:1;min-width:0;padding:0 0 2px">{words}</span></span>',
                 'book', href('Reader'), label=f'{NOW["title"]}, 60% left')
     out += cell(448, 80, 'secret', '25% left')
-    for i, (kind, status) in enumerate((('pride', 'New'), ('crime', 'New'), ('plain', '88% left'), ('anna', '97% left'))):
+    for i, (kind, status) in enumerate((('guide', 'New'), ('crime', 'New'), ('plain', '88% left'), ('anna', '97% left'))):
         out += cell(16 + i * 144, 364, kind, status)
     out += tile(16, 648, 280, 64, f'<span style="display:flex;align-items:center;gap:8px">{ic("add", 24)}{t("Add books", 19, 600)}</span>', style=CENTER)
     out += tile(304, 648, 88, 64, ic('back', 24, k.FAINT), label='Previous page', style=CENTER + f'border-color:{k.FAINT};', attrs='disabled="disabled"')
@@ -235,12 +235,12 @@ def explain():
     out += overlay_ground(0, edge) + k.rule(0, edge - k.AIR - 3, k.W, 3)
     out += tile(16, 16, 376, 56, t('Explain', 30, 500, BOOK, italic=True, lh=40), 'bare', style=pad(0, 0) + 'justify-content:center;')
     out += tile(400, 16, 184, 56, f'<span style="display:flex;align-items:center;gap:8px">{ic("ask", 24)}{t("Ask your own", 17, 600)}</span>', style=CENTER)
-    body = ('Ishmael turns the map of the world inward. Tahiti, a lush island in the Pacific, stands for a small calm '
-            'place inside a person. Around it lies everything frightening that we only half understand, as the ocean lies around the land.',
+    body = ('The passage turns the desert inward. A sietch, a Fremen settlement cut into the rock, stands for a small calm '
+            'place inside a person. Around it lies everything we only half understand, as the open sand lies around the cliff.',
             'His warning is to stay close to that calm. Leave it, and you may not find the way back.')
     paras = ''.join(t(p, 19, 400, BOOK, lh=28, style='margin-top:8px' if i else '') for i, p in enumerate(body))
     out += tile(16, 80, 568, 252, paras + t('Claude. Uses nothing past this page.', 17, lh=20, style='margin-top:auto'), 'read', style=pad(20, 16))
-    for x, q in ((16, 'What does &#8220;insular&#8221; mean here?'), (304, 'Why does he choose Tahiti?')):
+    for x, q in ((16, 'What is a sietch?'), (304, 'Why is it hidden?')):
         out += tile(x, 340, 280, 88, t(q, 19, 500, BOOK, italic=True, lh=26, style='text-wrap:balance'), to=None, style=pad(16, 8) + 'justify-content:center;')
     out += tile(16, 436, 280, 72, f'<span style="display:flex;align-items:center;gap:10px">{ic("note", 24)}{t("Save as note", 19, 600)}</span>', style=CENTER)
     out += tile(304, 436, 280, 72, t('Close', 24, 700), 'go', href('Reader'), style=CENTER)

@@ -1,12 +1,12 @@
 -- books: all
--- Home is the start screen. The design's Home: Moby-Dick 40% read, a Mongolian book 75% read, the rest
+-- Home is the start screen. The design's Home: Dune 40% read, a Mongolian book 75% read, the rest
 -- new. A tap says "Opening" at once with no box on the way, and Home is back after the book.
-local TAHITI = "For as this appalling ocean surrounds the verdant land, so in the soul of man there lies one insular "
-    .. "Tahiti, full of peace and joy, but encompassed by all the horrors of the half known life."
+local PASSAGE = "For as this restless desert surrounds the sheltered cliff, so in every traveler there lies one hidden "
+    .. "sietch, full of water and quiet voices, but encircled by all the weather of a life half understood."
 return {
     setup = function(h)
-        h.seed("moby", { percent = 0.40, ago = 60, data = {
-            v = 1, chapter = "CHAPTER 58. Brit.", passage = TAHITI, seconds_left = 7 * 3600 } })
+        h.seed("dune", { percent = 0.40, ago = 60, data = {
+            v = 1, chapter = "CHAPTER 58. Shade.", passage = PASSAGE, seconds_left = 7 * 3600 } })
         h.seed("mongol", { percent = 0.75, ago = 3600 })
     end,
     run = function(h)
@@ -21,7 +21,7 @@ return {
         -- With the design's own title, to lay over the drawing.
         local first = require("kandle/library").books()[1]
         local title = first.title
-        first.title = "Moby-Dick"
+        first.title = "Dune"
         router.current():rebuild(); h.idle()
         h.shot("design")
         first.title = title

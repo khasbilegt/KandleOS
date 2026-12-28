@@ -2,9 +2,10 @@
 --- session.sh switches to it (docs/SYSTEM-LAYER.md).
 ---   installed() -> { version, build }          "development", 0 when there is no release file
 ---   last() -> nil, "installed" or "returned"   what the last update came to, told once
----   start{ on_change } -> { url, address, code } or nil, reason
----   state() -> { phase, percent, reason, version }; phase: waiting, receiving, checking, copying,
----              ready, failed or ended
+---   start{ on_change } -> { url, address, code } or nil, reason         waits for the computer to send one
+---   get(release, { on_change }) -> true or nil, reason                  downloads one (kandle/releases)
+---   state() -> { phase, percent, reason, version }; phase: waiting, receiving, downloading, checking,
+---              copying, ready, failed or ended
 ---   pending() -> version of an update that is unpacked and waits for a restart, or nil
 ---   restart() -> true if on its way            stop()
 ---   can() -> true, or nil, the reason no update can be taken now and its code: "here", "key" or "trial"
@@ -49,6 +50,9 @@ local WORDS = {
     locked = "Too many wrong codes.",
     here = "Updates work only when KandleOS starts the Kindle.",
     key = "This version cannot take updates.",
+    network = "The download stopped. Try again.",
+    insecure = "The connection to GitHub was not safe. Check the date and time.",
+    answer = "GitHub gave no usable answer. Try again later.",
 }
 local function words(code) return _(WORDS[code] or WORDS.stopped) end
 
@@ -240,34 +244,88 @@ local function poll()
     C.close(job.fd)
     job.pid = nil
     local result = job.result or {}
-    clean(job.other)
-    if result.version then
-        set("ready", { version = result.version })
-    else
-        set("failed", { reason = words(result.code) })
-    end
+    job.result = nil
+    job.after(result)
 end
 
---- The package is here: check and unpack it in a child, so that the screen stays alive.
+--- Runs `work(say, alive)` in a child, so that the screen stays alive; then after{ version | code }.
+local function in_child(work, after)
+    local parent = C.getpid()
+    local pid, fd = ffiutil.runInSubProcess(function(_, out)
+        work(function(...) ffiutil.writeToFD(out, table.concat({ ... }, "\t") .. "\n") end,
+             function() return C.getppid() == parent end)
+    end, true)
+    if not pid then return fail(words("write")) end
+    job.pid, job.fd, job.buffer, job.after = pid, fd, "", after
+    UIManager:scheduleIn(POLL_SECONDS, job.poll)
+end
+
+local download
+
+--- The package is here: check and unpack it.
 local function begin()
     if not job then return end
-    log.try("update receive stop", function() require("kandle/receive").stop() end)
-    job.receiving = false
+    if job.receiving then
+        log.try("update receive stop", function() require("kandle/receive").stop() end)
+        job.receiving = false
+    end
     local dir, other, state_dir = places()
-    local key, build, parent = job.key, update.installed().build, C.getpid()
-    local pid, fd = ffiutil.runInSubProcess(function(_, out)
-        local function say(...) ffiutil.writeToFD(out, table.concat({ ... }, "\t") .. "\n") end
+    local key, build = job.key, update.installed().build
+    in_child(function(say, alive)
         local manifest, code = require("kandle/update_install").run{
             package = inbox() .. "/" .. PACKAGE, running = dir, other = other, build = build,
             trial = state_dir .. "/trial", key = key,
             report = function(phase, percent) say("phase", phase, percent) end,
-            alive = function() return C.getppid() == parent end,
+            alive = alive, expected = job.release and job.release.build,
         }
         if manifest then say("ready", manifest.version) else say("failed", code) end
-    end, true)
-    if not pid then return fail(words("write")) end
-    job.pid, job.fd, job.buffer = pid, fd, ""
-    UIManager:scheduleIn(POLL_SECONDS, job.poll)
+    end, function(result)
+        clean(job.other)
+        if result.version then return set("ready", { version = result.version }) end
+        -- The engine changed too: the small package leaves it out.
+        if result.code == "full" and job.release and job.release.full and job.file ~= job.release.full then
+            return download(job.release.full)
+        end
+        set("failed", { reason = words(result.code) })
+    end)
+end
+
+--- Fetches one of the release's packages into the inbox, then goes on as if it had been sent.
+download = function(file)
+    job.file = file
+    lfs.mkdir(inbox())
+    local free = select(3, ffiutil.df(inbox()))
+    if file.size > MAX_PACKAGE or free and free < file.size then return fail(words("space")) end
+    set("downloading", { percent = 0 })
+    local net = require("kandle/releases").config()
+    in_child(function(say, alive)
+        local target = io.open(inbox() .. "/" .. PACKAGE, "wb")
+        if not target then return say("failed", "write") end
+        local got, shown, written = 0, 0, true
+        local ok, code, detail = require("kandle/fetch").get(file.url, {
+            cafile = net.cafile, hosts = net.hosts, limit = file.size,
+            alive = function() return written and alive() end,
+            on_body = function(piece)
+                got, written = got + #piece, target:write(piece) and written
+                local percent = math.min(99, math.floor(got * 100 / file.size))
+                if percent ~= shown then
+                    shown = percent
+                    say("phase", "downloading", percent)
+                end
+            end,
+        })
+        written = target:close() and written
+        if not written then return say("failed", "write") end
+        if not ok then
+            print("KandleOS update: download:", code, detail)
+            return say("failed", code)
+        end
+        if got ~= file.size then return say("failed", "network") end
+        say("ready", "downloaded")
+    end, function(result)
+        if result.version then return job.begin() end
+        fail(words(result.code or "network"))
+    end)
 end
 
 --- The receiver's news.
@@ -308,6 +366,9 @@ function update.can()
     return true
 end
 
+--- Removes a package that a crash or a power cut left, unless one is on its way.
+function update.sweep() if not job then clean() end end
+
 --- opts.on_change(state); opts.ip, port and reserve are for the tests.
 function update.start(opts)
     update.stop()
@@ -329,6 +390,20 @@ function update.start(opts)
     job, this.receiving = this, true
     state = { phase = "waiting" }
     return server
+end
+
+--- Downloads and unpacks a release of kandle/releases. The smaller package first.
+function update.get(release, opts)
+    update.stop()
+    local can, why = update.can()
+    if not can then return nil, why end
+    local _dir, other = places()
+    local this = { key = public_key(), other = other, on_change = opts.on_change, release = release }
+    this.begin, this.poll = function() log.try("update", begin) end, function() log.try("update", poll) end
+    clean(other)
+    job, state = this, { phase = "ended" }
+    download(release.update or release.full)
+    return state.phase ~= "failed" or nil, state.reason
 end
 
 --- session.sh makes the switch once we have ended, then restarts the Kindle.

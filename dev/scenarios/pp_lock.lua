@@ -1,4 +1,4 @@
--- books: moby pride mongol crime fieldnotes
+-- books: dune pride mongol crime fieldnotes
 -- portable: yes
 -- Lockscreen: the picker and what a tap redraws, every style with and without words, under Night, with no
 -- book, the fallbacks, and Send a photo's states with stand-ins for Wi-Fi (receive.lua sends a real one).
@@ -96,8 +96,8 @@ return {
         style.set("candle")
 
         style.setFound("If found, please write to reader@example.com")
-        h.seed("moby", { percent = 0.4, ago = 60, data = { percent = 0.4, chapter = "CHAPTER 58. Brit.",
-            passage = "For as this appalling ocean surrounds the verdant land, so in the soul of man there lies one insular Tahiti." } })
+        h.seed("dune", { percent = 0.4, ago = 60, data = { percent = 0.4, chapter = "CHAPTER 58. Shade.",
+            passage = "For as this restless desert surrounds the sheltered cliff, so in every traveler there lies one hidden sietch." } })
         library.refresh(); library.ensureMetadata(library.books()); h.wait(1); h.idle(60)
         snapshot.latest = function() end
 
@@ -111,19 +111,19 @@ return {
         for _, s in ipairs(style.STYLES) do
             style.set(s.id)
             local text = lock("5-" .. s.id)
-            has(text, "Moby", s.id); has(text, "60% left", s.id); has(text, "If found", s.id)
+            has(text, "Dune", s.id); has(text, "60% left", s.id); has(text, "If found", s.id)
         end
 
         -- Quote: without highlights the passage; with them a new one each time.
         style.set("quote")
-        has(lock("passage", false), "appalling ocean", "passage")
-        local path = h.book("moby")
+        has(lock("passage", false), "restless desert", "passage")
+        local path = h.book("dune")
         local doc = require("docsettings"):open(path)
         doc:saveSetting("annotations", {
-            { drawer = "lighten", text = "Call me Ishmael.", chapter = "CHAPTER 1. Loomings.",
+            { drawer = "lighten", text = "Call it Arrakis.", chapter = "CHAPTER 1. First Light.",
               page = "/body/DocFragment[2]/body/p[1]/text().0", pos0 = "/body/DocFragment[2]/body/p[1]/text().0", pos1 = "/body/DocFragment[2]/body/p[1]/text().0" },
             { page = "/body/DocFragment[2]/body/p[2]/text().0", text = "a plain bookmark" },
-            { drawer = "underscore", text = ("The sea was wide and the night was very long indeed. "):rep(40),
+            { drawer = "underscore", text = ("The sand was wide and the night was very long indeed. "):rep(40),
               page = "/body/DocFragment[2]/body/p[3]/text().0", pos0 = "/body/DocFragment[2]/body/p[3]/text().0", pos1 = "/body/DocFragment[2]/body/p[3]/text().0" },
         })
         doc:flush()
@@ -132,7 +132,7 @@ return {
         local third = lock("third", false)
         lacks(first, "bookmark", "a bookmark is no quote")
         h.assert(first ~= second and first == third, "no turn: " .. first .. " / " .. second)
-        has(first .. second, "Ishmael", "highlight"); has(first .. second, "Loomings", "chapter")
+        has(first .. second, "Arrakis", "highlight"); has(first .. second, "First Light", "chapter")
         has(first .. second, "\226\128\166\226\128\157", "a long one is cut and closed")
 
         -- A passage-less book of no highlights falls back to the candle.
@@ -220,7 +220,7 @@ return {
         style.set("cover")
         lock("12-open-cover-pdf")
         h.reader():onClose(); require("apps/filemanager/filemanager"):showFiles(h.books_dir); h.idle()
-        library.open(h.book("moby")); h.wait(2); h.idle()
+        library.open(h.book("dune")); h.wait(2); h.idle()
         -- The open book's cover is made once for two sleeps.
         local document, covers = h.reader().document, 0
         local get = document.getCoverPageImage
@@ -233,7 +233,7 @@ return {
             style.set(id)
             local drawn = lock("12-open-" .. id)
             if id == "quote" then
-                h.assert(drawn:find("Ishmael", 1, true) or drawn:find("sea was wide", 1, true), "no highlight: " .. drawn)
+                h.assert(drawn:find("Arrakis", 1, true) or drawn:find("sand was wide", 1, true), "no highlight: " .. drawn)
             end
         end
         -- Nothing of ours can be drawn: still a screen.

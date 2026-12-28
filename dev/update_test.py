@@ -40,14 +40,14 @@ return {
         local receive = require("kandle/receive")
         package.loaded["kandle/update_key"] = dofile("/keys/update_key.lua")
         ffi.cdef("int getpid(void); int setenv(const char *, const char *, int);")
-        local T = { net = net, port = tonumber(os.getenv("PORT")) }
+        local T = { net = net, port = tonumber(os.getenv("PORT")), route = "update_computer" }
         local start = receive.start
         receive.start = function(o)
             o.ip, o.port, o.reserve = "127.0.0.1", T.port, T.reserve
             return start(o)
         end
 
-        function T.screen() local s = router.current(); return s and s.kandle_screen == "software_update" and s or nil end
+        function T.screen() local s = router.current(); return s and s.kandle_screen == T.route and s or nil end
         function T.view() return T.screen() and T.screen().view end
         function T.wait_for(what, seconds, fn)
             for _ = 1, seconds * 50 do
@@ -85,7 +85,7 @@ return {
         function T.open(dir)
             update.configure{ slot = dir .. "/a", state = dir .. "/state" }
             T.dir = dir
-            router.open("software_update")
+            router.open(T.route)
             T.wait_for("waiting", 15, function() return T.view() == "waiting" end)
             T.server = T.children()[1]
             h.assert(T.server and T.listening(), "no server")
@@ -392,7 +392,8 @@ def whole(what, slot, file):
     check(f"{what}: the reader can be run", os.access(slot / "koreader/reader.lua", os.X_OK))
 
 
-def emulator(made):
+def emulator(work, options=()):
+    """Runs the app in a container and work(app) with it. `options`: more for docker run."""
     home, config = run.make_home(WORK, "empty", "paper", True, {})
     (WORK / "host.lua").write_text(HOST)
     with socket.socket() as s:
@@ -405,7 +406,7 @@ def emulator(made):
            "EMULATE_READER_DPI": "300", "KANDLE_SCENARIO": "/scenario.lua", "PORT": str(port),
            "KANDLEOS_RUN_DIR": "/out"}
     command = ["docker", "run", "-d", "--pull=never", "--platform", "linux/arm64", "--name", NAME, "--user", "0",
-               "-p", f"127.0.0.1:{port}:{port}", "--tmpfs", "/small:size=30m", "--entrypoint", "timeout"]
+               "-p", f"127.0.0.1:{port}:{port}", "--tmpfs", "/small:size=30m", *options, "--entrypoint", "timeout"]
     for source, target, mode in mounts:
         command += ["-v", f"{source}:{target}:{mode}"]
     for key, value in env.items():
@@ -414,6 +415,19 @@ def emulator(made):
     app = App()
     try:
         subprocess.run(command, check=True, capture_output=True)
+        work(app)
+    except Exception as error:
+        check("the screen's part ran to its end", False, repr(error))
+    finally:
+        logs = subprocess.run(["docker", "logs", NAME], capture_output=True, text=True, errors="replace")
+        (OUT / "koreader.log").write_text(logs.stdout + logs.stderr)
+        subprocess.run(["docker", "rm", "-f", NAME], capture_output=True)
+        for file in [*OUT.glob("cmd*"), *OUT.glob("ans*")]:
+            file.unlink()
+
+
+def sent_from_here(made):
+    def work(app):
         the_screen(app, made)
         install(app, made, "full", made["full"])
         app.do("T.leave(); T.quiet('full')")
@@ -430,7 +444,7 @@ def emulator(made):
         app.do("h.shot('ready'); T.quiet('ready'); h.tap('later'); h.wait(0.5); h.assert(not T.screen(), h.stack())")
         check("the running slot was only read", tree(SLOTS / "main/a") == before)
         whole("default package", SLOTS / "main/b", made["good"])
-        app.do("require('kandle/router').open('software_update') h.wait(0.5) "
+        app.do("require('kandle/router').open('update_computer') h.wait(0.5) "
                "h.assert(T.view() == 'ready' and not T.net.on and #T.children() == 0, tostring(T.view()))")
         check("ready is offered again, without Wi-Fi", True)
         app.start("restart")
@@ -439,14 +453,8 @@ def emulator(made):
         while running() and time.time() < end:
             time.sleep(0.2)
         check("Restart now ends KOReader", not running())
-    except Exception as error:
-        check("the screen's part ran to its end", False, repr(error))
-    finally:
-        logs = subprocess.run(["docker", "logs", NAME], capture_output=True, text=True, errors="replace")
-        (OUT / "koreader.log").write_text(logs.stdout + logs.stderr)
-        subprocess.run(["docker", "rm", "-f", NAME], capture_output=True)
-        for file in [*OUT.glob("cmd*"), *OUT.glob("ans*")]:
-            file.unlink()
+
+    emulator(work)
     action = OUT / "kandleos.action"
     check("the app wrote the action for session.sh", action.is_file() and action.read_text() == "update\n")
 
@@ -506,7 +514,7 @@ def main():
     shutil.rmtree(OUT, ignore_errors=True)
     OUT.mkdir(parents=True)
     try:
-        emulator(make_packages())
+        sent_from_here(make_packages())
         if not failures:
             starts()
         else:

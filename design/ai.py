@@ -45,14 +45,14 @@ def over(title, inner, sel=PICKED):
 
 # ---------------------------------------------------------------- a word
 def word_explain():
-    a = ['Here it means &#8220;like an island&#8221;. The calm place in a person is cut off on every side, as Tahiti '
-         'is by the sea. It does not carry today&#8217;s sense of narrow-minded.']
-    return over('Word, explained', sheet(h1('insular'), column([prose(a), small(NOTE)], 12), 84 + 32, ANSWER_KEYS), 'insular')
+    a = ['A sietch is a Fremen settlement: a cave community cut into the rock, where people live out of the heat and keep '
+         'their water. Here it is a picture for the calm place inside a person.']
+    return over('Word, explained', sheet(h1('sietch'), column([prose(a), small(NOTE)], 12), 84 + 32, ANSWER_KEYS), 'sietch')
 
 def word_translate():
-    a = ['<b>арлын, арал мэт</b><br>Энэ өгүүлбэрт: далайгаар хүрээлэгдсэн арал шиг тусгаар.']
-    return over('Word, translated', sheet(h1('insular'), column([prose(a), small(NOTE)], 12), 84 + 32, ANSWER_KEYS, language_key()),
-                'insular')
+    a = ['<b>сиетч, агуйн суурин</b><br>Цөлийн Фремен ард түмний хаданд ухсан, нуугдмал суурин.']
+    return over('Word, translated', sheet(h1('sietch'), column([prose(a), small(NOTE)], 12), 84 + 32, ANSWER_KEYS, language_key()),
+                'sietch')
 
 # ---------------------------------------------------------------- a passage
 ANSWER_KEYS = [('Ask', 'ask', 'AiAsk.dc.html'), ('Save note', 'note', 'Highlighted.dc.html'), ('Close', None, 'Reader.dc.html')]
@@ -82,7 +82,7 @@ def select_off():
     return over('Text selected, AI off', box(M, line_y(SEL_LINE - 2), CW, 64, bar))
 
 def word():
-    return over('Word held', pill(line_y(SEL_LINE)), 'insular')
+    return over('Word held', pill(line_y(SEL_LINE)), 'sietch')
 
 def waiting(title, heading, words):
     """The sheet while nothing has arrived: heading, one line, one key."""
@@ -93,21 +93,21 @@ def waiting(title, heading, words):
 def asking():
     return waiting('Asking', 'Explain', 'Asking Claude')
 
-LONG = ['Ishmael turns the map of the world inward. Tahiti, a lush island in the Pacific, stands for a small calm place '
-        'inside a person. Around it lies everything frightening that we only half understand, as the ocean lies around the land.',
-        'His warning is simple: once you leave that calm place, you cannot go back to it.']
+LONG = ['The passage turns the desert inward. A sietch, a Fremen settlement cut into the rock, stands for a small calm place '
+        'inside a person. Around it lies everything we only half understand, as the open sand lies around the cliff.',
+        'The warning is simple: remember the way, because nothing outside will remember it for you.']
 
 def explain():
     return over('Explain', sheet(h1('Explain'), column([prose(LONG), small(NOTE)], 12), 6 * 28 + 32, ANSWER_KEYS))
 
 def explain_long():
     """The tallest sheet: at most 80% of the screen, 12 lines here, then a pager."""
-    a = ['Ishmael has just shown that the sea is cruel under a lovely surface. Now he asks you to see the same shape in '
-         'yourself: a small island of peace, with deep and unknown water on every side.',
-         'Tahiti stood for paradise to sailors of his time. Calling it &#8220;insular&#8221; says two things at once: it is an '
-         'island, and it is cut off. The peace is real, but it is small, and it depends on staying where you are.',
-         'The horrors of the half known life are not named. They are whatever you sense in yourself and do not look at '
-         'for long, as a sailor knows that something moves under the boat. He does not tell you to be brave and dive.']
+    a = ['The page has just shown that the desert hides its true shape under a soft surface. Now it asks you to see the same '
+         'in yourself: a small place of shade, with open and unknown sand on every side.',
+         'A sietch is where the Fremen live and store their water. Calling it &#8220;hidden&#8221; says two things at once: it is '
+         'safe, and it is hard to find. The calm is real, but it is small, and you have to know the way back to it.',
+         'The weather of a life half understood is not named. It is whatever you sense in yourself and do not look at for '
+         'long, as a traveler knows that something moves under the sand. Nobody tells you to be brave and dig.']
     foot = row([small(NOTE), pager(1, 2, 200)], 16, 'justify-content:space-between;align-items:center;height:48px')
     return over('Explain, long answer', sheet(h1('Explain'), column([prose(a), foot], 8), 12 * 28 + 56, ANSWER_KEYS))
 
@@ -115,11 +115,11 @@ def language_key():
     return key('Монгол', 140, 48, 'AiTranslateInto.dc.html', trail='choose', aria='Translate into: Монгол')
 
 def translate():
-    a = ['Энэ аймшигт далай ногоон газрыг хүрээлдэг шиг хүний сэтгэлд амар амгалан, баяр баясгалангаар дүүрэн ганцхан Таити '
-         'арал оршдог боловч түүнийг хагас дутуу танигдсан амьдралын бүх аймшиг хүрээлж байдаг.']
+    a = ['Энэ амаргүй цөл хоргодох хадан хясааг хүрээлдэг шиг аянчин бүрийн дотор ус, намуухан яриагаар дүүрэн ганц нууц '
+         'суурин оршдог ч түүнийг хагас дутуу ойлгосон амьдралын бүх салхи шуурга хүрээлж байдаг.']
     return over('Translate', sheet(h1('Translate'), column([prose(a), small(NOTE)], 12), 4 * 28 + 32, ANSWER_KEYS, language_key()))
 
-QUESTION = 'Is Tahiti a real place here?'
+QUESTION = 'Is a sietch a real place?'
 
 def question_field():
     """Three lines; Enter asks."""
@@ -136,8 +136,8 @@ def ask():
     return over('Ask', keyboard_sheet(line, inner, 'Ask', 'AiAnswer.dc.html'))
 
 def answer():
-    a = ['Yes and no. Tahiti is a real island, and Melville had been there. But here it is a picture for the one peaceful '
-         'part of a person, not a place Ishmael plans to visit.']
+    a = ['In the story, yes: the Fremen live in them, deep in the rock. But here it is a picture for the one quiet part of a '
+         'person, not a place on the map.']
     q = text(QUESTION, 23, SERIF, 500, italic=True, lh=48, style=ELLIPSIS)
     keys = [('Ask more', 'ask', 'AiAsk.dc.html')] + ANSWER_KEYS[1:]
     return over('Answer', sheet(q, column([prose(a), small(NOTE)], 12), 3 * 28 + 32, keys))
@@ -160,26 +160,26 @@ def searching_web():
     return waiting('Searching the web', 'Ask', 'Searching the web')
 
 def from_book():
-    a = ['Queequeg is the harpooner Ishmael meets at the Spouter-Inn, where they have to share a bed. Ishmael fears him at '
-         'first, then calls him his bosom friend. He comes from Rokovoko, an island on no map, where his father is king.']
-    return over('Answer from the book', sheet(asked('Who is Queequeg?'), column([prose(a), foot(NOTE, '3 pages', 'AiPlaces')], 8),
+    a = ['Stilgar leads the Fremen of Sietch Tabr. He is careful with strangers and exact about water, and his people follow '
+         'him because he is fair. He takes Paul and Jessica in after they cross the desert.']
+    return over('Answer from the book', sheet(asked('Who is Stilgar?'), column([prose(a), foot(NOTE, '3 pages', 'AiPlaces')], 8),
                                               4 * 28 + 56, MORE_KEYS))
 
-PLACES = (   # Gutenberg 2701, copied exactly. Pages are samples.
-    ('Chapter 4, The Counterpane', 28, 'Upon waking next morning about daylight, I found Queequeg&#8217;s arm thrown over me in the '
-     'most loving and affectionate manner.'),
-    ('Chapter 10, A Bosom Friend', 53, 'Through all his unearthly tattooings, I thought I saw the traces of a simple honest heart&#8230;'),
-    ('Chapter 12, Biographical', 59, 'Queequeg was a native of Rokovoko, an island far away to the West and South. It is not down in '
-     'any map; true places never are.'))
+PLACES = (   # written for KandleOS, as every sample page
+    ('Chapter 4, The Long Shadow', 28, 'Stilgar counted the water twice, wrote nothing down, and told them how far they would '
+     'walk that night.'),
+    ('Chapter 10, Two Strangers', 53, 'They waited on the rock until Stilgar lifted his hand, and only then did anybody speak&#8230;'),
+    ('Chapter 12, Counted Water', 59, 'It was said of Stilgar that he had never raised his voice under a roof, and that nobody '
+     'had needed him to.'))
 
 def places():
     rows_ = column([hit(c, p, t, '', word='') for c, p, t in PLACES])
     return over('Pages used', sheet(h1('In this book'), rows_, 3 * 132, [('Answer', 'back', 'AiFromBook.dc.html'), ANSWER_KEYS[2]]))
 
 def from_web():
-    a = ['Brit is the tiny floating life that right whales feed on, mostly copepods about as big as a grain of rice. They gather '
-         'in swarms thick enough to color the sea. Melville&#8217;s yellow meadows were most likely one of these.']
-    return over('Answer from the web', sheet(asked('What is brit?'), column([prose(a), foot('Claude. Searched the web.', '3 sources', 'AiSources')], 8),
+    a = ['Wind lifts grains of sand up the gentle side of a dune and drops them over the steep one. Grain by grain the whole '
+         'dune walks downwind. Small ones can move tens of meters in a year; large ones are much slower.']
+    return over('Answer from the web', sheet(asked('Do dunes really move?'), column([prose(a), foot('Claude. Searched the web.', '3 sources', 'AiSources')], 8),
                                              4 * 28 + 56, MORE_KEYS))
 
 def source(title, address):
@@ -190,16 +190,16 @@ def source(title, address):
                    f'border-bottom:1px solid {INK};', 'AiSource.dc.html')
 
 def sources():
-    rows_ = column([source('Right whale', 'en.wikipedia.org'), source('Copepod', 'en.wikipedia.org'),
-                    source('Calanus finmarchicus', 'en.wikipedia.org')])
+    rows_ = column([source('Dune', 'en.wikipedia.org'), source('Barchan', 'en.wikipedia.org'),
+                    source('Saltation (geology)', 'en.wikipedia.org')])
     return over('Sources', sheet(h1('Sources'), rows_, 3 * 76, [('Answer', 'back', 'AiFromWeb.dc.html'), ANSWER_KEYS[2]]))
 
 def source_open():
     """There is no browser here: the page opens on the phone."""
     code = f'<div style="display:flex;justify-content:center">{set2.qr(7)}</div>'
-    where = text('en.wikipedia.org/wiki/Right_whale', 17, SANS, 600, lh=22, style='text-align:center;' + ELLIPSIS)
+    where = text('en.wikipedia.org/wiki/Dune', 17, SANS, 600, lh=22, style='text-align:center;' + ELLIPSIS)
     body = column([prose(['To read this page, point your phone&#8217;s camera at the code.']), code, where], 16)
-    return over('A source', sheet(h1('Right whale'), body, 56 + 16 + 203 + 16 + 22, [('Sources', 'back', 'AiSources.dc.html'), ANSWER_KEYS[2]]))
+    return over('A source', sheet(h1('Dune'), body, 56 + 16 + 203 + 16 + 22, [('Sources', 'back', 'AiSources.dc.html'), ANSWER_KEYS[2]]))
 
 # ---------------------------------------------------------------- a note, to read
 NOTE_KEYS = [('Edit', None, 'Note.dc.html'), ('Remove', None, 'Reader.dc.html'), ('Close', None, 'Reader.dc.html')]
@@ -208,22 +208,22 @@ def over_note(title, inner):
     """The highlight stays underlined, as on the page."""
     line = (f'<span style="text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:5px;'
             f'text-decoration-skip-ink:none">{PICKED}</span>')
-    return shell(f'KandleOS {title}', page_text([TIGRESS, SUBTLE, ALL_A + line + ALL_B]) + page_foot() + inner)
+    return shell(f'KandleOS {title}', page_text([RIDGES, QUIET, ALL_A + line + ALL_B]) + page_foot() + inner)
 
 def note_words():
     return f'<div style="height:28px">{text("&#8220;" + PICKED + "&#8221;", 19, SERIF, italic=True, lh=28, style=ELLIPSIS)}</div>'
 
 def read_note():
-    a = ['The calm inside. Compare what Father Mapple says about Jonah.']
+    a = ['The calm inside. Compare the page about the cool rooms.']
     return over_note('A note', sheet(h1('Note'), column([note_words(), prose(a)], 12), 28 + 12 + 2 * 28, NOTE_KEYS))
 
 def read_note_long():
     """A saved answer, say: the same sheet, up to 80% of the screen, then a pager."""
-    a = ['Ishmael has just shown that the sea is cruel under a lovely surface. Now he asks you to see the same shape in '
-         'yourself: a small island of peace, with deep and unknown water on every side.',
-         'Tahiti stood for paradise to sailors of his time. Calling it &#8220;insular&#8221; says two things at once: it is an '
-         'island, and it is cut off. The peace is real, but it is small, and it depends on staying where you are.',
-         'The horrors of the half known life are not named. They are whatever you sense in yourself and do not look at for long.']
+    a = ['The page has just shown that the desert hides its true shape under a soft surface. Now it asks you to see the same '
+         'in yourself: a small place of shade, with open and unknown sand on every side.',
+         'A sietch is where the Fremen live and store their water. Calling it &#8220;hidden&#8221; says two things at once: it is '
+         'safe, and it is hard to find. The calm is real, but it is small, and you have to know the way back to it.',
+         'The weather of a life half understood is not named. It is whatever you sense in yourself and do not look at for long.']
     turn = row([pager(1, 2, 200)], 16, 'justify-content:flex-end;height:48px')
     return over_note('A long note', sheet(h1('Note'), column([note_words(), column([prose(a), turn], 8)], 12), 28 + 12 + 11 * 28 + 56, NOTE_KEYS))
 
@@ -250,7 +250,7 @@ def rows(y, items, h=50):
     return box(M, y, CW, h * len(items), column([leader_row(t, v, href=l and l + '.dc.html', h=h) for t, v, l in items]))
 
 def settings():
-    b = tabs('Settings', False)
+    b = tabs('Settings')
     b += rows(84, [('Theme', 'Paper', 'AiTheme'), ('Wi-Fi', 'Harbour', 'Settings'), ('Add books', 'From your phone', 'AddBooks'), ('Lockscreen', 'Candle', 'LockPicker'),
                     ('AI', 'Claude', 'AiSettings'),
                     ('Sleep after', '15 minutes', 'SleepAfter'), ('Time zone', 'Ulaanbaatar', 'AiMain'),
@@ -266,7 +266,7 @@ def theme():
         on = name == 'paper'
         edge = 4 if on else 1.5
         words = (f'<div style="font-family:{t["face"]};font-weight:{t["weight"]};font-size:{t["size"]}px;line-height:{t["lh"]}px;color:{t["fg"]};'
-                 f'height:{(224 // t["lh"]) * t["lh"]}px;overflow:hidden">{SUBTLE}</div>')
+                 f'height:{(224 // t["lh"]) * t["lh"]}px;overflow:hidden">{QUIET}</div>')
         tile = (f'<div style="width:244px;height:256px;box-sizing:border-box;padding:{16 - edge}px;border:{edge}px solid {INK};border-radius:6px;'
                 f'background:{t["bg"]};overflow:hidden">{words}</div>')
         label = (f'<div style="display:flex;align-items:center;gap:8px;height:32px;font-family:{SANS};font-size:17px;font-weight:{700 if on else 400}">'

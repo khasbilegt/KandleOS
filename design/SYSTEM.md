@@ -3,7 +3,7 @@
 Source: `lib/kandle.py` (tokens, components, covers, candle, shell). Lead screens: `build.py`.
 `python3 -B design/all.py [SHOT_TOOL [Name ...]]` regenerates all screens, checks them as a set (links, tags, greys, size) and renders.
 Since 2026-12-24 some drawings are newer than the scripts, edited on the design canvas: FilterSheet, Library, Main, Settings, LockPicker, NoWifi, Highlighted, HighlightedB, SelectA, SelectB, SelectC. They win over the PNGs; the scripts write the same files again.
-The word and AI flow, Settings, the Theme page and "Restart or turn off" are drawn by `ai.py` into `png/ai`. Those drawings replace the older ones of the same screens in `png` (Settings, Select, Define, Explain, Translate, Ask, NoKey, NoWifi, BadKey, AIKey, AIService).
+The word and AI flow, Settings, the Theme page and "Restart or turn off" are drawn by `ai.py` into `png/ai`. Those drawings replace the older ones of the same screens in `png` (Settings, Select, Define, Explain, Translate, Ask, NoKey, NoWifi, BadKey, AddKey, ChooseService).
 `build.py` has the lead screens; `lib/set1.py` controls and AI; `lib/set2.py` setup, lockscreens, phone; `lib/set3.py` the screens behind each control.
 Extend by importing kandle, calling `register_icon` / `register_cover`, adding to `THEMES`. Do not fork it.
 

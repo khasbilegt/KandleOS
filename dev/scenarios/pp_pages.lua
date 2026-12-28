@@ -1,11 +1,11 @@
--- books: moby fieldnotes
+-- books: dune fieldnotes
 -- portable: yes
 -- Selecting at the first try: the marks that touch the words come with them, and a selection goes on over the
 -- page's end, by the first drag, by a handle and back again. Run it also with --size 1264x1680 and --theme night.
 return {
     setup = function(h)
         G_reader_settings:saveSetting("cre_partial_rerendering", false)
-        h.seed("moby", { percent = 0.4, ago = 60 })
+        h.seed("dune", { percent = 0.4, ago = 60 })
     end,
     run = function(h)
         local UIManager = require("ui/uimanager")
@@ -18,7 +18,7 @@ return {
         local function screen() return router.current() and router.current().kandle_screen end
 
         h.wait(4); h.idle(40)
-        require("kandle/library").open(h.books_dir .. "/moby.epub"); h.idle(40)
+        require("kandle/library").open(h.books_dir .. "/dune.epub"); h.idle(40)
         local reader = h.assert(h.reader(), "did not open: " .. h.stack())
         local doc = reader.document
         local function go(xp) reader:handleEvent(Event:new("GotoXPointer", xp)); h.idle() end
@@ -93,7 +93,7 @@ return {
                 away()
             end
         end
-        paragraph("Consider all this", "canst never return", "Consider all", "return!", "1-paragraph")
+        paragraph("Consider all this", "second set of footprints", "Consider all", "footprints.", "1-paragraph")
 
         -- A sentence in quotes, found in the book itself.
         local quoted
@@ -120,12 +120,12 @@ return {
         away()
 
         -- One held word stays a word.
-        local t = doc:findAllText("insular Tahiti", true, 1, 1, false, 0x00FF)[1]
+        local t = doc:findAllText("hidden sietch", true, 1, 1, false, 0x00FF)[1]
         go(t.start)
         local tb = boxes(t.start, t["end"])[1]
         gesture("hold", tb.x + tb.w - 10, tb.y + tb.h / 2); gesture("hold_release", tb.x + tb.w - 10, tb.y + tb.h / 2)
         bar("held")
-        h.assert(words() == "Tahiti", "a held word: " .. words())
+        h.assert(words() == "sietch", "a held word: " .. words())
         away()
 
         -- Over the page's end. A full page with text after it, in one chapter.
@@ -153,7 +153,8 @@ return {
         h.assert(reader.view.view_mode == "page", "the page moved at once")
         shown("page end")
         h.shot("3-page-end")
-        h.assert(doc:getPageFromXPointer(doc:getPrevVisibleChar(page_end)) == home, "beyond the page: " .. words():sub(-60) .. " " .. page_end)
+        -- The last word may be divided: it is taken whole, so it is its start that is on this page.
+        h.assert(doc:getPageFromXPointer(doc:getPrevVisibleWordStart(page_end)) == home, "beyond the page: " .. words():sub(-60) .. " " .. page_end)
         gesture("hold_pan", W * 0.6, mid(last_line), nil, 0.9)
         h.assert(reader.view.view_mode == "page", "the page moved without a finger in the corner")
         -- Staying there moves on, and takes no word the finger did not go to.
@@ -278,7 +279,7 @@ return {
         local function at_end(page, direction, x, y)
             reader:handleEvent(Event:new("GotoPage", page)); h.idle()
             l = lines()
-            local at, first = doc:getCurrentPos(), l[3]
+            local at, first = doc:getCurrentPos(), l[math.min(3, #l)]
             gesture("hold", W * 0.4, mid(first)); gesture("hold_pan", W * 0.6, mid(first)); gesture("hold_release", W * 0.6, mid(first))
             bar("page " .. page)
             gesture("swipe", W / 2, H * 0.5, { direction = direction, distance = 300,
@@ -296,7 +297,7 @@ return {
             gesture("pan_release", x, y); bar("handle on page " .. page)
             away()
             -- The first drag.
-            gesture("hold", W * 0.4, mid(l[8])); gesture("hold_pan", W * 0.5, H * 0.5); gesture("hold_pan", x, y, nil, 1)
+            gesture("hold", W * 0.4, mid(l[math.min(8, #l)])); gesture("hold_pan", W * 0.5, H * 0.5); gesture("hold_pan", x, y, nil, 1)
             h.assert(doc:getCurrentPos() == at, "the first drag moved the end of the book")
             h.assert(not reader.highlight.kandle_moved, "the finger in the corner selects no more")
             gesture("hold_release", x, y); bar("first drag on page " .. page)
