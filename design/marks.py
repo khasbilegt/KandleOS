@@ -76,7 +76,7 @@ def marked_cover(kind, read, w, mark, titled=True):
 
 def ideas():
     b = box(M, 20, CW, 44, text('Progress on the cover', 30, SERIF, 500, italic=True, lh=44))
-    states = (('pride', 0), ('walden', .25), ('secret', .75), ('anna', 1))
+    states = (('kubernetes', 0), ('walden', .25), ('secret', .75), ('anna', 1))
     for i, (name, mark, note) in enumerate((('1. Ribbon', ribbon, 'Hangs lower as you read. A new book lifts a corner.'), ('2. Moon', moon, 'New, crescent, almost full, full.'),
                                             ('3. Paper band', band, 'Like the band round a new book in a shop.'), ('4. Page edge', edge, 'The pages you have read are inked.'))):
         y = 72 + i * 180

@@ -1,4 +1,4 @@
--- books: dune threebody guide pride spiritual mongol
+-- books: dune threebody guide kubernetes hamming mongol
 -- portable: yes
 -- The pictures of README.md: Explain, Ask, Add books, Home, Library, the lockscreen. The answers are samples, no
 -- service is asked. `dev/tools/readme_images.py` puts them into docs/images.
@@ -52,7 +52,7 @@ return {
         news{ connected = true, items = {
             { name = "The Three-Body Problem.epub", status = "done", percent = 100 },
             { name = "The Hitchhiker’s Guide to the Galaxy.epub", status = "done", percent = 100 },
-            { name = "Pride and Prejudice.epub", status = "receiving", percent = 64 } } }
+            { name = "The Kubernetes Book.epub", status = "receiving", percent = 64 } } }
         h.wait(2.5); h.idle()
         h.shot("add-books")
         router.back(); h.idle(40)

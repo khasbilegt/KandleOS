@@ -1,12 +1,11 @@
-"""Fixture books for the emulator: two from Project Gutenberg, the rest generated."""
-import hashlib, struct, sys, urllib.request, zipfile, zlib
+"""Fixture books for the emulator, all generated."""
+import hashlib, struct, sys, zipfile, zlib
 from html import escape
 from pathlib import Path
 
 import sample_book
 
 ART = Path(__file__).resolve().parents[1] / "art"    # the sample books' covers: dev/tools/export_art.py
-DOWNLOADS = {"pride": 1342, "spiritual": 14741}
 
 
 def epub(path, title, author, lang, chapters, about=""):
@@ -92,6 +91,34 @@ def short(path, title, author, cover, first, count=8):
     body = "".join(f'<div class="chapter"><h2 id="c{n}">Chapter {n}</h2>'
                    + "".join(f"<p>{escape(p)}</p>" for p in sample_book.chapter(first + n)) + "</div>" for n in range(1, count + 1))
     covered(path, title, author, [body], [(f"Chapter {n}", f"f0.xhtml#c{n}") for n in range(1, count + 1)], cover, sample_book.NOTE)
+
+
+YAML = """apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: lamp
+spec:
+  replicas: 3
+  template:
+    spec:
+      containers:
+        - name: lamp
+          image: example/lamp:1.0
+          resources:
+            limits: { memory: "64Mi", cpu: "250m" }"""
+
+
+def work(path, title, author):
+    """A book with numbered chapters, small headings, a list and lines of code: the kind that is not a novel."""
+    body, contents = "", []
+    for n, (name, paragraphs) in enumerate(sample_book.subject(path.stem), 1):
+        words = [f"<p>{escape(p)}</p>" for p in paragraphs]
+        words.insert(4, "<h3>In short</h3><ul>" + "".join(f"<li>{escape(p.split('. ')[0].rstrip('.'))}.</li>" for p in paragraphs[:3]) + "</ul>")
+        if path.stem == "kubernetes":
+            words.insert(2, f"<pre><code>{escape(YAML)}</code></pre>")
+        contents.append((f"{n}. {name}", f"f0.xhtml#c{n}"))
+        body += f'<div class="chapter"><h2 id="c{n}">{n}. {escape(name)}</h2>{"".join(words)}</div>'
+    covered(path, title, author, [body], contents, path.stem, sample_book.NOTE.replace("the novel", "the book"))
 
 
 def pdf(path, pages=12):
@@ -218,14 +245,9 @@ def stock(folder: Path):
 
 def build(folder: Path):
     folder.mkdir(parents=True, exist_ok=True)
-    for name, number in DOWNLOADS.items():
-        target = folder / f"{name}.epub"
-        if not target.exists():
-            url = f"https://www.gutenberg.org/ebooks/{number}.epub3.images"
-            print("downloading", url)
-            request = urllib.request.Request(url, headers={"User-Agent": "dev-fixtures/1.0"})
-            target.write_bytes(urllib.request.urlopen(request, timeout=60).read())
     dune(folder / "dune.epub")
+    work(folder / "kubernetes.epub", "The Kubernetes Book", "Nigel Poulton")
+    work(folder / "hamming.epub", "The Art of Doing Science and Engineering", "Richard W. Hamming")
     epub(folder / "nocover.epub", "A Quiet Harbour", "M. Lindqvist", "en", chapters(EN, "Chapter"))
     epub(folder / "longtitle.epub", "Путешествие по Северной Монголии и пустыне Гоби с описанием нравов, обычаев и преданий местных жителей",
          "Константин Константинопольский-Заречный и Екатерина Преображенская", "ru", chapters(RU, "Глава"))

@@ -19,7 +19,7 @@ for name in files:
     w, h, body = pictures.PICTURES[name]
     (PLUGIN / "art" / f"{name}.svg").write_text(HEAD.format(w, h) + body() + "</svg>\n")
 # The KandleOS tile in Amazon's library and the sample books' covers: dev/scenarios/boot_pictures.lua sets their words.
-for name in ("library_cover", "dune", "three_body", "guide"):
+for name in ("library_cover", "dune", "three_body", "guide", "kubernetes", "hamming"):
     w, h, body = pictures.PICTURES[name]
     (ROOT / "dev/art" / f"{name}.svg").write_text(HEAD.format(w, h) + body() + "</svg>\n")
 add = art.ICONS["add"].replace("#000", "currentColor")
@@ -35,7 +35,7 @@ if sys.argv[1:2] == ["--shots"]:
     shots = Path(sys.argv[2])
     for name in ("tap", "opening", "amazon"):
         shutil.copyfile(shots / f"{name}.png", PLUGIN / "art/boot" / f"{name}.png")
-    for name in ("dune", "three_body", "guide"):    # for dev/tools/fixtures.py
+    for name in ("dune", "three_body", "guide", "kubernetes", "hamming"):    # for dev/tools/fixtures.py
         shutil.copyfile(shots / f"{name}.png", ROOT / "dev/art" / f"{name}.png")
     # KindleModding's sh_integration reads "# Icon: " in the first six lines of a script.
     tap = ROOT / "system/tap.sh"

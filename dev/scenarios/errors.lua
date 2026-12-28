@@ -1,4 +1,4 @@
--- books: dune pride
+-- books: dune kubernetes
 -- A broken book returns to the start screen, the strike is cleared after a good start, a throwing tap falls back.
 return {
     setup = function(h)

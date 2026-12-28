@@ -96,6 +96,6 @@ def lines_board():
     for i, (name, mark, note) in enumerate(LINES):
         y = 70 + i * 182
         b += rule(M, y, CW) + box(M, y + 5, CW, 24, row([text(name, 17, SANS, 600, lh=24), text(note, 15, SANS, color=SOFT, lh=24)], 12))
-        for j, (k, r) in enumerate((('pride', 0), ('walden', .25), ('secret', .75), ('anna', 1))):
+        for j, (k, r) in enumerate((('kubernetes', 0), ('walden', .25), ('secret', .75), ('anna', 1))):
             b += box(M + j * 138, y + 34, 90, 144, marked_cover(k, r, 90, mark))
     return shell('KandleOS Progress, sideways', b)

@@ -1,4 +1,4 @@
--- books: dune pride
+-- books: dune kubernetes
 -- Every kit widget that Home does not use, with taps.
 return {
     run = function(h)
@@ -26,7 +26,7 @@ return {
             c:add(234, 492, kit.book_cell{ id = "cell_2", w = 132, read = 0,
                 book = { title = "Преступление и наказание", author = "Фёдор Достоевский" } })
             c:add(420, 492, kit.book_cell{ id = "cell_3", w = 132, read = 1,
-                book = { title = "Pride and Prejudice", author = "Jane Austen" } })
+                book = { title = "The Kubernetes Book", author = "Nigel Poulton" } })
             c:add(48, 760, kit.key{ id = "disabled", label = "Disabled", w = 160, disabled = true })
             c:add(392, 760, kit.key{ id = "choose", label = "All books", w = 160, h = 40, trail = "choose" })
         end

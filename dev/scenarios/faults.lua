@@ -1,4 +1,4 @@
--- books: dune pride
+-- books: dune kubernetes
 -- portable: yes
 -- What goes wrong on a real device: a font that does not load, a sidecar with wrong types, sleep while a
 -- cover is made, a cover cache that cannot be written, a confirm sheet that cannot be built, double taps.
@@ -10,8 +10,8 @@ return {
             if tostring(path):find("Commissioner-SemiBold", 1, true) then return nil end
             return getFace(self, path, ...)
         end
-        h.seed("pride", { data = { chapter = 5, passage = {}, percent = "x", seconds_left = "y" } })
-        local doc = require("docsettings"):open(h.book("pride"))
+        h.seed("kubernetes", { data = { chapter = 5, passage = {}, percent = "x", seconds_left = "y" } })
+        local doc = require("docsettings"):open(h.book("kubernetes"))
         doc:saveSetting("doc_props", 5)
         doc:flush()
     end,

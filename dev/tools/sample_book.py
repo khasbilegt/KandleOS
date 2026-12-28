@@ -105,3 +105,50 @@ def chapter(n):
         out[6:6] = ["We had come over the second ridge by then, and the guide let us sit down. Nobody spoke of the way we had "
                     "still to go. We looked back instead, at the way we had come, and could not find it.", *PAGE]
     return out
+
+
+# Two books about work, for a Library that is not all novels. Ours too: short sentences in any order.
+SUBJECTS = {
+    "kubernetes": (("What a Cluster Is", "Containers First", "Pods", "Deployments", "Services", "Storage", "Rolling Updates",
+                    "When a Node Fails", "Who May Do What", "Watching It Run"), (
+        "A cluster is a number of machines that agree to be treated as one.",
+        "You write down what should be running, and the cluster keeps comparing that with what is.",
+        "A pod is the smallest thing you can ask for: one container, or a few that belong together.",
+        "Nobody repairs a pod. It is thrown away, and another takes its place.",
+        "The address of a pod changes each time, so nothing should remember it.",
+        "A service is a name that stays, in front of pods that do not.",
+        "Ask for three copies, stop one of them, and count again after a few seconds.",
+        "An update replaces the copies one at a time, and waits for each to say that it is ready.",
+        "If the new version never becomes ready, the old one is still there and still answering.",
+        "Keep the files that describe the cluster in version control, and change nothing by hand.",
+        "Set a limit for memory before the first busy day sets it for you.",
+        "What has to outlive a container belongs on a volume.",
+        "Give each program the few rights it needs, and look at the list again every season.",
+        "Read the events first and the logs second; the answer is often in the first line.")),
+    "hamming": (("Orientation", "On Asking", "Numbers with Names", "Codes that Mend Themselves", "Simulation", "Filters",
+                 "Measuring the Wrong Thing", "Experts", "Style in Work", "You and the Next Ten Years"), (
+        "Half of an engineer’s knowledge is out of date before the career is half over, so learn how to learn.",
+        "A good question is worth a week, and most weeks are spent without one.",
+        "Before you compute, say roughly what the answer will be, and find out later why you were wrong.",
+        "What you can measure easily is seldom what you wanted to know.",
+        "Three check digits, well placed, can point at the one digit that went wrong.",
+        "The machine will do exactly as it is told, which is the whole of the difficulty.",
+        "An expert knows why it cannot be done, and is right until the day that someone does it.",
+        "Leave the door of the office open: the interruptions are where the problems come from.",
+        "A simulation answers the question you gave it, not the one you meant.",
+        "If the result looks too good, look at the instrument.",
+        "Work on what matters, or at least be able to say why you do not.",
+        "Small steps in one direction go further than large ones in every direction.",
+        "Write it so that someone tired can follow it.",
+        "Luck comes to those who have already thought about the problem.")),
+}
+
+
+def subject(book):
+    """[(chapter's name, paragraphs)] of one of SUBJECTS, the same at every run."""
+    names, sentences = SUBJECTS[book]
+    out = []
+    for n, name in enumerate(names):
+        pick = random.Random(f"{book} {n}")
+        out.append((name, [" ".join(pick.sample(sentences, pick.randint(3, 5))) for _ in range(18)]))
+    return out

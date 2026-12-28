@@ -1,4 +1,4 @@
--- books: dune pride mongol crime fieldnotes
+-- books: dune kubernetes mongol crime fieldnotes
 -- portable: yes
 -- Lockscreen: the picker and what a tap redraws, every style with and without words, under Night, with no
 -- book, the fallbacks, and Send a photo's states with stand-ins for Wi-Fi (receive.lua sends a real one).
@@ -136,14 +136,14 @@ return {
         has(first .. second, "\226\128\166\226\128\157", "a long one is cut and closed")
 
         -- A passage-less book of no highlights falls back to the candle.
-        h.seed("pride", { percent = 0.1, ago = 0, data = { percent = 0.1 } })
+        h.seed("kubernetes", { percent = 0.1, ago = 0, data = { percent = 0.1 } })
         library.refresh(); require("readhistory"):reload()
-        has(lock("7-quote-nothing"), "Pride", "nothing to quote")
+        has(lock("7-quote-nothing"), "Kubernetes", "nothing to quote")
 
         -- The switches.
         style.setShows("title", false)
         local text = lock("8-no-title", false)
-        lacks(text, "Pride", "title off"); has(text, "90% left", "title off")
+        lacks(text, "Kubernetes", "title off"); has(text, "90% left", "title off")
         style.set("plain"); style.setShows("progress", false); style.setShows("found", false)
         h.assert(lock("8-nothing") == "", "everything off")
         style.set("cover")
@@ -152,7 +152,7 @@ return {
 
         -- Photo: none yet gives the candle; with one, in the candle's place or, with no words, all over.
         style.set("photo")
-        has(lock("9-photo-none"), "Pride", "no photo")
+        has(lock("9-photo-none"), "Kubernetes", "no photo")
         local Blitbuffer = require("ffi/blitbuffer")
         local sizes = style.photoSizes()
         style.photoDir()
@@ -165,13 +165,13 @@ return {
         assert(bb:writePNG(source))
         h.assert(decode(source, sizes) == "0", "decode")
         h.assert(style.hasPhoto(), "no photo after decoding")
-        has(lock("9-photo"), "Pride", "photo with words")
+        has(lock("9-photo"), "Kubernetes", "photo with words")
         style.setShows("title", false); style.setShows("progress", false); style.setShows("found", false)
         h.assert(lock("9-photo-full") == "", "photo alone")
         style.setShows("title", true); style.setShows("progress", true); style.setShows("found", true)
         -- A damaged photo file: the candle.
         local file = io.open(style.photoFile("field"), "w"); file:write("junk"); file:close()
-        has(lock("9-photo-damaged"), "Pride", "damaged photo")
+        has(lock("9-photo-damaged"), "Kubernetes", "damaged photo")
         h.assert(decode(source, sizes) == "0", "decode again")
 
         -- Long Mongolian words, no author, Night.

@@ -16,8 +16,8 @@ return {
             list[1].title = "Dune"
             local by_file = {}
             for _, b in ipairs(list) do by_file[b.file] = b end
-            by_file["pride.epub"].title = "Pride and Prejudice"
-            return { list[1], list[2], by_file["pride.epub"], by_file["crime.epub"] }
+            by_file["kubernetes.epub"].title = "The Kubernetes Book"
+            return { list[1], list[2], by_file["kubernetes.epub"], by_file["crime.epub"] }
         end
         require("kandle/router").tab("home")
         h.idle()

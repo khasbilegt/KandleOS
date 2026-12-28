@@ -73,5 +73,10 @@ return {
         cover("guide", "guide", 600, 150, { { "The Hitchhiker\226\128\153s", 34, 14, 700, false, true },
             { "Guide to the", 50, 14, 700, false, true }, { "Galaxy", 66, 14, 700, false, true },
             { "Douglas Adams", 215, 13, 400, true, true } })
+        cover("kubernetes", "kubernetes", 600, 150, { { "The Kubernetes", 34, 17, 700 }, { "Book", 53, 17, 700 },
+                                                      { "Nigel Poulton", 215, 13, 400, true } })
+        cover("hamming", "hamming", 600, 150, { { "The Art of Doing", 34, 14, 700, false, true },
+            { "Science and", 50, 14, 700, false, true }, { "Engineering", 66, 14, 700, false, true },
+            { "Richard W. Hamming", 215, 13, 400, true, true } })
     end,
 }

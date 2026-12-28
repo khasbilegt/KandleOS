@@ -16,7 +16,7 @@ Needs Python 3.12 or newer, Docker with an arm64 Debian image, and an `openssl` 
     dev/run.py fetch                       # pinned KOReader (linux-arm64) into .dev/koreader
     dev/run.py fixtures                    # test books into .dev/fixtures
     dev/run.py shoot dev/scenarios/home.lua [--out DIR] [--size 1264x1680] [--theme night]
-                                           [--books "dune pride" | all | empty] [--portable] [--keep]
+                                           [--books "dune kubernetes" | all | empty] [--portable] [--keep]
                                            [--env K=V]
     dev/run.py test                        # dev/tests/*_spec.lua on the bundled luajit
     dev/system_test.py                     # boot scripts against stub commands
@@ -155,7 +155,7 @@ No test runs `system/check.sh` (the read-only device report) or the scripts of `
 
 ## Scenarios
 
-    -- books: dune pride        (header lines: books, theme, size, portable: yes)
+    -- books: dune kubernetes        (header lines: books, theme, size, portable: yes)
     return {
         setup = function(h) h.seed("dune", { percent = 0.4, ago = 60 }) end,  -- before KOReader's UI
         run = function(h) h.tap("book_1"); h.idle(); h.shot("book") end,     -- a coroutine
@@ -166,8 +166,8 @@ Helpers: `h.tap(id | x,y)`, `h.hold(id | x,y)`, `h.swipe("west"[,x,y])`, `h.idle
 `h.seed(name, {percent, pages, ago, data, status})`, `h.suspend()`, `h.resume()`, `h.reader()`, `h.log(...)`,
 `h.type(text)`, `h.key(char)` (on-screen keyboard), `h.watchRefreshes()` (list of `{mode, whole, region}`),
 `h.quits(fn)` (passes if `fn` ends KOReader).
-`h.suspend` needs `--portable` (the default device has no suspend). Fixtures: dune, pride, spiritual
-(Russian), nocover, longtitle, mongol, crime, fieldnotes (PDF). `--books` also takes, by name only, the files in
+`h.suspend` needs `--portable` (the default device has no suspend). Fixtures: dune, kubernetes (code,
+lists), hamming, nocover, longtitle, mongol, crime (Russian), fieldnotes (PDF). `--books` also takes, by name only, the files in
 `.dev/fixtures/stock/` (not part of `all`): rich (links, footnote, picture), damaged, comic (CBZ), locked (PDF,
 password `secret`), blank (EPUB with nothing in it). `h.gesture(kind, x, y, fields)` sends a gesture as KOReader would see it. Actions that
 KOReader's gestures plugin disables in the emulator (the light) have to be sent as events.

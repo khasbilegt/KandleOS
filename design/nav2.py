@@ -112,7 +112,7 @@ SYNOPSIS = {
     'three': 'A secret signal sent into space is answered, and decades later scientists begin to doubt their own results.',
     'guide': 'Earth is demolished for a bypass, and Arthur Dent sees the galaxy with a friend, a towel and a very useful book.',
     'secret': 'Чингис хааны удам угсаа, амьдрал тэмцэл, Их Монгол Улс байгуулагдсан түүхийг өгүүлсэн XIII зууны сурвалж бичиг.',
-    'pride': 'Elizabeth Bennet meets the proud Mr Darcy at a country ball, and both have to think again about their first impressions.',
+    'kubernetes': 'What a cluster is made of, and how to run, scale and update applications on it, one step at a time.',
 }
 def next_two():
     """Two books in rows. Right of the thumbnail: name with its circle at the right end, author, synopsis.

@@ -1,4 +1,4 @@
--- books: mongol pride crime
+-- books: mongol kubernetes crime
 -- portable: yes
 -- The quick panel with a Kindle's ranges: light, warmth, Wi-Fi, Night, Sleep, Settings, the bar's clock, battery
 -- and zone, and the same bar on Home as time passes and Wi-Fi goes.
@@ -49,7 +49,7 @@ return {
         local signs = function() return h.find("status_bar").canvas[1] end
 
         h.seed("mongol", { percent = 0.75, ago = 60 })
-        h.seed("pride", { ago = 120 })
+        h.seed("kubernetes", { ago = 120 })
         h.seed("crime", { ago = 180 })
 
         -- only a swipe that starts at the top
@@ -224,7 +224,7 @@ return {
         Device.hasWifiToggle = function() return true end
 
         -- in a book
-        require("kandle/library").open(h.books_dir .. "/pride.epub"); h.wait(2); h.idle()
+        require("kandle/library").open(h.books_dir .. "/kubernetes.epub"); h.wait(2); h.idle()
         h.reader():handleEvent(require("ui/event"):new("GotoPercent", 40)); h.idle()
         open()
         h.shot("7-in-book")

@@ -43,7 +43,7 @@ Tap **+** in the Library and point the phone's camera at the code. A page opens;
 - **Updates over Wi-Fi** from this repository's releases, signed, with a way back to the release before. What each version changed can be read on the Kindle.
 - English interface; English and Mongolian keyboards.
 
-<sub>The three books are samples: their covers are drawn and their pages written for KandleOS, and the answers are examples. None of it is the text of the novels.</sub>
+<sub>The books are samples: their covers are drawn and their pages written for KandleOS, and the answers are examples. None of it is the text of the real books.</sub>
 
 ## Before you install it
 

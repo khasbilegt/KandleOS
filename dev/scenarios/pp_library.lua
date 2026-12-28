@@ -10,7 +10,7 @@ return {
     setup = function(h)
         h.seed("dune", { percent = 0.40, ago = 60 })
         h.seed("mongol", { percent = 0.75, ago = 3600 })
-        h.seed("pride", { percent = 1, ago = 7200, status = "complete" })
+        h.seed("kubernetes", { percent = 1, ago = 7200, status = "complete" })
         -- Amazon's copy protection, in both of its forms, and a report of Amazon's own programs.
         local mobi = string.rep("\0", 60) .. "BOOKMOBI" .. string.rep("\0", 10) .. "\0\0\0\82" .. string.rep("\0", 4)
             .. string.rep("\0", 12) .. "\0\2" .. string.rep("\0", 200)

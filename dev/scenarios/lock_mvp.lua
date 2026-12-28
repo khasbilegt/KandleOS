@@ -1,4 +1,4 @@
--- books: dune pride longtitle spiritual mongol nocover
+-- books: dune kubernetes longtitle hamming mongol nocover
 -- portable: yes
 -- The lockscreen: no book, the last read one from the Library, the open one in landscape, the candle's
 -- ends, and the plain one when the candle cannot be drawn. pp_lock has the other styles.
@@ -70,12 +70,12 @@ return {
         local latest = snapshot.latest
         snapshot.latest = function() end
         sleep("4-long-title")
-        h.seed("pride", { percent = 1, status = "complete", ago = 0 })
+        h.seed("kubernetes", { percent = 1, status = "complete", ago = 0 })
         library.refresh()
         G_reader_settings:delSetting("kandleos_found")
         sleep("5-finished")
         -- Read to the last page without "Mark as finished": the same, not "1% left".
-        h.seed("spiritual", { percent = 1, ago = -60 })
+        h.seed("hamming", { percent = 1, ago = -60 })
         library.refresh(); require("readhistory"):reload()
         local _, read_through = hooks.run("screensaver", { ui = require("apps/filemanager/filemanager").instance })
         local words = {}

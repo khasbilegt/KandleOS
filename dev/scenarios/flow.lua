@@ -1,4 +1,4 @@
--- books: dune fieldnotes pride
+-- books: dune fieldnotes kubernetes
 -- portable: yes
 -- Home -> book -> Home: the snapshot written on suspend and on close shows on Home.
 return {

@@ -1,4 +1,4 @@
--- books: dune pride mongol longtitle fieldnotes
+-- books: dune kubernetes mongol longtitle fieldnotes
 -- The reading page in the design (design/png/Select.png, Reader.png): type, margins, foot, bookmark mark,
 -- the line shown while a book is prepared, the last page. Times of opening and turning go to the log.
 -- KANDLE_CASE=time: only the times.
@@ -52,7 +52,7 @@ return {
                 paint(line); painted = painted + 1
                 Screen:shot(h.out .. "/0-preparing-cold.png")
             end
-            ReaderUI:showReader(h.books_dir .. "/pride.epub")
+            ReaderUI:showReader(h.books_dir .. "/kubernetes.epub")
             for _ = 1, 600 do
                 if ReaderUI.instance then break end
                 h.wait(0.05)
@@ -238,10 +238,10 @@ return {
         reader.toc:fillToc()
         chapter("12-dune-chapter", "First Light", 0)
         close()
-        reader = read(h.books_dir .. "/pride.epub")
+        reader = read(h.books_dir .. "/kubernetes.epub")
         reader.toc:fillToc()
-        chapter("13-pride-opening", "XIII", 0)
-        chapter("13-pride-letter", "XIII", 1)
+        chapter("13-kubernetes-opening", "Rolling Updates", 0)
+        chapter("13-kubernetes-next", "Rolling Updates", 1)
         close()
     end,
 }

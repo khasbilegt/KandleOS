@@ -110,6 +110,31 @@ def guide():
     return s + ring(6, INK, "M17 132A58 12 0 00133 132") + ring(1.8, PAPER, "M17 132A58 12 0 00133 132")
 
 
+def kubernetes():
+    """A ship's wheel over the sea."""
+    x, y = 75, 124
+    s = bar(0, 0, 150, 225, PAPER)
+    for i in range(8):
+        a = math.pi * i / 4
+        u, v = math.sin(a), -math.cos(a)
+        s += line(f"M{x+12*u:.1f} {y+12*v:.1f}L{x+44*u:.1f} {y+44*v:.1f}", 3)
+        s += line(f"M{x+44*u:.1f} {y+44*v:.1f}L{x+55*u:.1f} {y+55*v:.1f}", 6)
+    s += line(f"M{x} {y-36}A36 36 0 01{x} {y+36}A36 36 0 01{x} {y-36}Z", 7) + disc(x, y, 12) + disc(x, y, 4, PAPER)
+    for k in (0, 9):
+        s += line(f"M-4 {190+k}" + "".join("q9.900 -7 19.800 0t19.800 0" for _ in range(4)), 2.2)
+    return s
+
+
+def hamming():
+    """Seven words of the Hamming (7,4) code, one in a row: a full dot is 1, an open one 0."""
+    s = bar(0, 0, 150, 225, INK)
+    for row, (a, b, c, d) in enumerate(((1, 0, 1, 1), (0, 1, 1, 0), (1, 1, 0, 0), (0, 0, 1, 1), (1, 1, 1, 1), (0, 1, 0, 1), (1, 0, 0, 0))):
+        for column, bit in enumerate((a ^ b ^ d, a ^ c ^ d, a, b ^ c ^ d, b, c, d)):
+            x, y = 27 + 16 * column, 89 + 16 * row
+            s += disc(x, y, 5.4, PAPER) + ("" if bit else disc(x, y, 4, INK))
+    return s
+
+
 # ---- KandleOS among the books in Amazon's library. 600 x 900; the name is set in type by whoever draws it.
 def library_cover(): return bar(0, 0, 600, 900, PAPER) + at(-60, -14, 1.304, candle_disc(.86))
 
@@ -119,4 +144,5 @@ PICTURES = {
     "empty": (264, 184, empty), "welcome": (504, 392, welcome), "quote_mark": (132, 140, quote_mark), "library_cover": (600, 900, library_cover),
     **{"lock_" + k: (138, 184, lambda k=k: preview(k)) for k in ("candle", "cover", "quote", "photo", "plain")},
     "dune": (150, 225, dune), "three_body": (150, 225, three_body), "guide": (150, 225, guide),
+    "kubernetes": (150, 225, kubernetes), "hamming": (150, 225, hamming),
 }

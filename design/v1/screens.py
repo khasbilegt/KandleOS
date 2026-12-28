@@ -88,14 +88,14 @@ def every_picture():
     rows = ((78, 150, (('candle_unlit', 'First seconds'), ('candle_lit', 'Opening'), ('candle_out', 'Handing over'))),
             (270, 132, (('empty', 'No books yet'), ('quote_mark', 'Quote'), (None, 'Amazon&#8217;s library'))),
             (444, 118, (('lock_candle', 'Candle'), ('lock_cover', 'Cover'), ('lock_quote', 'Quote'), ('lock_photo', 'Photo'), ('lock_plain', 'Plain'))),
-            (604, 156, (('dune', 'dune'), ('three_body', 'three'), ('guide', 'guide'))))
+            (604, 138, (('dune', 'dune'), ('three_body', 'three'), ('guide', 'guide'), ('kubernetes', 'kubernetes'), ('hamming', 'hamming'))))
     for y, h, items in rows:
         w = CW / len(items)
         for i, (name, label) in enumerate(items):
             if name is None:
                 inner = library_cover(round(h / 1.5))
             elif label in COVERS:
-                inner, label = cover(label, round(h / 1.5)), COVERS[label][0]
+                inner, label = cover(label, round(h / 1.5)), ''    # the cover says it
             else:
                 vw, vh, _ = pictures.PICTURES[name]
                 inner = picture(name, round(h * vw / vh))

@@ -1,4 +1,4 @@
--- books: dune fieldnotes spiritual mongol
+-- books: dune fieldnotes crime mongol
 -- portable: yes
 -- Our Contents and Type over an EPUB and a PDF, opened from the reader controls under the supervisor's
 -- environment: go to a chapter, nested, long, hundreds and none; each text setting, kept for the book.
@@ -264,7 +264,7 @@ return {
         h.assert(screen() == nil, "a tap on the page did not close: " .. h.stack())
         leave()
         -- Cyrillic and Mongolian titles and chapters.
-        for _, name in ipairs({ "spiritual", "mongol" }) do
+        for _, name in ipairs({ "crime", "mongol" }) do
             require("kandle/library").open(h.book(name)); h.wait(1); h.idle(40)
             reader = h.assert(h.reader(), name .. " did not open: " .. h.stack())
             reader:handleEvent(Event:new("GotoPercent", 40)); h.idle()

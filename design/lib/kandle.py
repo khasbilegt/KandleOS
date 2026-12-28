@@ -492,7 +492,7 @@ def _drawn(name, title, author, size, y, ink):
         s = pictures.PICTURES[name][2]()
         if titled:
             s += ''.join(_t(75, y + i * (size + 2), l, size, ink, 700) for i, l in enumerate(title))
-            s += _t(75, 215, author, 13, PAPER if name != 'three_body' else INK, 400, True)
+            s += _t(75, 215, author, 13, INK if name in ('three_body', 'kubernetes') else PAPER, 400, True)
         return s
     return art
 
@@ -571,16 +571,6 @@ def art_walden(titled):
         s += _t(75, 34, 'Walden', 20, weight=700) + _t(75, 54, 'Thoreau', 16, weight=400, italic=True)
     return s
 
-def art_pride(titled):
-    s = f'<rect width="150" height="225" fill="{PAPER}"/>'
-    s += f'<rect x="7" y="7" width="136" height="211" fill="none" stroke="{INK}" stroke-width="4"/>'
-    s += f'<rect x="13" y="13" width="124" height="199" fill="none" stroke="{INK}" stroke-width="1"/>'
-    s += _t(75, 128, '&amp;', 68, weight=400, italic=True)
-    if titled:
-        s += _t(75, 34, 'Pride', 20, weight=700) + _t(75, 164, 'Prejudice', 20, weight=700)
-        s += _t(75, 198, 'Jane Austen', 16, weight=400, italic=True)
-    return s
-
 def art_anna(titled):
     s = f'<rect width="150" height="225" fill="{INK}"/>'
     s += f'<rect x="10" y="10" width="130" height="205" fill="none" stroke="{PAPER}" stroke-width="1.5"/>'
@@ -602,7 +592,9 @@ COVERS = {   # key: (title, author, art)
     'guide':  ('The Hitchhiker&#8217;s Guide to the Galaxy', 'Douglas Adams',
                _drawn('guide', ('The Hitchhiker&#8217;s', 'Guide to the', 'Galaxy'), 'Douglas Adams', 14, 34, PAPER)),
     'secret': ('Монголын нууц товчоо', '', art_secret),
-    'pride':  ('Pride and Prejudice', 'Jane Austen', art_pride),
+    'kubernetes': ('The Kubernetes Book', 'Nigel Poulton', _drawn('kubernetes', ('The Kubernetes', 'Book'), 'Nigel Poulton', 17, 34, INK)),
+    'hamming': ('The Art of Doing Science and Engineering', 'Richard W. Hamming',
+                _drawn('hamming', ('The Art of Doing', 'Science and', 'Engineering'), 'Richard W. Hamming', 14, 34, PAPER)),
     'crime':  ('Преступление и наказание', 'Достоевский', art_crime),
     'walden': ('Walden', 'Henry D. Thoreau', art_walden),
     'anna':   ('Анна Каренина', 'Лев Толстой', art_anna),

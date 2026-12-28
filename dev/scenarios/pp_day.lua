@@ -1,4 +1,4 @@
--- books: dune pride mongol fieldnotes crime damaged
+-- books: dune kubernetes mongol fieldnotes crime damaged
 -- portable: yes
 -- A long day with the device, by taps and swipes under the supervisor's environment: Home, reading, the
 -- quick panel, the controls, Contents, Type, Search, a selection, a highlight, a note, a word explained
@@ -19,7 +19,7 @@ return {
         Device.hasKeyboard = function() return false end
         G_reader_settings:saveSetting("virtual_keyboard_enabled", true)
         h.seed("dune", { percent = 0.4, ago = 60 })
-        h.seed("pride", { percent = 0.1, ago = 3600 })
+        h.seed("kubernetes", { percent = 0.1, ago = 3600 })
         h.seed("fieldnotes", { percent = 1, ago = 7200, status = "complete" })
         local f = assert(io.open(h.books_dir .. "/junk.pdf", "wb"))
         f:write(string.rep("x", 3000))
